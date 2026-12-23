@@ -17,13 +17,14 @@
   font-weight: 650;
 }
 
-.search-message:empty {
-  display: none;
-}
-
 .search-message,
 .start-note {
   margin-top: 20px;
+}
+
+/* Not hidden: a screen reader only announces what is put into a region it already knows. */
+.search-message:empty {
+  margin-top: 0;
 }
 
 .found-people {

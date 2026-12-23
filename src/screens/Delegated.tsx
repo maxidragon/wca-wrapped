@@ -19,13 +19,16 @@ export function Delegated({ wrapped }: { wrapped: Wrapped }) {
     value: String(count),
     label: count === 1 ? 'competition delegated' : 'competitions delegated',
   }
-  const start = wrapped.competitions.length > 0 ? 'And ' : ''
+  const text =
+    wrapped.competitions.length > 0
+      ? `And ${times(count)} you were there as the Delegate`
+      : `You were there as the Delegate ${times(count)}`
   const [closest, ...rest] = others
   return (
     <>
       <Intro
         color="green"
-        beats={[{ text: capital(`${start}${times(count)} you were there as the Delegate`), ...beat }]}
+        beats={[{ text, ...beat }]}
       />
       <Face color="green" beat={beat}>
         <h2>{heading(delegated)}</h2>
@@ -57,10 +60,7 @@ function heading({ competitions, with: [closest] }: Delegations): string {
   const count = competitions.length
   if (!closest) return `Delegated ${times(count)}`
   if (count === 1) return `Delegated once, with ${closest.name}`
-  const shared = closest.competitions === count ? 'all' : closest.competitions
+  const all = count === 2 ? 'both' : 'all'
+  const shared = closest.competitions === count ? all : closest.competitions
   return `${count} delegated, ${shared} with ${closest.name}`
-}
-
-function capital(sentence: string): string {
-  return sentence[0].toUpperCase() + sentence.slice(1)
 }

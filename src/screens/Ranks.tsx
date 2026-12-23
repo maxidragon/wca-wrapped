@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Face } from '../page/Face.tsx'
 import { Intro } from '../page/Intro.tsx'
 import { Row, Rows } from '../page/Rows.tsx'
@@ -42,7 +42,9 @@ export function Ranks({ wrapped }: { wrapped: Wrapped }) {
         </Intro>
       )}
       <Face color="yellow" beat={{ value: String(now), label: `world rank, ${result}` }}>
-        <h2>{rankHeading(headline.world)}</h2>
+        <h2>
+          {rankHeading(headline.world)} in {result}
+        </h2>
         <p>
           World rank, {before === null ? 'now' : 'end of last year and now'}.
           {someFell && ' A rank can fall without a slower time: others got faster.'}
@@ -88,15 +90,21 @@ function rankHeading({ before, now }: Rank): string {
 
 function RankRows({ results, country }: { results: Result[]; country: string }) {
   const [all, setAll] = useState(false)
+  const firstAdded = useRef<HTMLLIElement>(null)
+  useEffect(() => {
+    // The button that had the focus is gone.
+    if (all) firstAdded.current?.focus({ preventScroll: true })
+  }, [all])
   const shown = all ? results : results.slice(0, ROWS_AT_FIRST)
   return (
     <>
       <Rows>
-        {shown.map((result) => (
+        {shown.map((result, index) => (
           <Row
             key={`${result.event} ${result.type}`}
             label={resultName(result, eventName)}
             value={change(result.world)}
+            ref={index === ROWS_AT_FIRST ? firstAdded : undefined}
           >
             {result.world.before === null && 'First result. '}
             {country} {change(result.country)}

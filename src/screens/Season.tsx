@@ -25,7 +25,15 @@ export function Season({ wrapped }: { wrapped: Wrapped }) {
   const travelled = season.km > SHORTEST_JOURNEY_KM
   // Every place of a first year is new, which says nothing.
   const newPlaces = wrapped.first_year ? [] : competitions.filter(({ new_place }) => new_place)
-  const newCountries = newPlaces.filter(({ new_country }) => new_country)
+  // A competition in several cities can be the first in its country without being a place.
+  const newCountries = wrapped.first_year
+    ? []
+    : competitions.filter(
+        ({ new_country, iso2 }) => new_country && !SEVERAL_COUNTRIES.test(iso2),
+      )
+  const firstTimes = competitions.filter(
+    (competition) => newPlaces.includes(competition) || newCountries.includes(competition),
+  )
   const [first] = competitions
   const beat = travelled ? journeyBeat(season.km) : daysBeat(competitions)
   return (
@@ -53,13 +61,19 @@ export function Season({ wrapped }: { wrapped: Wrapped }) {
         ) : (
           <h2>{plural(competitions.length, 'competition')}</h2>
         )}
-        {newPlaces.length > 0 && (
+        {firstTimes.length > 0 && (
           <>
-            <h3>New places</h3>
+            <h3>{firstTimes.length === 1 ? 'New place' : 'New places'}</h3>
             <Rows>
-              {newPlaces.map(({ id, city, start, country, new_country }) => (
-                <Row key={id} label={city} value={day(start)}>
-                  {new_country ? `First competition in ${countryInText(country)}` : country}
+              {firstTimes.map((competition) => (
+                <Row
+                  key={competition.id}
+                  label={competition.city}
+                  value={day(competition.start)}
+                >
+                  {newCountries.includes(competition)
+                    ? `First competition in ${countryInText(competition.country)}`
+                    : competition.country}
                 </Row>
               ))}
             </Rows>
@@ -85,8 +99,19 @@ export function Season({ wrapped }: { wrapped: Wrapped }) {
 
 function introBeats(km: number, newPlaces: Competition[], newCountries: Competition[]): IntroBeat[] {
   const journey = { text: 'And this is how far it took you', ...journeyBeat(km) }
-  if (newPlaces.length === 0) return [journey]
   const countries = newCountries.map(({ country }) => countryInText(country))
+  const verb = countries.length === 1 ? 'was' : 'were'
+  if (newPlaces.length === 0) {
+    if (countries.length === 0) return [journey]
+    return [
+      journey,
+      {
+        text: capitalized(`${list(countries)} ${verb} new to you`),
+        value: String(countries.length),
+        label: countries.length === 1 ? 'new country' : 'new countries',
+      },
+    ]
+  }
   return [
     journey,
     {
@@ -95,12 +120,16 @@ function introBeats(km: number, newPlaces: Competition[], newCountries: Competit
           ? `${newPlaces[0].city} was new to you`
           : `${number(newPlaces.length)} of these places were new to you`,
       ...(countries.length > 0 && {
-        note: `And so ${countries.length === 1 ? 'was' : 'were'} ${list(countries)}.`,
+        note: `And so ${verb} ${list(countries)}.`,
       }),
       value: String(newPlaces.length),
       label: newPlaces.length === 1 ? 'new place' : 'new places',
     },
   ]
+}
+
+function capitalized(sentence: string): string {
+  return sentence.charAt(0).toUpperCase() + sentence.slice(1)
 }
 
 function journeyBeat(km: number): Beat {
@@ -126,11 +155,16 @@ function journey({ competitions, season }: Wrapped): string {
   if (countries.length > 1) sentences.push(`${countries.length} countries: ${list(countries)}.`)
   const pause = season.longest_break
   if (pause && pause.weeks >= SHORTEST_BREAK_WEEKS) {
-    const [after, before] = [competitions[pause.after].city, competitions[pause.before].city]
+    const [after, before] = [pause.after, pause.before].map((index) => whereabouts(competitions[index]))
     const where = after === before ? `two competitions in ${after}` : `${after} and ${before}`
     sentences.push(`The longest break was ${plural(pause.weeks, 'week')}, between ${where}.`)
   }
   return sentences.join(' ')
+}
+
+/** A competition in several cities has "Multiple cities" for a city, and no coordinates. */
+function whereabouts({ city, name, lat }: Competition): string {
+  return lat === null ? name : city
 }
 
 function StopRow({ competition }: { competition: Competition }) {

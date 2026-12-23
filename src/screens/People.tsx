@@ -4,13 +4,16 @@ import { Face } from '../page/Face.tsx'
 import { Intro, type IntroBeat } from '../page/Intro.tsx'
 import { PersonPhoto } from '../page/PersonPhoto.tsx'
 import { useReveal } from '../page/reveal.ts'
-import { number, plural, times } from '../text/words.ts'
+import { number, peopleCount, plural, times } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
 import { Pair } from './Pair.tsx'
 import './people.css'
 
 type Met = NonNullable<Wrapped['people']>
 type Companion = Met['together'][number]
+
+/** Fewer people than this are not a lot of them. */
+const FEWEST_FOR_A_LOT = 50
 
 /** Fewer rounds than this say nothing about who is ahead. */
 const FEWEST_ROUNDS = 10
@@ -19,12 +22,18 @@ export function People({ wrapped }: { wrapped: Wrapped }) {
   const { people, person, competitions } = wrapped
   if (!people) return null
   const top = people.together.at(0)
+  const metLabel = people.met === 1 ? 'person met' : 'people met'
+  // Somebody met once is no more than everybody else.
+  const keptMeeting = top !== undefined && top.competitions > 1
   const beats: IntroBeat[] = [
     {
-      text: 'You met a lot of people at competitions this year',
+      text:
+        people.met >= FEWEST_FOR_A_LOT
+          ? 'You met a lot of people at competitions this year'
+          : `You met ${peopleCount(people.met)} at competitions this year`,
       note: 'Everyone with a result at the same competition.',
       value: String(people.met),
-      label: 'people met',
+      label: metLabel,
     },
   ]
   // In a first year everybody is new, which says nothing.
@@ -36,7 +45,7 @@ export function People({ wrapped }: { wrapped: Wrapped }) {
       label: newPeople === 1 ? 'new person' : 'new people',
     })
   }
-  if (top) {
+  if (keptMeeting) {
     beats.push({
       text: 'But there was one you kept running into',
       value: String(top.competitions),
@@ -50,15 +59,19 @@ export function People({ wrapped }: { wrapped: Wrapped }) {
           people={people.met}
           newPeople={newPeople}
           newAt={newPeople > 0 ? 1 : null}
-          one={top ? { at: beats.length - 1, photo: <PersonPhoto id={top.id} name={top.name} /> } : null}
+          one={
+            keptMeeting
+              ? { at: beats.length - 1, photo: <PersonPhoto id={top.id} name={top.name} /> }
+              : null
+          }
         />
       </Intro>
       <Face
         color="blue"
         beat={
           top
-            ? { value: String(top.competitions), label: `competitions with ${top.name}` }
-            : { value: String(people.met), label: 'people met' }
+            ? { value: String(top.competitions), label: `${top.competitions === 1 ? 'competition' : 'competitions'} with ${top.name}` }
+            : { value: String(people.met), label: metLabel }
         }
       >
         {top ? (
@@ -70,7 +83,7 @@ export function People({ wrapped }: { wrapped: Wrapped }) {
             <Together people={people.together} />
           </>
         ) : (
-          <h2>You met {number(people.met)} people</h2>
+          <h2>You met {peopleCount(people.met)}</h2>
         )}
         {people.hardest && (
           <>
@@ -86,6 +99,7 @@ export function People({ wrapped }: { wrapped: Wrapped }) {
 }
 
 function wasAt({ name, competitions }: Companion, all: number): string {
+  if (all === 1) return `${name} was at your only competition`
   if (competitions === all) return `${name} was at all ${all} of your competitions`
   return `${name} was at ${competitions} of your ${all}`
 }

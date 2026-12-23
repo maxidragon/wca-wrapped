@@ -3,7 +3,7 @@ import { Intro } from '../page/Intro.tsx'
 import { Row, Rows } from '../page/Rows.tsx'
 import { eventName, roundName } from '../text/events.ts'
 import { formatGap, formatResult } from '../text/result.ts'
-import { ordinal, plural } from '../text/words.ts'
+import { ordinal, plural, times } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
 import './misses.css'
 
@@ -16,11 +16,20 @@ export function Misses({ wrapped }: { wrapped: Wrapped }) {
   const [closest, ...others] = misses.closest
   const ways = <Ways misses={misses} competitions={competitions} />
   if (!closest) {
-    if (!misses.win && !misses.advance && !misses.climb) return null
+    const fourths = misses.fourth_places
+    if (!misses.win && !misses.advance && !misses.climb) {
+      if (fourths <= 1) return null
+      return (
+        <Face color="red" beat={{ value: String(fourths), label: 'fourth places in a final' }}>
+          <h2>Fourth in a final {times(fourths)}</h2>
+        </Face>
+      )
+    }
     return (
       <Face color="red" beat={waysBeat(misses)}>
         <h2>These went your way</h2>
         {ways}
+        <Fourths count={fourths} />
       </Face>
     )
   }
@@ -72,9 +81,7 @@ export function Misses({ wrapped }: { wrapped: Wrapped }) {
             </Rows>
           </>
         )}
-        {misses.fourth_places > 1 && (
-          <p className="lead fourths">Fourth in a final {misses.fourth_places} times this year.</p>
-        )}
+        <Fourths count={misses.fourth_places} />
         {(misses.win || misses.advance || misses.climb) && (
           <>
             <h3>These went your way</h3>
@@ -84,6 +91,11 @@ export function Misses({ wrapped }: { wrapped: Wrapped }) {
       </Face>
     </>
   )
+}
+
+function Fourths({ count }: { count: number }) {
+  if (count <= 1) return null
+  return <p className="lead fourths">Fourth in a final {times(count)} this year.</p>
 }
 
 function byHowMuch({ event, gap }: Miss): string {

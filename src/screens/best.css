@@ -7,7 +7,8 @@
 
 .race li {
   display: grid;
-  grid-template-columns: minmax(30px, auto) 1fr auto;
+  grid-template-columns: minmax(30px, auto) minmax(0, 1fr) auto;
+  overflow-wrap: anywhere;
   gap: 3px 0;
   margin-bottom: 11px;
 }

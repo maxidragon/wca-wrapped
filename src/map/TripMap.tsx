@@ -3,7 +3,7 @@ import { useSize, type Size } from '../page/size.ts'
 import { useStageStep } from '../page/stage.ts'
 import type { Wrapped } from '../wrapped/format.ts'
 import type { Land } from './land.ts'
-import { placeLabels, planTrip, type Trip } from './trip.ts'
+import { placeLabels, planTrip, type Stop, type Trip } from './trip.ts'
 import './trip-map.css'
 
 /** The outlines are written in hundredths of a degree. */
@@ -33,7 +33,7 @@ export function TripMap({ competitions, newCountries }: TripMapProps) {
             pathLength={1}
             d={`M${trip.stops.map(({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}`}
           />
-          {trip.stops.map(({ x, y, isNew, along }, index) => (
+          {newLast(trip.stops).map(({ x, y, isNew, along }, index) => (
             <rect
               key={index}
               className={isNew ? 'trip-new' : undefined}
@@ -45,8 +45,8 @@ export function TripMap({ competitions, newCountries }: TripMapProps) {
               style={{ '--along': along } as CSSProperties}
             />
           ))}
-          {placeLabels(trip.stops, size.width).map(({ text, x, y, along }) => (
-            <text key={text} x={x} y={y} style={{ '--along': along } as CSSProperties}>
+          {placeLabels(trip.stops, size.width).map(({ text, x, y, along }, index) => (
+            <text key={index} x={x} y={y} style={{ '--along': along } as CSSProperties}>
               {text}
             </text>
           ))}
@@ -54,6 +54,11 @@ export function TripMap({ competitions, newCountries }: TripMapProps) {
       )}
     </div>
   )
+}
+
+/** What comes later covers what is under it, and a later visit must not cover a new place. */
+function newLast(stops: Stop[]): Stop[] {
+  return [...stops].sort((a, b) => Number(a.isNew) - Number(b.isNew))
 }
 
 /** The outlines are most of the app's weight, so they come after the page, and it can do without. */

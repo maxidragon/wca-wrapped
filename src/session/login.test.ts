@@ -73,3 +73,16 @@ it('fails when the server does not take the code', async () => {
   expect(await returnFromWca()).toBe('failed')
   expect(localStorage.length).toBe(0)
 })
+
+it('tells too many logins from a failure', async () => {
+  fetchMock.mockResolvedValueOnce(Response.json({ message: '' }, { status: 429 }))
+  comeBackWith({ code: 'a-code' })
+  expect(await returnFromWca()).toBe('busy')
+})
+
+it('fails without a page when what it remembered is damaged', async () => {
+  comeBackWith({ code: 'a-code' })
+  sessionStorage.setItem('wca-wrapped.departure', '{"state":')
+  expect(await returnFromWca()).toBe('failed')
+  expect(fetchMock).not.toHaveBeenCalled()
+})

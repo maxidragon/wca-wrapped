@@ -194,7 +194,9 @@ it('asks to sign in again when the session has run out', async () => {
   answer({ error: '' }, 401)
   open('/2017XMPL01/2026')
   expect(await screen.findByText(/to open the year of 2017XMPL01/)).toBeTruthy()
+  expect(screen.getByText(/Your session has run out/)).toBeTruthy()
   expect(localStorage.length).toBe(0)
+  expect(document.activeElement?.tagName).toBe('H1')
 })
 
 it('opens the page that was asked for once signing in is done', async () => {
@@ -209,6 +211,7 @@ it('opens the page that was asked for once signing in is done', async () => {
 
 it.each([
   ['refused', /because you did not allow it/],
+  ['busy', /Wait a moment, then try again/],
   ['failed', /Signing in did not work/],
 ] as const)('says so when signing in was %s', async (outcome, words) => {
   endSession()
@@ -231,5 +234,55 @@ it('starts with the WCA ID of the person who is signed in, and signs them out', 
   open('/')
   expect(screen.getByLabelText<HTMLInputElement>('Name or WCA ID').value).toBe('2017XMPL01')
   fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+  expect(screen.getByRole('button', { name: 'Sign in with WCA' })).toBeTruthy()
+  expect(screen.queryByText(/session has run out/)).toBeNull()
+  expect(document.activeElement?.tagName).toBe('H1')
+})
+
+it('leaves for the WCA from the button', () => {
+  endSession()
+  const assign = vi.fn()
+  const { location } = window
+  vi.stubGlobal('location', { ...location, assign })
+  open('/')
+  fireEvent.click(screen.getByRole('button', { name: 'Sign in with WCA' }))
+  vi.stubGlobal('location', location)
+  const { pathname, searchParams } = new URL(String(assign.mock.calls[0][0]), 'http://localhost')
+  expect(pathname).toBe('/oauth/authorize')
+  expect(searchParams.get('response_type')).toBe('code')
+  expect(searchParams.get('scope')).toBe('public')
+  expect(searchParams.get('state')).toMatch(/^[0-9a-f]{32}$/)
+})
+
+it('says so when the browser blocks storage', () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  endSession()
+  open('/')
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new DOMException('blocked', 'SecurityError')
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Sign in with WCA' }))
+  expect(screen.getByText(/does not let this page store anything/)).toBeTruthy()
+})
+
+it('promises nobody’s year for an address that is not a WCA ID', () => {
+  endSession()
+  open('/something/2026')
+  expect(screen.getByText(/to open anybody’s year/)).toBeTruthy()
+})
+
+it.each([
+  ['damaged', '{"token":'],
+  ['from an older version', '{"token":"a-token"}'],
+])('asks to sign in when the stored session is %s', (_, stored) => {
+  localStorage.setItem('wca-wrapped.session', stored)
+  open('/')
+  expect(screen.getByRole('button', { name: 'Sign in with WCA' })).toBeTruthy()
+})
+
+it.each(['storage', 'pageshow'])('notices on %s that another tab signed out', (type) => {
+  open('/')
+  localStorage.clear()
+  act(() => void window.dispatchEvent(new Event(type)))
   expect(screen.getByRole('button', { name: 'Sign in with WCA' })).toBeTruthy()
 })

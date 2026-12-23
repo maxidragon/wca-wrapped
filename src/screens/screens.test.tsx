@@ -47,7 +47,7 @@ it('tells a full year', () => {
     'Fastest of 20 on this scramble',
     'Tomas Quill was at 9 of your 11',
     '4th in Wrocław. The podium ends at 3rd.',
-    'Down 35 places in the world',
+    'Down 35 places in the world in 3x3 single',
     '2.19 came up 3 times',
     '11 stops, 4,993 km',
   ])
@@ -62,7 +62,7 @@ it('leaves out of a first competition what needs a past', () => {
   expect(text()).not.toContain('for the first time')
   expect(text()).not.toContain('end of last year')
   expect(headings(2)).toContain('You met 12 people')
-  expect(headings(2)).toContain('8,241st in the world')
+  expect(headings(2)).toContain('8,241st in the world in 3x3 single')
   // A limit that every solve was under says nothing.
   expect(text()).not.toContain('Under 30 seconds')
 })
@@ -70,7 +70,7 @@ it('leaves out of a first competition what needs a past', () => {
 it('shows a year without competing through the delegated competitions alone', () => {
   show(delegateOnly)
   expect(document.querySelectorAll('.face')).toHaveLength(2)
-  expect(text()).toContain('13 times you were there as the Delegate')
+  expect(text()).toContain('You were there as the Delegate 13 times')
   expect(headings(2)).toContain('13 delegated, 5 with Ada Brink')
   expect(text()).not.toContain('Take it with you')
   expect(text()).toContain('Results from the')
@@ -116,19 +116,22 @@ it('marks a record that was only equalled', () => {
   expect(text()).not.toContain('6.01 → 6.01')
 })
 
-it('does not name the fastest on a scramble when the group cannot be looked up', async () => {
+it('says that looking up the group did not work, and does not name the fastest', async () => {
   show(fullYear, ({ best }) => {
     if (!best) return
     best.field = null
     best.scrambles = ["R U R'", "U R U'"]
   })
-  expect(await screen.findByText(/2 scramble groups, so there is no telling/)).toBeTruthy()
+  expect(await screen.findByText(/looking up which one was yours did not work/)).toBeTruthy()
   expect(headings(2)).toContain('Best solve: Leipzig, 22 August')
   expect(headings(3)).not.toContain('Same scramble, everyone’s time')
 })
 
-/** Shows a best solve from the second of two groups, and people whose group nobody wrote down. */
-function showSecondGroup(ungrouped: number[] = []): void {
+/**
+ * Shows a best solve from the second of two groups, or from a group nobody wrote down, and other
+ * people with these times whose group is unknown.
+ */
+function showSecondGroup(ungrouped: number[] = [], { ownGroup = true, second = 640 } = {}): void {
   const wcif = {
     formatVersion: '2.0',
     persons: [
@@ -136,7 +139,7 @@ function showSecondGroup(ungrouped: number[] = []): void {
         name: 'Ida Norvell',
         wcaId: '2017XMPL01',
         registrantId: 1,
-        assignments: [{ activityId: 12, assignmentCode: 'competitor' }],
+        assignments: ownGroup ? [{ activityId: 12, assignmentCode: 'competitor' }] : [],
       },
       {
         name: 'Oskar Lind (ᚢ)',
@@ -152,7 +155,7 @@ function showSecondGroup(ungrouped: number[] = []): void {
             id: '333-r2',
             results: [
               { personId: 1, attempts: [800, 810, 820, 830, 597].map((value) => ({ value })) },
-              { personId: 2, attempts: [800, 810, 820, 830, 640].map((value) => ({ value })) },
+              { personId: 2, attempts: [800, 810, 820, 830, second].map((value) => ({ value })) },
               ...ungrouped.map((value) => ({
                 personId: 3,
                 attempts: [800, 810, 820, 830, value].map((time) => ({ value: time })),
@@ -208,10 +211,41 @@ it.each([
   ['no place when somebody without a group was faster', 500, 'Best solve: Leipzig, 22 August'],
 ])('gives %s', async (_, time, heading) => {
   showSecondGroup([time])
-  expect(await screen.findByText(/One person with a time had no group listed/)).toBeTruthy()
+  expect(await screen.findByText(/One person with a time is not here/)).toBeTruthy()
   expect(headings(2)).toContain(heading)
   expect(headings(3)).toContain('Same scramble, by assigned group')
   expect(headings(3)).not.toContain('Same scramble, everyone’s time')
+})
+
+it('says there is no telling when the competition does not list the group', async () => {
+  showSecondGroup([], { ownGroup: false })
+  expect(await screen.findByText(/2 scramble groups, so there is no telling/)).toBeTruthy()
+})
+
+/** The places written in the race on the scramble. */
+function racePlaces(): string[] {
+  return [...document.querySelectorAll('.race li > span:first-child')].map(plainText)
+}
+
+it('leaves out the places when people without a group could change them', async () => {
+  showSecondGroup([500, 510])
+  expect(await screen.findByText(/^2 people with a time are not here/)).toBeTruthy()
+  expect(text()).toContain('Places that could change because of that are left blank.')
+  expect(racePlaces()).toEqual(['', ''])
+})
+
+it('leaves out only the places behind the fastest person without a group', async () => {
+  showSecondGroup([610])
+  expect(await screen.findByText(/One person with a time is not here/)).toBeTruthy()
+  expect(headings(2)).toContain('Fastest on this scramble')
+  expect(text()).toContain('Places that could change because of that are left blank.')
+  expect(racePlaces()).toEqual(['1', ''])
+})
+
+it('gives the same place to two people with the same time', async () => {
+  showSecondGroup([], { second: 597 })
+  expect(await screen.findByText(/You were assigned to group 2/)).toBeTruthy()
+  expect(racePlaces()).toEqual(['1', '1'])
 })
 
 it('says a tie on the average was decided by the best solve', () => {
@@ -234,9 +268,34 @@ it('gives a face to what went well when nothing was missed', () => {
 
 it('leaves out near misses when a year had none and nothing close either', () => {
   show(fullYear, ({ misses }) => {
-    Object.assign(misses, { closest: [], win: null, advance: null, climb: null })
+    Object.assign(misses, {
+      closest: [],
+      win: null,
+      advance: null,
+      climb: null,
+      fourth_places: 0,
+    })
   })
   expect(document.querySelector('.face.face--red')).toBeNull()
+})
+
+it('keeps the fourth places of a year with nothing else close', () => {
+  show(fullYear, ({ misses }) => {
+    Object.assign(misses, { closest: [], win: null, advance: null, climb: null, fourth_places: 3 })
+  })
+  expect(plainText(document.querySelector('.face.face--red h2')!)).toBe(
+    'Fourth in a final 3 times',
+  )
+})
+
+it('makes no companion of somebody met once', () => {
+  show(fullYear, ({ people }) => {
+    if (!people) return
+    people.met = 1
+    people.together = [{ ...people.together[0], competitions: 1 }]
+  })
+  expect(text()).toContain('You met 1 person at competitions this year')
+  expect(text()).not.toContain('kept running into')
 })
 
 it('compares the best week with the country represented, wherever the solve was', () => {
@@ -252,14 +311,19 @@ it('keeps a world record seen in a year without a rank', () => {
     ranks.week = null
   })
   expect(headings(2)).toContain('There for a world record')
-  expect(headings(2)).not.toContain('Meanwhile, the rest of the world was practising too')
+  expect(text()).not.toContain('Meanwhile, the rest of the world was practising too')
 })
 
 it('shows the first ranks, and the rest when asked', () => {
   show(fullYear)
   expect(screen.queryByText('4x4x4 average')).toBeNull()
+  const before = document.querySelectorAll('.face--yellow .rows li').length
   fireEvent.click(screen.getByRole('button', { name: 'Show all 9' }))
   expect(screen.getByText('4x4x4 average')).toBeTruthy()
+  // The button is gone, so the focus goes to the first row it brought.
+  expect(document.activeElement).toBe(
+    document.querySelectorAll('.face--yellow .rows li')[before],
+  )
 })
 
 it('draws no conclusion from best attempts that look like chance', () => {
@@ -277,6 +341,37 @@ it('takes a season through its new places', () => {
   expect(text()).toContain('The longest break was 7 weeks, between Olsztyn and Leipzig.')
   expect(headings(3)).toContain('New places')
   expect(headings(3)).toContain('18 podiums')
+})
+
+it('names a new country also when the competition there was in several cities', () => {
+  show(fullYear, ({ competitions }) => {
+    for (const competition of competitions) {
+      Object.assign(competition, { new_place: false, new_country: false })
+    }
+    Object.assign(competitions[1], {
+      city: 'Multiple cities',
+      lat: null,
+      lon: null,
+      country: 'Hong Kong, China',
+      iso2: 'HK',
+      new_country: true,
+    })
+  })
+  expect(text()).toContain('Hong Kong (China) was new to you')
+  expect(headings(3)).toContain('New place')
+  expect(text()).toContain('First competition in Hong Kong (China)')
+})
+
+it('names the competition around the longest break when it was in several cities', () => {
+  let name = ''
+  show(fullYear, ({ competitions, season }) => {
+    const before = competitions[season.longest_break!.before]
+    name = before.name
+    Object.assign(before, { city: 'Multiple cities', lat: null, lon: null })
+  })
+  expect(text()).toMatch(/longest break was 7 weeks/)
+  expect(text()).toContain(name)
+  expect(text()).not.toMatch(/longest break[^.]*Multiple cities/)
 })
 
 it('does not call the places of a first year new', () => {

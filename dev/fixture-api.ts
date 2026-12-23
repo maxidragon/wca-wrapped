@@ -5,6 +5,7 @@ import type { Connect, Plugin } from 'vite'
 const FIXTURES = new URL('../fixtures/', import.meta.url)
 const TOKEN = 'fixture-session'
 const ROUTE = /^\/api\/wrapped\/([^/]+)\/(\d+)$/
+const CODE = 'fixture-code'
 const LOGIN = JSON.stringify({
   token: TOKEN,
   userInfo: { username: 'Ida Norvell', wcaId: '2017XMPL01' },
@@ -12,8 +13,8 @@ const LOGIN = JSON.stringify({
 
 /**
  * Stands in for the wca_db endpoint, and for signing in at the WCA, in `npm run dev` and
- * `npm run preview`, so the app runs without a server or a network. Everybody in `fixtures/` is
- * invented. Nothing of this is part of a build.
+ * `npm run preview`, so the app runs without a wca_db server. The search, the photos and the
+ * WCIFs still come from the WCA. Everybody in `fixtures/` is invented. Nothing of this is part of a build.
  */
 export function fixtureApi(): Plugin {
   return {
@@ -26,7 +27,7 @@ export function fixtureApi(): Plugin {
 const answer: Connect.NextHandleFunction = (req, res, next) => {
   const { pathname, searchParams } = new URL(req.url ?? '', 'http://localhost')
   if (pathname === '/oauth/authorize') return signIn(searchParams, res)
-  if (pathname === '/api/wrapped/login') return send(res, 200, LOGIN)
+  if (pathname === '/api/wrapped/login') return void logIn(req, res)
   const [, personId, year] = ROUTE.exec(pathname) ?? []
   if (!personId) return next()
   if (req.headers.authorization !== `Bearer ${TOKEN}`) {
@@ -44,9 +45,21 @@ const answer: Connect.NextHandleFunction = (req, res, next) => {
   send(res, 200, body)
 }
 
+/** As strict as the server, so that a login it would refuse does not pass here. */
+async function logIn(req: Connect.IncomingMessage, res: ServerResponse): Promise<void> {
+  if (req.method !== 'POST') return send(res, 404, '{}')
+  let text = ''
+  for await (const chunk of req) text += String(chunk)
+  const { code, redirectUri } = JSON.parse(text || '{}')
+  if (code !== CODE || typeof redirectUri !== 'string') {
+    return send(res, 400, JSON.stringify({ message: 'The WCA did not accept the code.' }))
+  }
+  send(res, 200, LOGIN)
+}
+
 /** Comes straight back, as the WCA does for somebody who has already allowed the application. */
 function signIn(query: URLSearchParams, res: ServerResponse): void {
-  const back = new URLSearchParams({ code: 'fixture-code', state: query.get('state') ?? '' })
+  const back = new URLSearchParams({ code: CODE, state: query.get('state') ?? '' })
   res.statusCode = 302
   res.setHeader('Location', `${query.get('redirect_uri')}?${back}`)
   res.end()

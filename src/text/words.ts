@@ -7,6 +7,11 @@ export function plural(count: number, noun: string): string {
   return `${number(count)}\u00a0${noun}${count === 1 ? '' : 's'}`
 }
 
+/** "1 person", "12 people". */
+export function peopleCount(count: number): string {
+  return `${number(count)}\u00a0${count === 1 ? 'person' : 'people'}`
+}
+
 const ORDINAL_RULES = new Intl.PluralRules('en', { type: 'ordinal' })
 const ORDINAL_ENDINGS: Record<string, string> = { one: 'st', two: 'nd', few: 'rd', other: 'th' }
 
@@ -31,7 +36,9 @@ const LIST = new Intl.ListFormat('en-GB', { type: 'conjunction' })
 
 /** The name of a country inside a sentence: "Poland", "the Netherlands". */
 export function countryInText(name: string): string {
-  return NEEDS_ARTICLE.test(name) ? `the ${name}` : name
+  // "Hong Kong, China" would be two countries in a list.
+  const inText = name.replace(/, (.+)$/, ' ($1)')
+  return NEEDS_ARTICLE.test(inText) ? `the ${inText}` : inText
 }
 
 const NEEDS_ARTICLE =

@@ -1,4 +1,7 @@
-const DOWNLOAD_KEEPS_MS = 1000
+/** Safari reads the file only after asking whether to download it. */
+const DOWNLOAD_KEEPS_MS = 60_000
+
+const NOT_FAILURES = ['AbortError', 'InvalidStateError']
 
 /** Whether the device has a menu to send a picture with. On a computer a file is of more use. */
 export function sharesPictures(): boolean {
@@ -13,8 +16,8 @@ export async function sharePicture(file: File): Promise<void> {
   try {
     await navigator.share({ files: [file] })
   } catch (error) {
-    // Closing the menu is not a failure.
-    if (error instanceof DOMException && error.name === 'AbortError') return
+    // Closing the menu is not a failure, and neither is a second tap while it opens.
+    if (error instanceof DOMException && NOT_FAILURES.includes(error.name)) return
     save(file)
   }
 }
