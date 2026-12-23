@@ -26,7 +26,7 @@ the WCA, so nothing else has to run. Everybody in them is invented:
 
 | WCA ID | Whose year it is |
 | --- | --- |
-| `2017XMPL01` | a competitor with a full year |
+| `2017XMPL01` | a competitor with a full year, who also organized |
 | `2017XMPM03` | a competitor who also delegated |
 | `2012XMPD01` | a Delegate who did not compete |
 | `2026XMPN01` | somebody with a first competition |

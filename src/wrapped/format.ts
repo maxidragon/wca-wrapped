@@ -130,13 +130,25 @@ const Companion = person.extend({
   podiums: count,
 })
 
+const Rival = person.extend({ rounds: count, behind: count })
+
 const People = z.object({
   met: count,
   /** Not met at any competition of an earlier year. */
   new: count,
-  /** Up to three people met at three competitions or more; often empty. */
+  /** Up to five people met at three competitions or more; often empty. */
   together: z.array(Companion),
-  hardest: person.extend({ rounds: count, behind: count }).nullable(),
+  hardest: Rival.nullable(),
+  /** Up to five people who were hard to beat, `hardest` first. Years computed before it have none. */
+  rivals: z.array(Rival).default([]),
+  /**
+   * The best podium shared with the first of `together`, with everybody on it. A shared place makes
+   * it two to four people. Years computed before it was added have none.
+   */
+  podium: z
+    .object({ competition, event, places: z.array(person.extend({ place })) })
+    .nullable()
+    .default(null),
 })
 
 const Miss = RoundReference.extend({
@@ -194,7 +206,8 @@ const Season = z.object({
   longest_break: z.object({ weeks: count, after: competition, before: competition }).nullable(),
 })
 
-const Delegated = z.object({
+/** Competitions the person was a Delegate of, or an organizer of, and who else was. */
+const Staffed = z.object({
   competitions: z.array(
     z.object({
       id: z.string(),
@@ -233,7 +246,9 @@ const WrappedDocument = z.object({
   ranks: Ranks,
   oddities: Oddities,
   season: Season,
-  delegated: Delegated.nullable(),
+  delegated: Staffed.nullable(),
+  /** Years computed before it was added have none. */
+  organized: Staffed.nullable().default(null),
 })
 
 export const WrappedResponse = z.object({

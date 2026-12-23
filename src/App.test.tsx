@@ -29,13 +29,15 @@ function answer(body: unknown, status = 200): void {
 
 it('greets the person who is signed in by their first name, and opens their year', async () => {
   startSession({ token: 'a-token', name: 'Ida Norvell', wcaId: '2017XMPL01' })
-  answer(year)
+  // The first page looks for a photo before the year is asked for.
+  fetchMock.mockImplementation(async (address) =>
+    address === '/api/wrapped/2017XMPL01/2026' ? Response.json(year) : new Response(null, { status: 404 }),
+  )
   open('/')
   expect(screen.getByRole('heading', { name: 'Hi Ida' })).toBeTruthy()
   fireEvent.click(screen.getByRole('link', { name: 'Show my 2026' }))
 
   expect(await screen.findByRole('heading', { name: 'Ida Norvell 2026' })).toBeTruthy()
-  expect(fetchMock.mock.calls[0][0]).toBe('/api/wrapped/2017XMPL01/2026')
   expect(screen.getAllByRole('listitem').slice(0, 3).map(({ textContent }) => textContent)).toEqual([
     '11 comps',
     '420 solves',
@@ -68,9 +70,8 @@ it('counts delegated competitions for a Delegate who did not compete', async () 
   open('/2012XMPD01/2026')
 
   await screen.findByRole('heading', { name: 'Nils Harrow 2026' })
-  expect(screen.getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual([
-    '13 comps delegated',
-  ])
+  const [stats] = screen.getAllByRole('list')
+  expect(stats.textContent).toBe('13 comps delegated')
 })
 
 it('names the last competition of somebody without a year', async () => {

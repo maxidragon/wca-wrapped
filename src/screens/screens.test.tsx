@@ -34,6 +34,20 @@ function plainText({ textContent }: Element): string {
   return textContent.replaceAll('\u00a0', ' ').trim()
 }
 
+/** What is drawn next to a sentence. */
+function pictureOf(sentence: string): Element {
+  const scenes = [...document.querySelectorAll('.scene')]
+  const scene = scenes.find(({ firstElementChild: words }) => words && plainText(words).includes(sentence))
+  if (!scene) throw new Error(`No scene says "${sentence}"`)
+  return scene.children[1]
+}
+
+function topOf(sentence: string): string[] {
+  return [...pictureOf(sentence).querySelectorAll('.top-list li')].map((row) =>
+    [...row.children].map(plainText).join(' '),
+  )
+}
+
 /** The text of the page, its introductions included. */
 function text(): string {
   return plainText(document.body)
@@ -50,6 +64,7 @@ it('tells a full year', () => {
     'You started 2026 345th in the world in OH single.',
     'Toruń. Lotte Jarnow gets a 28.96 4x4 average.',
     'Your 2x2 solves. Notice anything?',
+    'And you didn’t only compete. You organized 4 comps.',
     'So, where did all this happen?',
     'That was your 2026',
   ])
@@ -97,17 +112,18 @@ it('tells who a Delegate worked with', () => {
   show(delegate)
   expect(headings(2)).toContain('And you didn’t only compete. You delegated 5 comps.')
   expect(text()).toContain('Nils Harrow was there with you for 4 of them.')
-  expect(text()).toContain('You also worked with Ada Brink and Joel Marsh.')
 })
 
 it('counts the Delegates who do not fit in a sentence', () => {
   show(delegate, ({ delegated }) => {
     if (!delegated) return
-    const [closest] = delegated.with
+    const closest = { ...delegated.with[0], competitions: 1 }
     const others = ['A', 'B', 'C', 'D', 'E'].map((name) => ({ ...closest, id: name, name }))
     delegated.with = [closest, ...others]
   })
   expect(text()).toContain('You also worked with A, B, C and 2 others.')
+  // Everybody has one competition, which makes no top.
+  expect(text()).not.toContain('delegated with the most')
 })
 
 it('tells of the only competition delegated, alone', () => {
@@ -247,9 +263,9 @@ function showSecondGroup(ungrouped: number[] = [], { ownGroup = true, second = 6
 it('finds the scramble of the group the competition put the person in', async () => {
   showSecondGroup()
   expect(text()).toContain('Looking up which scramble was yours.')
-  expect(await screen.findByText(/You were in group 2, so this was your scramble/)).toBeTruthy()
+  expect(await screen.findByText("U R U'")).toBeTruthy()
+  expect(text()).not.toContain('group')
   expect(headings(2)).toContain('2 people got this scramble. You were the fastest.')
-  expect(text()).toContain("U R U'")
   expect(text()).toContain('Oskar Lind came closest, with 6.40.')
   expect(text()).not.toContain('ᚢ')
 })
@@ -259,7 +275,7 @@ it.each([
   ['no place when somebody without a group was faster', 500, 'This was your scramble'],
 ])('gives %s', async (_, time, heading) => {
   showSecondGroup([time])
-  expect(await screen.findByText(/You were in group 2/)).toBeTruthy()
+  expect(await screen.findByText("U R U'")).toBeTruthy()
   expect(headings(2)).toContain(heading)
 })
 
@@ -270,14 +286,14 @@ it('says there is no telling when the competition does not list the group', asyn
 
 it('names nobody as the closest when somebody without a group could have been closer', async () => {
   showSecondGroup([610])
-  expect(await screen.findByText(/You were in group 2/)).toBeTruthy()
+  expect(await screen.findByText("U R U'")).toBeTruthy()
   expect(headings(2)).toContain('Nobody beat you on this scramble')
   expect(text()).not.toContain('came closest')
 })
 
 it('names who had the same time', async () => {
   showSecondGroup([], { second: 597 })
-  expect(await screen.findByText(/You were in group 2/)).toBeTruthy()
+  expect(await screen.findByText("U R U'")).toBeTruthy()
   expect(text()).toContain('Oskar Lind got exactly the same time.')
 })
 
@@ -438,15 +454,16 @@ it('counts the country of a competition held in many of its cities as new', () =
 
 it('stands the person next to a podium that they missed', () => {
   show(fullYear)
-  expect(document.querySelectorAll('.podium li')).toHaveLength(4)
-  expect(plainText(document.querySelector('.podium-beside')!)).toBe('Ida Norvell8.054')
+  const picture = pictureOf('Last on the podium: 7.99.')
+  expect(picture.querySelectorAll('.podium li')).toHaveLength(4)
+  expect(plainText(picture.querySelector('.podium-beside')!)).toBe('Ida Norvell8.054')
 })
 
 it('lists the results when a place on the podium was shared', () => {
   show(fullYear, ({ misses }) => {
     misses.closest[0].rows[1].place = 1
   })
-  expect(document.querySelector('.podium')).toBeNull()
+  expect(document.querySelector('.story.face--red .podium')).toBeNull()
   expect(plainText(document.querySelector('.cut-own')!)).toContain('Ida Norvell')
 })
 
@@ -511,4 +528,120 @@ it('names a competition held in several cities instead of its city', () => {
   })
   expect(text()).toContain('Leipzig Layers 2026, 3x3 second round. One solve left.')
   expect(text()).not.toContain('Multiple cities')
+})
+
+it('follows the person met most with everybody else at the top', () => {
+  show(fullYear)
+  expect(topOf('The 5 people you saw the most.')).toEqual([
+    '1 TQ Tomas Quill 9',
+    '2 NF Nilo Farrant 9',
+    '3 BO Berit Osk 9',
+    '4 CB Corvin Brusk 8',
+    '5 FK Fenna Kestle 7',
+  ])
+})
+
+it('follows the hardest person to beat with the others', () => {
+  show(fullYear)
+  const top = topOf('The 5 people who were hardest to beat.')
+  expect(top).toHaveLength(5)
+  expect(top[0]).toBe('1 IC Ivo Corlett 24/26')
+})
+
+it('makes no top of one person', () => {
+  show(fullYear, ({ people }) => {
+    if (!people) return
+    people.together = people.together.slice(0, 1)
+    people.rivals = people.rivals.slice(0, 1)
+  })
+  expect(text()).toContain('Tomas Quill, of course.')
+  expect(text()).toContain('They beat you in 24.')
+  expect(text()).not.toContain('you saw the most')
+  expect(text()).not.toContain('hardest to beat')
+})
+
+it('lists the largest climbs, each event once', () => {
+  show(fullYear)
+  const top = topOf('Your 5 best climbs of the year.')
+  expect(top).toHaveLength(5)
+  expect(top[0]).toBe('1 OH singlewas 345th 107th')
+  const events = top.map((row) => row.split(' ')[1])
+  expect(new Set(events).size).toBe(5)
+})
+
+it('makes no top of two climbs', () => {
+  show(fullYear, ({ ranks }) => {
+    const events = [...new Set(ranks.results.map(({ event }) => event))].slice(0, 2)
+    ranks.results = ranks.results.filter(({ event }) => events.includes(event))
+  })
+  expect(text()).toContain('Then you passed')
+  expect(text()).not.toContain('best climbs')
+})
+
+it('shows the best podium of several with the same person', () => {
+  show(fullYear)
+  const sentence = 'You were on the podium together 4 times. The best one: Frostbite Open 2026, OH.'
+  const podium = pictureOf(sentence)
+  expect([...podium.querySelectorAll('.podium-marked')].map(plainText)).toEqual([
+    'Ida Norvell1',
+    'Tomas Quill2',
+  ])
+  expect(plainText(podium)).toContain('Nilo Farrant')
+})
+
+it('names the only podium with the same person', () => {
+  show(fullYear, ({ people }) => {
+    if (people) people.together[0].podiums = 1
+  })
+  expect(text()).toContain('You were on the podium together once. Frostbite Open 2026, OH.')
+  expect(text()).not.toContain('The best one')
+})
+
+it('only counts the shared podiums when the data does not say which they were', () => {
+  show(fullYear, ({ people }) => {
+    if (people) people.podium = null
+  })
+  expect(text()).toContain('And you were on the podium together 4 times.')
+  expect(document.querySelector('.story.face--blue .podium')).toBeNull()
+})
+
+it('tells who somebody organized with', () => {
+  show(fullYear)
+  expect(text()).toContain('Fenna Kestle was there with you for 3 of them.')
+  // A sixth person organized one of the competitions too.
+  expect(topOf('The 5 people you organized with the most.')).toEqual([
+    '1 FK Fenna Kestle 3',
+    '2 TQ Tomas Quill 2',
+    '3 NF Nilo Farrant 2',
+    '4 CB Corvin Brusk 1',
+    '5 DF Dalia Fyrn 1',
+  ])
+})
+
+it('lists everybody when a Delegate worked with no more than five', () => {
+  show(delegate)
+  expect(topOf('Everyone you delegated with.')).toEqual([
+    '1 NH Nils Harrow 4',
+    '2 AB Ada Brink 1',
+    '3 JM Joel Marsh 1',
+  ])
+  expect(text()).not.toContain('You also worked with')
+})
+
+it('goes on from delegating to organizing', () => {
+  show(delegate, (wrapped) => {
+    wrapped.organized = wrapped.delegated
+  })
+  expect(headings(2)).toContain('And you didn’t only compete. You delegated 5 comps.')
+  expect(headings(2)).toContain('And you organized 5 comps.')
+})
+
+it('shows a year without competing through the organized competitions alone', () => {
+  show(delegateOnly, (wrapped) => {
+    wrapped.organized = wrapped.delegated
+    wrapped.delegated = null
+  })
+  expect(headings(2)).toEqual(['You organized 13 comps this year.'])
+  expect(plainText(document.querySelector('.stats')!)).toBe('13 comps organized')
+  expect(document.querySelector('[data-beat="13"][data-label="comps organized"]')).not.toBeNull()
 })

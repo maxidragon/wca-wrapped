@@ -6,7 +6,7 @@ import { formatGap, formatResult } from '../text/result.ts'
 import { noun, ordinal, times } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
 import './misses.css'
-import { Podium } from './Podium.tsx'
+import { Podium, type Finisher } from './Podium.tsx'
 
 type Year = Wrapped['misses']
 type Miss = Year['closest'][number]
@@ -67,7 +67,13 @@ function aboutFourths(count: number): string | null {
 function Line({ miss, personId }: { miss: Miss; personId: string }) {
   const own = miss.rows.find(({ id }) => id === personId)
   const top = podiumOf(miss)
-  if (own && top) return <Podium event={miss.event} top={top} beside={own} />
+  if (own && top) {
+    const finisher = (row: Row): Finisher => ({
+      ...row,
+      result: formatResult(miss.event, 'average', row.average),
+    })
+    return <Podium top={top.map(finisher)} beside={finisher(own)} />
+  }
   return <Cut miss={miss} personId={personId} />
 }
 

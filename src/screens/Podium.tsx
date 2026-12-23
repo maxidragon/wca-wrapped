@@ -1,35 +1,44 @@
-import { formatResult } from '../text/result.ts'
 import './podium.css'
 
-interface Finisher {
+export interface Finisher {
   id: string
   name: string
   place: number
-  average: number
+  result?: string
 }
 
 interface PodiumProps {
-  event: string
-  /** The first, the second and the third. */
+  /** Everybody on it; a shared place makes it two to four people. */
   top: Finisher[]
-  /** The one who stands next to it, from the second sentence on. */
-  beside: Finisher
+  /** Whose blocks stand out. */
+  marked?: string[]
+  /** Somebody who missed it and stands next to it, from the second sentence on. */
+  beside?: Finisher
 }
 
-/** Three people on a podium, and the one who missed it on the floor. */
-export function Podium({ event, top, beside }: PodiumProps) {
+/** The people on a podium, and the one who missed it on the floor. */
+export function Podium({ top, marked = [], beside }: PodiumProps) {
   return (
     <ol className="podium" aria-hidden="true">
-      {[...top, beside].map((finisher) => (
-        <li
+      {top.map((finisher) => (
+        <Block
           key={finisher.id}
-          className={finisher === beside ? 'podium-beside' : `podium-${finisher.place}`}
-        >
-          <span>{finisher.name}</span>
-          <span>{formatResult(event, 'average', finisher.average)}</span>
-          <b>{finisher.place}</b>
-        </li>
+          finisher={finisher}
+          className={`podium-${finisher.place}${marked.includes(finisher.id) ? ' podium-marked' : ''}`}
+        />
       ))}
+      {beside && <Block finisher={beside} className="podium-beside" />}
     </ol>
+  )
+}
+
+function Block({ finisher, className }: { finisher: Finisher; className: string }) {
+  const { name, result, place } = finisher
+  return (
+    <li className={className}>
+      <span>{name}</span>
+      {result !== undefined && <span>{result}</span>}
+      <b>{place}</b>
+    </li>
   )
 }

@@ -2,8 +2,8 @@ import { Fragment, useCallback, useRef } from 'react'
 import { MEASURED_AT, useRefit } from './refit.ts'
 
 const LARGEST = 210
-/** The most of the window's height that the heading takes. */
-const HEIGHT = 0.5
+/** From this width on there is something beside the heading, not under it. */
+const WIDE = 900
 
 interface FittedHeadingProps {
   lines: string[]
@@ -41,10 +41,12 @@ function fit(heading: HTMLHeadingElement, width: number): void {
   const measured = heading.getBoundingClientRect()
   heading.style.width = ''
   if (measured.width === 0) return
+  // The most of the window's height that it takes: under it, a cube needs room too.
+  const share = window.innerWidth < WIDE ? 0.3 : 0.5
   const size = Math.min(
     LARGEST,
     (MEASURED_AT * width) / measured.width,
-    (MEASURED_AT * HEIGHT * window.innerHeight) / measured.height,
+    (MEASURED_AT * share * window.innerHeight) / measured.height,
   )
   heading.style.fontSize = `${size}px`
 }

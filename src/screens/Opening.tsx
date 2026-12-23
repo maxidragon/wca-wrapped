@@ -1,3 +1,4 @@
+import { CubeFace } from '../page/CubeFace.tsx'
 import { Face } from '../page/Face.tsx'
 import { FittedHeading } from '../page/FittedHeading.tsx'
 import { Stats, type Stat } from '../page/Stats.tsx'
@@ -12,13 +13,14 @@ export function Opening({ year }: { year: WrappedYear }) {
   const { wrapped, exported_at } = year
   const { person, competitions } = wrapped
   return (
-    <Face color="white" beat={openingBeat(wrapped)}>
+    <Face color="yellow" beat={openingBeat(wrapped)}>
       <TopBar personId={person.id} />
       <div className="spread">
         <div>
           <FittedHeading lines={[...nameLines(person.name), String(wrapped.year)]} />
         </div>
         <div>
+          <CubeFace person={person} solving />
           <div className="face-end">
             <Stats stats={stats(wrapped)} />
             {competitions.length === 1 && (
@@ -37,20 +39,33 @@ export function Opening({ year }: { year: WrappedYear }) {
   )
 }
 
-function openingBeat({ competitions, totals, delegated }: Wrapped): Beat {
+function openingBeat(wrapped: Wrapped): Beat {
+  const { competitions, totals } = wrapped
   if (competitions.length === 0) {
-    const count = delegated?.competitions.length ?? 0
-    return { value: String(count), label: `${noun(count, 'comp')} delegated` }
+    const [{ count, label }] = staffed(wrapped)
+    return { value: String(count), label }
   }
   // Fewest Moves has no times, so a year of nothing else adds up to zero.
   if (totals.time === 0) return { value: String(totals.solves), label: noun(totals.solves, 'solve') }
   return { value: duration(totals.time), label: 'total time solving' }
 }
 
-function stats({ competitions, totals, delegated }: Wrapped): Stat[] {
+/** What there is to count in a year without competing. */
+function staffed({ delegated, organized }: Wrapped): { count: number; label: string }[] {
+  return [
+    { work: delegated, role: 'delegated' },
+    { work: organized, role: 'organized' },
+  ].flatMap(({ work, role }) => {
+    if (!work) return []
+    const count = work.competitions.length
+    return [{ count, label: `${noun(count, 'comp')} ${role}` }]
+  })
+}
+
+function stats(wrapped: Wrapped): Stat[] {
+  const { competitions, totals } = wrapped
   if (competitions.length === 0) {
-    const count = delegated?.competitions.length ?? 0
-    return [{ value: number(count), label: `${noun(count, 'comp')} delegated` }]
+    return staffed(wrapped).map(({ count, label }) => ({ value: number(count), label }))
   }
   const best = [
     { count: totals.podiums, name: 'podium' },

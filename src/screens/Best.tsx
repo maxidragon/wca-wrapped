@@ -51,7 +51,9 @@ export function Best({ wrapped }: { wrapped: Wrapped }) {
               </Reveal>
             )}
             {best.scrambles.length > 1 && (
-              <p role="status">{aboutGroups(best.scrambles.length, own)}</p>
+              <p role="status">
+                {own.found === null && aboutSearch(best.scrambles.length, own)}
+              </p>
             )}
             {under && <p className="lead face-end">{under}</p>}
           </div>
@@ -113,9 +115,8 @@ function verdict(record: Improvement | null, year: number): string {
   return record.barrier === null ? 'New PR.' : `You’re ${subLimit(record.barrier)}.`
 }
 
-function aboutGroups(scrambles: number, { found, looking, failed }: OwnScrambleSearch): string {
+function aboutSearch(scrambles: number, { looking, failed }: OwnScrambleSearch): string {
   if (looking) return 'Looking up which scramble was yours.'
-  if (found) return `You were in group ${found.group}, so this was your scramble.`
   const round = `The round had ${scrambles} scrambles`
   if (failed) return `${round}, and we couldn’t look up which one was yours.`
   return `${round}, and the comp didn’t publish who got which.`

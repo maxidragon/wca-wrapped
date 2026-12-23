@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useMatch } from 'react-router-dom'
-import { Face } from '../page/Face.tsx'
 import { FittedHeading } from '../page/FittedHeading.tsx'
 import { useTitle } from '../page/title.ts'
 import { departToWca, type LoginOutcome } from '../session/login.ts'
 import { Timer } from '../timer/Timer.tsx'
 import { readWcaId } from '../wca/id.ts'
-import './start.css'
+import { Welcome } from './Welcome.tsx'
 
 interface SignInPageProps {
   /** How signing in ends, when the reader has just come back from the WCA. */
@@ -44,21 +43,24 @@ export function SignInPage({ login, expired }: SignInPageProps) {
   }
   return (
     <main>
-      <Face color="white" beat={{ value: '0.00', label: 'sign in' }}>
-        <FittedHeading lines={['One', 'cubing', 'year']} maxWidth={270} />
-        <p className="lead">
-          {expired && 'Your session has run out. '}
-          {personId
+      <Welcome
+        heading={<FittedHeading lines={['One', 'cubing', 'year']} maxWidth={270} />}
+        lead={
+          (expired ? 'Your session has run out. ' : '') +
+          (personId
             ? `Sign in with your WCA account to open the year of ${personId}.`
-            : 'Sign in with your WCA account to see your year at competitions.'}
-        </p>
+            : 'Sign in with your WCA account to see your year at competitions.')
+        }
+        person={null}
+        beat={{ value: '0.00', label: 'sign in' }}
+      >
         <button type="button" className="button" aria-disabled={waiting} onClick={signIn}>
           Sign in with WCA
         </button>
         <p className="sign-in-message" role="status">
           {message(state)}
         </p>
-      </Face>
+      </Welcome>
       <Timer />
     </main>
   )

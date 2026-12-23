@@ -2,6 +2,8 @@ import { CountryShape } from '../map/CountryShape.tsx'
 import { Crowd } from '../page/Crowd.tsx'
 import { RankBoard } from '../page/RankBoard.tsx'
 import { Story, type Scene, type StoryBeat } from '../page/Story.tsx'
+import { TOP } from '../page/top.ts'
+import { TopList } from '../page/TopList.tsx'
 import { day, month } from '../text/dates.ts'
 import { shortEventName } from '../text/events.ts'
 import { placeOf } from '../text/place.ts'
@@ -16,6 +18,8 @@ type WorldRecord = Wrapped['ranks']['world_records'][number]
 const AUDIENCE = 48
 /** More world records than this are a list. */
 const MOST_RECORDS = 3
+/** Fewer climbs than this are no top. */
+const FEWEST_CLIMBS = 3
 
 export function Ranks({ wrapped }: { wrapped: Wrapped }) {
   const { ranks, competitions, person, year } = wrapped
@@ -24,6 +28,8 @@ export function Ranks({ wrapped }: { wrapped: Wrapped }) {
   const country = countryInText(person.country)
   const scenes: Scene[] = []
   if (result) scenes.push(rankScene(result, { name: person.name, country, year }))
+  const climbs = largestClimbs(ranks.results)
+  if (climbs.length >= FEWEST_CLIMBS) scenes.push(climbsScene(climbs))
   if (week) {
     const stop = competitions[week.competition]
     const value = formatResult(week.event, 'single', week.value)
@@ -48,11 +54,55 @@ export function Ranks({ wrapped }: { wrapped: Wrapped }) {
   )
 }
 
-/** The largest climb, as a share of the old rank. In a year without one, the best rank there is. */
+/** The largest climb, or in a year without one, the best rank there is. */
 function headline(results: Result[]): Result | null {
-  const share = ({ world: { before, now } }: Result) => (before === null ? 1 : now / before)
-  const [climbed] = results.filter((result) => share(result) < 1).sort((a, b) => share(a) - share(b))
-  return climbed ?? [...results].sort((a, b) => a.world.now - b.world.now).at(0) ?? null
+  return (
+    largestClimbs(results).at(0)?.result ??
+    [...results].sort((a, b) => a.world.now - b.world.now).at(0) ??
+    null
+  )
+}
+
+interface Climb {
+  result: Result
+  before: number
+}
+
+/** The larger climb of each event, largest first, by what is left of the old rank. */
+function largestClimbs(results: Result[]): Climb[] {
+  const climbs = results
+    .flatMap((result) => {
+      const { before, now } = result.world
+      return before !== null && now < before ? [{ result, before }] : []
+    })
+    .sort((a, b) => a.result.world.now / a.before - b.result.world.now / b.before)
+  const events = climbs.map(({ result }) => result.event)
+  return climbs.filter(({ result }, index) => events.indexOf(result.event) === index)
+}
+
+function climbsScene(climbs: Climb[]): Scene {
+  const top = climbs.slice(0, TOP)
+  const [{ result }] = top
+  return {
+    beats: [
+      {
+        text: `Your ${top.length} best climbs of the year.`,
+        note: 'World ranks, then and now.',
+        value: String(result.world.now),
+        label: `world rank, ${resultName(result.event, result.type)}`,
+      },
+    ],
+    picture: (
+      <TopList
+        rows={top.map(({ result: { event, type, world }, before }) => ({
+          id: event,
+          name: resultName(event, type),
+          note: `was ${ordinal(before)}`,
+          value: ordinal(world.now),
+        }))}
+      />
+    ),
+  }
 }
 
 interface RankContext {

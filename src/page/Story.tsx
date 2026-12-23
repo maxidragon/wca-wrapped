@@ -16,7 +16,8 @@ export interface Scene {
   beats: StoryBeat[]
   /**
    * Follows the sentences of its scene through `useStageStep`, or `data-step` in its styles. It
-   * hides itself from screen readers. Without one, the words have the whole window.
+   * hides itself from screen readers, unless it says more than the words do. Without one, the words
+   * have the whole window.
    */
   picture?: ReactNode
   /** The picture is as high as it needs to be and leaves the rest to the words. */

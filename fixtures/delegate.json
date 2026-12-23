@@ -572,6 +572,24 @@
      "ahead": 4,
      "behind": 19,
      "podiums": 0
+    },
+    {
+     "id": "2020XMPQ03",
+     "name": "Corvin Brusk",
+     "competitions": 6,
+     "rounds": 20,
+     "ahead": 7,
+     "behind": 13,
+     "podiums": 0
+    },
+    {
+     "id": "2024XMPN26",
+     "name": "Fenna Kestle",
+     "competitions": 5,
+     "rounds": 17,
+     "ahead": 5,
+     "behind": 12,
+     "podiums": 0
     }
    ],
    "hardest": {
@@ -579,7 +597,28 @@
     "name": "Kasimir Hask",
     "rounds": 14,
     "behind": 14
-   }
+   },
+   "rivals": [
+    {
+     "id": "2024XMPP27",
+     "name": "Kasimir Hask",
+     "rounds": 14,
+     "behind": 14
+    },
+    {
+     "id": "2020XMPN29",
+     "name": "Ivo Corlett",
+     "rounds": 12,
+     "behind": 12
+    },
+    {
+     "id": "2018XMPQ10",
+     "name": "Jorun Imber",
+     "rounds": 11,
+     "behind": 10
+    }
+   ],
+   "podium": null
   },
   "misses": {
    "closest": [
@@ -1159,6 +1198,7 @@
      "competitions": 1
     }
    ]
-  }
+  },
+  "organized": null
  }
 }

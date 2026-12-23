@@ -191,7 +191,9 @@
    "met": 12,
    "new": 12,
    "together": [],
-   "hardest": null
+   "hardest": null,
+   "rivals": [],
+   "podium": null
   },
   "misses": {
    "closest": [],
@@ -283,6 +285,7 @@
    "km": 0,
    "longest_break": null
   },
-  "delegated": null
+  "delegated": null,
+  "organized": null
  }
 }

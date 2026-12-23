@@ -18,15 +18,12 @@ export function isPlaceCertain({ fastestUngrouped }: OwnField, value: number): b
 }
 
 export interface OwnScramble {
-  /** From 1, as the competition numbered its groups. */
-  group: number
   scramble: string
   /** Null when the results do not have the solve where it should be. */
   field: OwnField | null
 }
 
 interface Group {
-  number: number
   /** Index into the scrambles of the round. */
   scramble: number
 }
@@ -43,7 +40,6 @@ export function ownScramble(best: BestSolve, personId: string, wcif: Wcif): OwnS
   const own = groupOf(person, groups)
   if (!own) return null
   return {
-    group: own.number,
     scramble: best.scrambles[own.scramble],
     field: fieldOf(wcif, roundId, groups, own, best, personId),
   }
@@ -62,14 +58,14 @@ function groupsOf(wcif: Wcif, roundId: string, scrambles: number): Map<number, G
   const numbers = ascending(activities.map(({ number }) => number))
   if (numbers.length === scrambles) {
     return new Map(
-      activities.map(({ id, number }) => [id, { number, scramble: numbers.indexOf(number) }]),
+      activities.map(({ id, number }) => [id, { scramble: numbers.indexOf(number) }]),
     )
   }
   // Groups on different stages at the same time are numbered apart but share their scrambles.
   const starts = ascending(activities.map(({ start }) => start))
   if (starts.length !== scrambles) return null
   return new Map(
-    activities.map(({ id, number, start }) => [id, { number, scramble: starts.indexOf(start) }]),
+    activities.map(({ id, start }) => [id, { scramble: starts.indexOf(start) }]),
   )
 }
 

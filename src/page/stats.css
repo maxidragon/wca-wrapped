@@ -27,15 +27,10 @@
   }
 }
 
-/* Beside the name there is room for one under the other. */
+/* In half of the window. */
 @media (min-width: 900px) {
   .spread .stats {
-    flex-direction: column;
-    gap: 28px;
-    font-size: 24px;
-  }
-
-  .spread .stats b {
-    font-size: min(17svh, 160px);
+    column-gap: 48px;
+    font-size: 22px;
   }
 }

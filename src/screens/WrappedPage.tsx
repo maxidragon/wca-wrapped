@@ -5,7 +5,6 @@ import type { WrappedYear } from '../wrapped/format.ts'
 import { isBestSolve, openingSingle } from '../wrapped/improvements.ts'
 import { Best } from './Best.tsx'
 import { Credits } from './Credits.tsx'
-import { Delegated } from './Delegated.tsx'
 import { Misses } from './Misses.tsx'
 import { Oddities } from './Oddities.tsx'
 import { Opening } from './Opening.tsx'
@@ -13,6 +12,7 @@ import { People } from './People.tsx'
 import { Ranks } from './Ranks.tsx'
 import { Records } from './Records.tsx'
 import { Season } from './Season.tsx'
+import { Staffed } from './Staffed.tsx'
 
 /** The whole year of one person, one screen after another. */
 export function WrappedPage({ year }: { year: WrappedYear }) {
@@ -35,7 +35,7 @@ export function WrappedPage({ year }: { year: WrappedYear }) {
           <Oddities wrapped={wrapped} />
         </>
       )}
-      <Delegated wrapped={wrapped} />
+      <Staffed wrapped={wrapped} />
       {competed && (
         <>
           <Season wrapped={wrapped} />

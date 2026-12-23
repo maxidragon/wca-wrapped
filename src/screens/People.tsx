@@ -1,13 +1,17 @@
 import { Crowd } from '../page/Crowd.tsx'
 import { Story, type Scene, type StoryBeat } from '../page/Story.tsx'
+import { TopList } from '../page/TopList.tsx'
+import { shortEventName } from '../text/events.ts'
 import { noun, number, plural, times } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
 import { Pair } from './Pair.tsx'
+import { Podium } from './Podium.tsx'
 import { RoundTiles } from './RoundTiles.tsx'
 
 type Met = NonNullable<Wrapped['people']>
 type Companion = Met['together'][number]
 type Rival = NonNullable<Met['hardest']>
+type SharedPodium = NonNullable<Met['podium']>
 type Person = Wrapped['person']
 
 /** Fewer rounds than this say nothing about who is ahead. */
@@ -27,8 +31,12 @@ export function People({ wrapped }: { wrapped: Wrapped }) {
       picture: <Crowd count={people.met} marked={newPeople} />,
     },
   ]
-  if (companion) scenes.push(...companionScenes(companion, person, competitions.length))
-  if (hardest && hardest.id !== companion?.id) scenes.push(...rivalScenes(hardest, person))
+  if (companion) {
+    scenes.push(...companionScenes(companion, wrapped, people))
+  }
+  if (hardest && hardest.id !== companion?.id) {
+    scenes.push(...rivalScenes(hardest, person), ...rivalsTop(people.rivals))
+  }
   return <Story color="blue" scenes={scenes} />
 }
 
@@ -50,21 +58,25 @@ function crowdBeats(met: number, newPeople: number, competitions: number): Story
   ]
 }
 
-/** Says how often before it says who. */
-function companionScenes(companion: Companion, person: Person, competitions: number): Scene[] {
+/** Says how often before it says who, and then who else there was. */
+function companionScenes(
+  companion: Companion,
+  { person, competitions }: Wrapped,
+  { together, podium }: Met,
+): Scene[] {
   const { name, rounds, ahead, behind, podiums } = companion
   const shared = companion.competitions
-  const beat = { value: String(shared), label: `comps with ${name}` }
-  const people: [Person, Companion] = [person, companion]
-  const together = `on the podium together ${times(podiums)}`
+  const onPodium = `on the podium together ${times(podiums)}`
+  // Without knowing which podium it was there is nothing to draw, so it stays a remark.
+  const remark = podiums > 0 && podium === null
   const scenes: Scene[] = [
     {
       beats: [
         {
           text:
-            shared === competitions
+            shared === competitions.length
               ? 'And one of them was at every single one.'
-              : `And one of them just kept showing up. ${shared} of your ${competitions} comps.`,
+              : `And one of them just kept showing up. ${shared} of your ${competitions.length} comps.`,
           value: String(shared),
           label: 'comps with the same person',
         },
@@ -74,29 +86,74 @@ function companionScenes(companion: Companion, person: Person, competitions: num
       beats: [
         {
           text: `${name}, of course.`,
-          ...(rounds < FEWEST_ROUNDS && podiums > 0 && { note: `You were ${together}.` }),
-          ...beat,
+          ...(rounds < FEWEST_ROUNDS && remark && { note: `You were ${onPodium}.` }),
+          value: String(shared),
+          label: `comps with ${name}`,
         },
       ],
-      picture: <Pair people={people} />,
+      picture: <Pair people={[person, companion]} />,
       snug: true,
     },
+    ...companionsTop(together),
   ]
   if (rounds >= FEWEST_ROUNDS) {
     scenes.push({
       beats: [
         {
-          text: `${number(rounds)} rounds against each other. ${standing(companion)}`,
-          ...(podiums > 0 && { note: `And you were ${together}.` }),
+          text: `You and ${name}: ${number(rounds)} rounds against each other. ${standing(companion)}`,
+          ...(remark && { note: `And you were ${onPodium}.` }),
           value: String(ahead),
           label: `rounds ahead of ${name}`,
         },
       ],
-      picture: <Pair people={people} score={[ahead, behind]} />,
+      picture: <Pair people={[person, companion]} score={[ahead, behind]} />,
       snug: true,
     })
   }
+  if (podium) scenes.push(podiumScene(podium, companion, { person, competitions }))
   return scenes
+}
+
+function companionsTop(together: Companion[]): Scene[] {
+  if (together.length < 2) return []
+  const [{ name, competitions }] = together
+  return [
+    {
+      beats: [
+        {
+          text: `The ${together.length} people you saw the most.`,
+          note: 'By the comps you were both at.',
+          value: String(competitions),
+          label: `comps with ${name}`,
+        },
+      ],
+      picture: (
+        <TopList
+          photos
+          rows={together.map((other) => ({ ...other, value: String(other.competitions) }))}
+        />
+      ),
+    },
+  ]
+}
+
+function podiumScene(
+  { competition, event, places }: SharedPodium,
+  { id, name, podiums }: Companion,
+  { person, competitions }: Pick<Wrapped, 'person' | 'competitions'>,
+): Scene {
+  const where = `${competitions[competition].name}, ${shortEventName(event)}`
+  return {
+    beats: [
+      {
+        text: `You were on the podium together ${times(podiums)}.`,
+        note: podiums === 1 ? `${where}.` : `The best one: ${where}.`,
+        value: String(podiums),
+        label: `${noun(podiums, 'podium')} with ${name}`,
+      },
+    ],
+    picture: <Podium top={places} marked={[person.id, id]} />,
+  }
 }
 
 function standing({ ahead, behind }: Companion): string {
@@ -133,6 +190,29 @@ function rivalScenes({ id, name, rounds, behind }: Rival, person: Person): Scene
       ],
       picture: <RoundTiles rounds={rounds} lost={behind} />,
       snug: true,
+    },
+  ]
+}
+
+function rivalsTop(rivals: Rival[]): Scene[] {
+  if (rivals.length < 2) return []
+  const [{ name, behind }] = rivals
+  return [
+    {
+      beats: [
+        {
+          text: `The ${rivals.length} people who were hardest to beat.`,
+          note: 'Rounds they beat you in, out of all you had together.',
+          value: String(behind),
+          label: `rounds lost to ${name}`,
+        },
+      ],
+      picture: (
+        <TopList
+          photos
+          rows={rivals.map((rival) => ({ ...rival, value: `${rival.behind}/${rival.rounds}` }))}
+        />
+      ),
     },
   ]
 }
