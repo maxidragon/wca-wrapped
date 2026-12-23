@@ -39,6 +39,7 @@ export function Ranks({ wrapped }: { wrapped: Wrapped }) {
         { text: `And for one week in ${month(stop.start)}…`, ...beat },
         {
           text: `…nobody from ${country} beat your ${value} ${shortEventName(week.event)} single.`,
+          event: week.event,
           note: `${stop.name}, ${day(stop.start)}.`,
           ...beat,
         },
@@ -94,6 +95,7 @@ function climbsScene(climbs: Climb[]): Scene {
     ],
     picture: (
       <TopList
+        of="events"
         rows={top.map(({ result: { event, type, world }, before }) => ({
           id: event,
           name: resultName(event, type),
@@ -121,6 +123,7 @@ function rankScene(result: Result, { name, country, year }: RankContext): Scene 
     ? [
         {
           text: `You started ${year} ${ordinal(before)} in the world in ${single}.`,
+          event: result.event,
           value: String(before),
           label: `${label}, before`,
         },
@@ -134,6 +137,7 @@ function rankScene(result: Result, { name, country, year }: RankContext): Scene 
     : [
         {
           text: `Your ${single} is ${ordinal(now)} in the world.`,
+          event: result.event,
           note: inCountry(result.country, country),
           value: String(now),
           label,
@@ -169,6 +173,7 @@ function WorldRecords({ records, competitions }: WorldRecordsProps) {
           beats: [
             {
               text: `${placeOf(stop)}. ${first.name} gets ${article(value)} ${value} ${name}.`,
+              event: first.event,
               value,
               label: `${name}, ${first.name}`,
             },

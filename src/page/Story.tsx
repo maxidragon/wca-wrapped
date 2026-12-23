@@ -1,5 +1,6 @@
 import { useRef, type CSSProperties, type ReactNode } from 'react'
 import { beatAttributes, useStep, type Beat } from '../timer/beat.ts'
+import { EventIcon } from './EventIcon.tsx'
 import type { FaceColor } from './Face.tsx'
 import { useRefit } from './refit.ts'
 import { StageStep } from './stage.ts'
@@ -9,6 +10,8 @@ export interface StoryBeat extends Beat {
   /** A sentence or two, as large as the room they have. */
   text: string
   note?: string
+  /** The event that the text brings up, whose icon stands above it. */
+  event?: string
 }
 
 /** Sentences that share one picture. */
@@ -99,7 +102,7 @@ interface SentenceProps {
   heading: boolean
 }
 
-function Sentence({ beat: { text, note }, shown, heading }: SentenceProps) {
+function Sentence({ beat: { text, note, event }, shown, heading }: SentenceProps) {
   const ref = useRef<HTMLDivElement>(null)
   useRefit(ref, text, fit)
   const words = text.split(' ')
@@ -109,6 +112,7 @@ function Sentence({ beat: { text, note }, shown, heading }: SentenceProps) {
   const Text = heading ? 'h2' : 'p'
   return (
     <div ref={ref} className={shown ? 'sentence sentence--shown' : 'sentence'}>
+      {event !== undefined && <EventIcon event={event} />}
       <Text>
         {words.map((word, index) => (
           <span key={index}>
@@ -125,7 +129,7 @@ function Sentence({ beat: { text, note }, shown, heading }: SentenceProps) {
   )
 }
 
-/** The largest type in which the sentence and its note fit in the box. */
+/** The largest type in which the sentence fits in the box with its icon and note. */
 function fit(sentence: HTMLElement, box: HTMLElement): void {
   const { clientWidth: width, clientHeight: height } = box
   if (width === 0 || height === 0) return

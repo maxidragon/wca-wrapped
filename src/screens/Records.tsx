@@ -1,4 +1,5 @@
 import { BigValue } from '../page/BigValue.tsx'
+import { EventIcon } from '../page/EventIcon.tsx'
 import { Story, type Scene, type StoryBeat } from '../page/Story.tsx'
 import { shortEventName } from '../text/events.ts'
 import { formatGap, formatResult, resultName, subLimit, type ResultType } from '../text/result.ts'
@@ -109,6 +110,7 @@ function Faster({ rows }: { rows: Row[] }) {
     <ul className="faster">
       {rows.map(({ event, type, before, now }) => (
         <li key={event}>
+          <EventIcon event={event} />
           <span>
             {resultName(event, type)}
             {before !== null && <small>was {formatResult(event, type, before)}</small>}

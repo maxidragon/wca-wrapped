@@ -78,14 +78,30 @@
   overflow-wrap: normal;
 }
 
+.sentence .cubing-icon {
+  display: block;
+  margin-bottom: 14px;
+  font-size: 60px;
+  line-height: 1;
+}
+
+/* With no picture under the words, the icon is the picture. */
+.words:only-child .cubing-icon {
+  font-size: 128px;
+}
+
 .word,
+.sentence .cubing-icon,
 .sentence small {
-  display: inline-block;
   opacity: 0;
   transform: translateY(0.4em);
   transition:
     opacity 0.15s,
     transform 0s 0.15s;
+}
+
+.word {
+  display: inline-block;
 }
 
 .sentence small {
@@ -99,8 +115,9 @@
 }
 
 .sentence--shown .word,
+.sentence--shown .cubing-icon,
 .sentence--shown small {
-  --wait: calc(var(--order) * 65ms + 0.15s);
+  --wait: calc(var(--order, 0) * 65ms + 0.15s);
   opacity: 1;
   transform: none;
   transition:
@@ -125,6 +142,15 @@
 
   .scene--snug .prop {
     align-self: center;
+  }
+
+  .sentence .cubing-icon {
+    margin-bottom: 20px;
+    font-size: 104px;
+  }
+
+  .words:only-child .cubing-icon {
+    font-size: 176px;
   }
 
   .sentence small {

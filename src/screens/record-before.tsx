@@ -21,6 +21,7 @@ export function recordBefore({ event, before, barrier }: Improvement, year: numb
         text: nearly
           ? `${year} starts. You’re ${gap} ${unit} away from a ${subLimit(barrier)} ${name}.`
           : `${year} starts. This is your ${name} PR.`,
+        event,
         value,
         label: `${name} single, ${year - 1}`,
       },

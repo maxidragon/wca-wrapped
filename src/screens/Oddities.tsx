@@ -43,6 +43,7 @@ function repeatedScene(repeated: Repeated, competitions: Wrapped['competitions']
     beats: [
       {
         text: `Your ${name} solves. Notice anything?`,
+        event,
         value: String(solves.total),
         label: `${name} solves`,
       },
@@ -65,6 +66,7 @@ function tightestScene(round: Tightest, place: string): Scene {
     beats: [
       {
         text: `${place}, ${shortEventName(event)} ${roundName(round)}. Look at this.`,
+        event,
         value: String(attempts.length),
         label: noun(attempts.length, 'solve'),
       },

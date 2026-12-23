@@ -129,7 +129,7 @@ function companionsTop(together: Companion[]): Scene[] {
       ],
       picture: (
         <TopList
-          photos
+          of="people"
           rows={together.map((other) => ({ ...other, value: String(other.competitions) }))}
         />
       ),
@@ -147,6 +147,7 @@ function podiumScene(
     beats: [
       {
         text: `You were on the podium together ${times(podiums)}.`,
+        event,
         note: podiums === 1 ? `${where}.` : `The best one: ${where}.`,
         value: String(podiums),
         label: `${noun(podiums, 'podium')} with ${name}`,
@@ -209,7 +210,7 @@ function rivalsTop(rivals: Rival[]): Scene[] {
       ],
       picture: (
         <TopList
-          photos
+          of="people"
           rows={rivals.map((rival) => ({ ...rival, value: `${rival.behind}/${rival.rounds}` }))}
         />
       ),

@@ -11,17 +11,13 @@
 
 .top-list li {
   display: grid;
-  grid-template-columns: 0.55em minmax(0, 1fr) auto;
+  grid-template-columns: 0.55em calc(var(--row) * 0.74) minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
   padding: 0 12px;
   border-radius: 12px;
   font-size: calc(var(--row) * 0.5);
   line-height: 1;
-}
-
-.top-list--photos li {
-  grid-template-columns: 0.55em calc(var(--row) * 0.74) minmax(0, 1fr) auto;
 }
 
 .top-list li:first-child {
@@ -35,7 +31,7 @@
   letter-spacing: -0.02em;
 }
 
-.top-list span:not(.avatar) {
+.top-list span:not(.avatar, .cubing-icon) {
   font-size: clamp(18px, 5.4cqw, 28px);
   font-weight: 700;
   line-height: 1.1;
@@ -47,6 +43,11 @@
   margin-top: 3px;
   font-size: 0.8em;
   font-weight: 500;
+}
+
+.top-list .cubing-icon {
+  font-size: calc(var(--row) * 0.6);
+  text-align: center;
 }
 
 .top-list .avatar {

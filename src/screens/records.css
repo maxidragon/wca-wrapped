@@ -9,13 +9,18 @@
 
 .faster li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 16px;
   border-top: 3px solid var(--ink);
   font-size: 22px;
   font-weight: 700;
   line-height: 1.2;
+}
+
+.faster .cubing-icon {
+  font-size: min(12cqh, 13cqw, 72px);
+  line-height: 1;
 }
 
 .faster small {

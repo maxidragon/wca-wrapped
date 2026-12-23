@@ -44,7 +44,7 @@ function pictureOf(sentence: string): Element {
 
 function topOf(sentence: string): string[] {
   return [...pictureOf(sentence).querySelectorAll('.top-list li')].map((row) =>
-    [...row.children].map(plainText).join(' '),
+    [...row.children].filter((cell) => !cell.matches('.cubing-icon')).map(plainText).join(' '),
   )
 }
 
@@ -70,7 +70,7 @@ it('tells a full year', () => {
   ])
   expect(text()).toContain('Then came 160 3x3 solves.')
   expect(text()).toContain('Leipzig, 3x3 second round. One solve left.')
-  expect(text()).toContain('5.97. You’re sub-6.')
+  expect(text()).toMatch(/5\.97\. You’re sub-6\..*Do you remember the scramble\?.*20 people got this scramble/)
   expect(text()).toContain('You got 30 sub-7 solves this year. In 2025 you had 7.')
   expect(text()).toContain('You shared your comps with 127 people')
   expect(text()).toContain('52 were new faces')
@@ -188,7 +188,16 @@ it('says that looking up the group did not work, and does not name the fastest',
   })
   expect(await screen.findByText(/we couldn’t look up which one was yours/)).toBeTruthy()
   expect(headings(2)).toContain('Which scramble was it?')
+  expect(text()).not.toContain('Do you remember the scramble?')
   expect(text()).not.toContain('came closest')
+})
+
+it('does not ask about a scramble that nobody has', () => {
+  show(fullYear, ({ best }) => {
+    if (best) best.scrambles = []
+  })
+  expect(text()).toContain('5.97. You’re sub-6.')
+  expect(text()).not.toContain('Do you remember the scramble?')
 })
 
 /**
@@ -567,6 +576,15 @@ it('lists the largest climbs, each event once', () => {
   expect(top[0]).toBe('1 OH singlewas 345th 107th')
   const events = top.map((row) => row.split(' ')[1])
   expect(new Set(events).size).toBe(5)
+  const [icon] = pictureOf('Your 5 best climbs of the year.').querySelectorAll('.cubing-icon')
+  expect(icon.classList).toContain('event-333oh')
+})
+
+it('puts the icon of an event above the sentence that brings it up', () => {
+  show(fullYear)
+  const sentences = [...document.querySelectorAll('.sentence:has(> .cubing-icon)')]
+  const final = sentences.find((sentence) => plainText(sentence).startsWith('Wrocław, 3x3 final.'))
+  expect(final?.firstElementChild?.classList).toContain('event-333')
 })
 
 it('makes no top of two climbs', () => {

@@ -35,9 +35,12 @@ export function Best({ wrapped }: { wrapped: Wrapped }) {
   const compared = field && field.of > 1 && isPlaceCertain(field, best.value) ? field : null
   const rival = compared && aboutRival(compared, person.id)
   const under = aboutUnder(best, year)
+  const scenes = bestSolveScenes(wrapped, best, beat)
+  // Not once it turns out that there is no scramble to show.
+  if (scramble !== null || own.looking) scenes.push(scrambleQuestion(event, beat))
   return (
     <>
-      <Story color="orange" scenes={bestSolveScenes(wrapped, best, beat)} />
+      <Story color="orange" scenes={scenes} />
       <Face color="orange" beat={beat}>
         <div className="spread">
           <div>
@@ -90,6 +93,7 @@ function bestSolveScenes(wrapped: Wrapped, best: BestSolve, beat: Beat): Scene[]
     beats: [
       {
         text: `${placeOf(stop)}, ${short} ${roundName(best)}. ${whichSolve(attempt, attempts.length)}`,
+        event,
         value: String(attempt),
         label: `solve of ${attempts.length}, ${short} ${roundName(best)}`,
       },
@@ -102,6 +106,11 @@ function bestSolveScenes(wrapped: Wrapped, best: BestSolve, beat: Beat): Scene[]
     picture: <SolveBars event={event} values={attempts.slice(0, attempt)} lastWaits />,
   })
   return scenes
+}
+
+/** Asked with nothing beside it, for the scramble to be the answer. */
+function scrambleQuestion(event: string, beat: Beat): Scene {
+  return { beats: [{ text: 'Do you remember the scramble?', event, ...beat }] }
 }
 
 function whichSolve(attempt: number, of: number): string {

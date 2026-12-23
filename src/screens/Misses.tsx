@@ -37,6 +37,7 @@ function missScene(miss: Miss, { misses, competitions }: Wrapped, personId: stri
     beats: [
       {
         text: `${placeOf(competitions[miss.competition])}, ${round}. ${final ? 'Last on the podium' : 'Last one through'}: ${result(miss.cut_average)}.`,
+        event,
         value: result(miss.cut_average),
         label: `${ordinal(miss.cut)} place`,
       },
@@ -155,6 +156,7 @@ function luckyBeat({ win, advance, climb }: Year, competitions: Competitions): S
         : `by ${value} ${unit}`
     return {
       text: `${placeOf(competitions[close.competition])}. You ${result} ${how}.`,
+      event: close.event,
       value,
       label: `${unit} ahead`,
     }
@@ -163,6 +165,7 @@ function luckyBeat({ win, advance, climb }: Year, competitions: Competitions): S
   const places = climb.from - climb.to
   return {
     text: `${placeOf(competitions[climb.competition])}. ${ordinal(climb.from)} in the first round of ${shortEventName(climb.event)}, ${ordinal(climb.to)} in the final.`,
+    event: climb.event,
     value: String(places),
     label: `${noun(places, 'place')} up in one comp`,
   }
