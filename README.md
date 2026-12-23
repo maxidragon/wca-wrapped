@@ -37,7 +37,9 @@ application that server uses:
 VITE_WCA_DB_URL=http://localhost:3001 VITE_WCA_CLIENT_ID=… npm run dev
 ```
 
-The application has to list `http://localhost:5173/wca-wrapped/` among its redirect addresses.
+Set both or neither: a real server does not know the sign-in of the development server. The
+application has to list `http://localhost:5173/wca-wrapped/` among its redirect addresses, so the
+development server has to run on port 5173.
 
 `npm test`, `npm run lint` and `npm run build` are what CI runs.
 

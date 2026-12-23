@@ -26,7 +26,11 @@ function loadPhoto(id: string): Promise<string | null> {
   const known = photos.get(id)
   if (known) return known
   // The page is whole without the photo: the initials stay in its place.
-  const photo = fetchPhoto(id).catch(() => null)
+  const photo = fetchPhoto(id).catch(() => {
+    // Not the answer that there is no photo, so the next one to need it asks again.
+    photos.delete(id)
+    return null
+  })
   photos.set(id, photo)
   return photo
 }

@@ -65,15 +65,17 @@ export function Best({ wrapped }: { wrapped: Wrapped }) {
                 : 'Same scramble, by assigned group'}
             </h3>
             <Race field={field} personId={person.id} />
-            {field.ungrouped > 0 && <p>{aboutUngrouped(field.ungrouped)}</p>}
+            {field.ungrouped > 0 && <p>{aboutUngrouped(field)}</p>}
           </>
         )}
         <h3>The whole round</h3>
         <Attempts event={event} attempts={best.attempts} />
         <p>
           {stop.name}, {roundName(best)}. {wholeRound(best)}
-          {best.scrambles.length > 1 && ` ${aboutGroups(best.scrambles.length, own)}`}
         </p>
+        {best.scrambles.length > 1 && (
+          <p role="status">{aboutGroups(best.scrambles.length, own)}</p>
+        )}
         <Under best={best} />
         <Rolling best={best} competitions={competitions} />
       </Face>
@@ -81,9 +83,10 @@ export function Best({ wrapped }: { wrapped: Wrapped }) {
   )
 }
 
-function aboutGroups(scrambles: number, { found, looking }: OwnScrambleSearch): string {
+function aboutGroups(scrambles: number, { found, looking, failed }: OwnScrambleSearch): string {
   const round = `The round had ${scrambles} scramble groups`
   if (looking) return `${round}. Looking up which one was yours…`
+  if (failed) return `${round}, and looking up which one was yours did not work.`
   if (!found) return `${round}, so there is no telling who else got this one.`
   return `${round}. You were assigned to group ${found.group}, and this is its scramble.`
 }
@@ -96,10 +99,12 @@ function onThisScramble({ place, of, ungrouped }: OwnField): string {
     : `${finish} on this scramble`
 }
 
-function aboutUngrouped(count: number): string {
-  return count === 1
-    ? 'One person with a time had no group listed, so they are not here.'
-    : `${number(count)} people with a time had no group listed, so they are not here.`
+function aboutUngrouped({ ungrouped, placeCertain }: OwnField): string {
+  const missing =
+    ungrouped === 1
+      ? 'One person with a time is not here, because the competition does not say which group they were in.'
+      : `${number(ungrouped)} people with a time are not here, because the competition does not say which group they were in.`
+  return placeCertain ? missing : `${missing} That could change the places, so there are none.`
 }
 
 function wholeRound({ attempts, event, average, place, of }: BestSolve): string {
@@ -110,7 +115,7 @@ function wholeRound({ attempts, event, average, place, of }: BestSolve): string 
   return `${name} ${formatResult(event, 'average', average)}, ${finish}`
 }
 
-function Race({ field, personId }: { field: Field; personId: string }) {
+function Race({ field, personId }: { field: OwnField; personId: string }) {
   const [ref, unseen] = useReveal<HTMLOListElement>()
   const slowest = Math.max(...field.times.map(({ value }) => value))
   return (
@@ -125,7 +130,7 @@ function Race({ field, personId }: { field: Field; personId: string }) {
             .filter(Boolean)
             .join(' ')}
         >
-          <span>{place}</span>
+          <span>{field.placeCertain && place}</span>
           <span>{name}</span>
           <b>{formatTime(value)}</b>
           <i style={{ '--share': value / slowest } as CSSProperties} />

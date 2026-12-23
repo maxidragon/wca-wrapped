@@ -68,7 +68,9 @@ function drawHeading(context: Context, lines: string[]): number {
   context.font = font(850, 100, 'ultra-condensed')
   const measured = lines.map((line) => context.measureText(line))
   const widest = Math.max(...measured.map(({ width }) => width))
-  const baselines = [HEADING.first]
+  // An accent on the first line stands higher than the letters.
+  const first = Math.max(HEADING.first, measured[0].actualBoundingBoxAscent / 100)
+  const baselines = [first]
   for (let index = 1; index < lines.length; index++) {
     // The tail of a "g" may stand right above the dot of a "Ż".
     const letters =

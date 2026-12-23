@@ -53,7 +53,7 @@ export function CubeView({ size, sides }: { size: number; sides: Record<Side, Si
     <div
       className="cube-scene"
       tabIndex={0}
-      role="img"
+      role="application"
       aria-label="The scrambled cube. Drag sideways or use the arrow keys to turn it, tap to see the bottom."
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

@@ -1,6 +1,7 @@
 import * as z from 'zod'
 import { WCA_DB_URL } from '../wrapped/api.ts'
 import { startSession } from './session.ts'
+import { parseStored } from './stored.ts'
 
 const CLIENT_ID = import.meta.env.VITE_WCA_CLIENT_ID ?? ''
 
@@ -8,6 +9,9 @@ const CLIENT_ID = import.meta.env.VITE_WCA_CLIENT_ID ?? ''
 const AUTHORIZE_URL = CLIENT_ID
   ? 'https://www.worldcubeassociation.org/oauth/authorize'
   : '/oauth/authorize'
+
+/** The server asks the WCA before it answers, so a slow answer is not yet a failure. */
+const LOGIN_TIMEOUT_MS = 20_000
 
 /** What this page has to remember while the reader is at the WCA. */
 const DEPARTURE = 'wca-wrapped.departure'
@@ -24,16 +28,20 @@ const LoginResponse = z.object({
   userInfo: z.object({ username: z.string(), wcaId: z.string().nullable() }),
 })
 
-export type LoginOutcome = 'signed-in' | 'refused' | 'failed'
+/** `busy` when the server refused because of too many requests from this address. */
+export type LoginOutcome = 'signed-in' | 'refused' | 'busy' | 'failed'
 
 /** Has to be one of the redirect addresses in the settings of the WCA application. */
 function redirectUri(): string {
   return `${window.location.origin}${import.meta.env.BASE_URL}`
 }
 
-/** The page at the WCA that asks the reader for consent. Remembers where to come back to. */
+/**
+ * The page at the WCA that asks the reader for consent. Remembers where to come back to, so it
+ * throws in a browser that blocks storage.
+ */
 export function departToWca(): string {
-  const state = crypto.randomUUID()
+  const state = randomState()
   sessionStorage.setItem(DEPARTURE, JSON.stringify({ state, hash: window.location.hash }))
   const query = new URLSearchParams({
     client_id: CLIENT_ID,
@@ -43,6 +51,12 @@ export function departToWca(): string {
     state,
   })
   return `${AUTHORIZE_URL}?${query}`
+}
+
+/** `crypto.randomUUID` is missing from a page served without HTTPS, such as a preview on a phone. */
+function randomState(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
 /**
@@ -56,30 +70,39 @@ export function returnFromWca(): Promise<LoginOutcome> | null {
   const error = query.get('error')
   if (code === null && error === null) return null
 
-  const stored = sessionStorage.getItem(DEPARTURE)
-  sessionStorage.removeItem(DEPARTURE)
-  const departure = stored === null ? null : Departure.parse(JSON.parse(stored))
+  const departure = takeDeparture()
   const hash = departure?.hash ?? window.location.hash
   window.history.replaceState(null, '', `${window.location.pathname}${hash}`)
 
   if (departure === null || query.get('state') !== departure.state) return Promise.resolve('failed')
   if (code === null) return Promise.resolve(error === 'access_denied' ? 'refused' : 'failed')
-  return logIn(code).then(
-    () => 'signed-in',
-    (reason: unknown) => {
-      console.error(reason)
-      return 'failed'
-    },
-  )
+  return logIn(code).catch((reason: unknown) => {
+    console.error(reason)
+    return 'failed'
+  })
 }
 
-async function logIn(code: string): Promise<void> {
+function takeDeparture(): z.infer<typeof Departure> | null {
+  try {
+    const stored = sessionStorage.getItem(DEPARTURE)
+    sessionStorage.removeItem(DEPARTURE)
+    return parseStored(Departure, stored)
+  } catch {
+    // A browser that blocks storage throws. Nothing can have been kept there.
+    return null
+  }
+}
+
+async function logIn(code: string): Promise<LoginOutcome> {
   const response = await fetch(`${WCA_DB_URL}/api/wrapped/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ code, redirectUri: redirectUri() }),
+    signal: AbortSignal.timeout(LOGIN_TIMEOUT_MS),
   })
+  if (response.status === 429) return 'busy'
   if (!response.ok) throw new Error(`The wca_db server answered ${response.status} to a login.`)
   const { token, userInfo } = LoginResponse.parse(await response.json())
   startSession({ token, name: userInfo.username, wcaId: userInfo.wcaId })
+  return 'signed-in'
 }

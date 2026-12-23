@@ -55,7 +55,8 @@ h1 {
   font-stretch: 62%;
   font-weight: 850;
   letter-spacing: -0.012em;
-  line-height: 0.88;
+  /* Room for the accent of a capital under another line. */
+  line-height: 0.96;
   white-space: nowrap;
 }
 

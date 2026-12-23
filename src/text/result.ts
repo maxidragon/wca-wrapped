@@ -25,7 +25,8 @@ export function formatTime(centiseconds: number): string {
 
 /** A round time without its zeros: "6 seconds" or "1:30". */
 export function formatLimit(limit: number): string {
-  return limit < MINUTE ? `${limit / 100} seconds` : duration(limit)
+  if (limit >= MINUTE) return duration(limit)
+  return limit === 100 ? '1 second' : `${limit / 100} seconds`
 }
 
 /** How far apart two averages of the event are, in its unit. */
@@ -33,11 +34,6 @@ export function formatGap(event: string, gap: number): { value: string; unit: st
   const value = event === '333fm' ? hundredths(gap) : formatTime(gap)
   if (event === '333fm') return { value, unit: 'moves' }
   return { value, unit: gap < MINUTE ? 'seconds' : 'minutes' }
-}
-
-/** The digits for the timer, whose seven segments can write DNF only as "dnF". */
-export function timerDigits(value: number): string {
-  return value < 0 ? 'dnF' : formatTime(value)
 }
 
 function hundredths(value: number): string {

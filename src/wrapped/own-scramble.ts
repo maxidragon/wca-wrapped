@@ -5,6 +5,8 @@ import { ownScramble, type OwnScramble } from './scramble-group.ts'
 
 export interface OwnScrambleSearch {
   looking: boolean
+  /** The competition could not be read, which says nothing about whether it lists the groups. */
+  failed: boolean
   /** Null while looking, when it cannot be told, and when nothing had to be looked up. */
   found: OwnScramble | null
 }
@@ -12,7 +14,11 @@ export interface OwnScrambleSearch {
 /** Looks up which scramble of a round with several was the person's. */
 export function useOwnScramble({ best, competitions, person }: Wrapped): OwnScrambleSearch {
   const several = best !== null && best.scrambles.length > 1
-  const [search, setSearch] = useState<OwnScrambleSearch>({ looking: several, found: null })
+  const [search, setSearch] = useState<OwnScrambleSearch>({
+    looking: several,
+    failed: false,
+    found: null,
+  })
   const competitionId = several ? competitions[best.competition].id : null
 
   useEffect(() => {
@@ -21,12 +27,12 @@ export function useOwnScramble({ best, competitions, person }: Wrapped): OwnScra
     fetchWcif(competitionId, controller.signal)
       .then((wcif) => ownScramble(best, person.id, wcif))
       .then(
-        (found) => setSearch({ looking: false, found }),
+        (found) => setSearch({ looking: false, failed: false, found }),
         (error: unknown) => {
           if (controller.signal.aborted) return
-          // The page is whole without it, and says that the scramble cannot be told.
+          // The page is whole without it, and says that it could not look.
           console.error(error)
-          setSearch({ looking: false, found: null })
+          setSearch({ looking: false, failed: true, found: null })
         },
       )
     return () => controller.abort()

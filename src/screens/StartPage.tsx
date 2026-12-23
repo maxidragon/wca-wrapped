@@ -5,7 +5,7 @@ import { Face } from '../page/Face.tsx'
 import { FittedHeading } from '../page/FittedHeading.tsx'
 import { useTitle } from '../page/title.ts'
 import { endSession, type Session } from '../session/session.ts'
-import { number, regionName } from '../text/words.ts'
+import { peopleCount, regionName } from '../text/words.ts'
 import { Timer } from '../timer/Timer.tsx'
 import { MOST_FOUND, searchPeople, type FoundPerson } from '../wca/api.ts'
 import { readWcaId } from '../wca/id.ts'
@@ -54,6 +54,8 @@ export function StartPage({ session }: { session: Session }) {
             <input
               value={text}
               onChange={(event) => setText(event.target.value)}
+              // Typing somebody else's name then replaces the ID that was filled in.
+              onFocus={(event) => event.target.select()}
               autoComplete="off"
               autoCorrect="off"
               spellCheck={false}
@@ -98,7 +100,7 @@ function found(name: string, count: number): string {
   if (count >= MOST_FOUND) {
     return `The first ${count} people the WCA search found. If yours is missing, type more of the name.`
   }
-  return `${count === 1 ? '1 person' : `${number(count)} people`} found.`
+  return `${peopleCount(count)} found.`
 }
 
 function FoundPeople({ people }: { people: FoundPerson[] }) {

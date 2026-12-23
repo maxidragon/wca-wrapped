@@ -23,6 +23,6 @@
 }
 
 .picture-colors [aria-pressed='true'] {
-  outline: 3px solid var(--black);
-  outline-offset: 2px;
+  /* A dot, because a ring is what the focus looks like. */
+  background-image: radial-gradient(circle, var(--ink) 7px, transparent 8px);
 }

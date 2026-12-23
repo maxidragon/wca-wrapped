@@ -26,8 +26,11 @@ const person = z.object({ id: z.string(), name: personName })
  */
 const exportTime = z
   .string()
-  .transform((time) => `${time.replace(' ', 'T').replace(/Z$/, '')}Z`)
-  .pipe(z.iso.datetime())
+  .transform((time) => {
+    const written = time.replace(' ', 'T')
+    return /(Z|[+-]\d\d:\d\d)$/.test(written) ? written : `${written}Z`
+  })
+  .pipe(z.iso.datetime({ offset: true }))
 
 const Stop = z.object({
   id: z.string(),

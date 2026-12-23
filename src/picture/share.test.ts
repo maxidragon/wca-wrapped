@@ -44,3 +44,9 @@ it('saves the picture when sharing fails', async () => {
   await sharePicture(picture)
   expect(saved).toEqual(['2017XMPL01-2026.png'])
 })
+
+it('does nothing more on a second tap while the share menu opens', async () => {
+  const saved = device(() => Promise.reject(new DOMException('busy', 'InvalidStateError')))
+  await sharePicture(picture)
+  expect(saved).toEqual([])
+})

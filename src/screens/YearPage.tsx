@@ -1,14 +1,19 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
 import { readWcaId } from '../wca/id.ts'
-import { endSession } from '../session/session.ts'
 import { fetchWrapped, YEARS, type WrappedAnswer } from '../wrapped/api.ts'
 import { FailedPage } from './FailedPage.tsx'
 import { LoadingPage } from './LoadingPage.tsx'
 import { NothingPage } from './NothingPage.tsx'
 import { WrappedPage } from './WrappedPage.tsx'
 
-export function YearPage({ token }: { token: string }) {
+interface YearPageProps {
+  token: string
+  /** The server no longer takes the token. */
+  onExpired: () => void
+}
+
+export function YearPage({ token, onExpired }: YearPageProps) {
   const params = useParams()
   const [attempt, setAttempt] = useState(0)
   const id = readWcaId(params.personId ?? '')
@@ -22,19 +27,19 @@ export function YearPage({ token }: { token: string }) {
       personId={id}
       year={year}
       token={token}
+      onExpired={onExpired}
       onRetry={() => setAttempt(attempt + 1)}
     />
   )
 }
 
-interface LoadedYearProps {
+interface LoadedYearProps extends YearPageProps {
   personId: string
   year: number
-  token: string
   onRetry: () => void
 }
 
-function LoadedYear({ personId, year, token, onRetry }: LoadedYearProps) {
+function LoadedYear({ personId, year, token, onExpired, onRetry }: LoadedYearProps) {
   const [answer, setAnswer] = useState<WrappedAnswer | { kind: 'loading' | 'failed' }>({
     kind: 'loading',
   })
@@ -50,8 +55,8 @@ function LoadedYear({ personId, year, token, onRetry }: LoadedYearProps) {
   }, [personId, year, token])
 
   useEffect(() => {
-    if (answer.kind === 'signed-out') endSession()
-  }, [answer.kind])
+    if (answer.kind === 'signed-out') onExpired()
+  }, [answer.kind, onExpired])
 
   // The page that was focused is gone, so a screen reader starts at the new one's heading.
   useEffect(() => {

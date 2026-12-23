@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ReactNode, Ref } from 'react'
 import './rows.css'
 
 export function Rows({ children }: { children: ReactNode }) {
@@ -10,11 +10,13 @@ interface RowProps {
   value: ReactNode
   /** The small print below both. */
   children?: ReactNode
+  /** For moving the focus here from a button that disappears. */
+  ref?: Ref<HTMLLIElement>
 }
 
-export function Row({ label, value, children }: RowProps) {
+export function Row({ label, value, children, ref }: RowProps) {
   return (
-    <li>
+    <li ref={ref} tabIndex={ref ? -1 : undefined}>
       <span>{label}</span>
       <b>{value}</b>
       {children && <small>{children}</small>}

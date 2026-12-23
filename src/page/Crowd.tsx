@@ -23,7 +23,8 @@ export function Crowd({ people, newPeople, newAt, one }: CrowdProps) {
   const [ref, { width, height }] = useSize<HTMLDivElement>()
   const step = useStageStep()
   const count = Math.min(people, MOST_SQUARES)
-  const colored = Math.round((newPeople * count) / people)
+  // A few new people among thousands still get a square.
+  const colored = newPeople === 0 ? 0 : Math.max(1, Math.round((newPeople * count) / people))
   const distance = squareStep(count, width, height)
   const columns = Math.max(1, Math.floor(width / distance + 0.001))
   // Taking the squares in this order spreads the new people evenly over the rows and columns.

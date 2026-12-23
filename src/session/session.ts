@@ -1,5 +1,6 @@
 import { useMemo, useSyncExternalStore } from 'react'
 import * as z from 'zod'
+import { parseStored } from './stored.ts'
 
 const KEY = 'wca-wrapped.session'
 
@@ -18,11 +19,7 @@ const listeners = new Set<() => void>()
 /** The person who is signed in, or null. */
 export function useSession(): Session | null {
   const stored = useSyncExternalStore(subscribe, readStored)
-  return useMemo(() => {
-    if (stored === null) return null
-    // One kept by an older version of the page may lack something. Signing in again replaces it.
-    return Session.safeParse(JSON.parse(stored)).data ?? null
-  }, [stored])
+  return useMemo(() => parseStored(Session, stored), [stored])
 }
 
 export function startSession(session: Session): void {
@@ -36,16 +33,24 @@ export function endSession(): void {
 }
 
 function readStored(): string | null {
-  return localStorage.getItem(KEY)
+  try {
+    return localStorage.getItem(KEY)
+  } catch {
+    // A browser that blocks storage throws, and then nobody can be signed in.
+    return null
+  }
 }
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener)
   // Fired when another tab signs in or out.
   window.addEventListener('storage', listener)
+  // A page the browser brings back whole, on Back, has missed what other tabs did meanwhile.
+  window.addEventListener('pageshow', listener)
   return () => {
     listeners.delete(listener)
     window.removeEventListener('storage', listener)
+    window.removeEventListener('pageshow', listener)
   }
 }
 
