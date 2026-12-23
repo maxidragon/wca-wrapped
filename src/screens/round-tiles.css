@@ -1,0 +1,22 @@
+.round-tiles {
+  --tiles: 9;
+  display: grid;
+  grid-template-columns: repeat(var(--tiles), minmax(0, 1fr));
+  gap: 6px;
+  max-width: 420px;
+}
+
+.round-tiles--many {
+  --tiles: 16;
+  gap: 4px;
+}
+
+.round-tiles i {
+  aspect-ratio: 1;
+  border-radius: 18%;
+  background: currentColor;
+}
+
+.round-tiles .round-not-lost {
+  background: var(--accent);
+}

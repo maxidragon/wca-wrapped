@@ -1,10 +1,11 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import type { CSSProperties } from 'react'
 import { useSize, type Size } from '../page/size.ts'
 import { useStageStep } from '../page/stage.ts'
 import type { Wrapped } from '../wrapped/format.ts'
 import type { Land } from './land.ts'
 import { placeLabels, planTrip, type Stop, type Trip } from './trip.ts'
 import './trip-map.css'
+import { useLand } from './use-land.ts'
 
 /** The outlines are written in hundredths of a degree. */
 const PATH_UNIT = 100
@@ -82,24 +83,6 @@ function route(stops: Stop[]): string {
 /** What comes later covers what is under it, and a later visit must not cover a new place. */
 function newLast(stops: Stop[]): Stop[] {
   return [...stops].sort((a, b) => Number(a.isNew) - Number(b.isNew))
-}
-
-/** The outlines are most of the app's weight, so they come after the page, and it can do without. */
-function useLand(): Land[] {
-  const [land, setLand] = useState<Land[]>([])
-  useEffect(() => {
-    let current = true
-    import('virtual:land').then(
-      (module) => {
-        if (current) setLand(module.default)
-      },
-      (error: unknown) => console.error(error),
-    )
-    return () => {
-      current = false
-    }
-  }, [])
-  return land
 }
 
 interface CountriesProps {

@@ -1,0 +1,28 @@
+.crowd {
+  height: 100%;
+}
+
+.crowd svg {
+  display: block;
+}
+
+.crowd path {
+  fill: currentColor;
+  opacity: 0;
+  transition:
+    opacity 0.2s calc(var(--wave) * 1s),
+    fill 0.2s calc(var(--wave) * 0.9s);
+}
+
+[data-step='0'] .crowd path {
+  opacity: 1;
+}
+
+[data-step='1'] .crowd path {
+  opacity: 0.32;
+}
+
+[data-step='1'] .crowd .crowd-marked {
+  fill: var(--accent);
+  opacity: 1;
+}

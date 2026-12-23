@@ -40,7 +40,7 @@ export function TakeWithYou({ wrapped }: { wrapped: Wrapped }) {
 
   return (
     <Face color="white" beat={{ value: String(wrapped.year), label: 'your year in one picture' }}>
-      <h2>Share your {wrapped.year}</h2>
+      <h2>That was your {wrapped.year}</h2>
       <canvas
         ref={canvas}
         className="picture"

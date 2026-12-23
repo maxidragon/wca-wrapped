@@ -1,0 +1,92 @@
+.podium {
+  height: clamp(200px, 32svh, 360px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  align-items: end;
+  border-bottom: 4px solid currentColor;
+}
+
+.podium li {
+  display: grid;
+  gap: 2px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.podium b {
+  height: var(--height);
+  margin-top: 6px;
+  padding-top: 8px;
+  border-radius: 8px 8px 0 0;
+  background: var(--white);
+  color: var(--red);
+  font-size: 64px;
+  font-stretch: 62%;
+  font-weight: 850;
+  line-height: 0.9;
+  transform-origin: bottom;
+  transition: transform 0.6s cubic-bezier(0.2, 1.1, 0.3, 1) 0.2s;
+}
+
+.unseen .podium b {
+  transform: scaleY(0);
+}
+
+.podium-1 {
+  --height: clamp(126px, 20.5svh, 270px);
+  order: 2;
+}
+
+.podium-2 {
+  --height: clamp(98px, 14.5svh, 190px);
+  order: 1;
+}
+
+.podium-3 {
+  --height: clamp(70px, 9.5svh, 130px);
+  order: 3;
+}
+
+.podium-beside {
+  order: 4;
+  color: var(--yellow);
+}
+
+/* The one with no block to stand on. */
+.podium .podium-beside b {
+  height: auto;
+  background: none;
+  color: inherit;
+}
+
+/* A wide screen has more space above the face, and so less for the blocks. */
+@media (min-width: 900px) {
+  .podium {
+    height: clamp(180px, 27svh, 360px);
+  }
+
+  .podium-1 {
+    --height: clamp(110px, 17svh, 270px);
+  }
+
+  .podium-2 {
+    --height: clamp(84px, 12svh, 190px);
+  }
+
+  .podium-3 {
+    --height: clamp(66px, 8svh, 130px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .podium b {
+    transition: none;
+  }
+}

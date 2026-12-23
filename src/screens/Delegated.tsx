@@ -14,7 +14,7 @@ export function Delegated({ wrapped }: { wrapped: Wrapped }) {
   const { delegated, person } = wrapped
   if (!delegated) return null
   const count = delegated.competitions.length
-  const label = noun(count, 'competition')
+  const label = noun(count, 'comp')
   const [closest, ...others] = delegated.with
   return (
     <Face color="green" beat={{ value: String(count), label: `${label} delegated` }}>
@@ -33,9 +33,9 @@ export function Delegated({ wrapped }: { wrapped: Wrapped }) {
 }
 
 function withClosest({ competitions, with: [{ name, competitions: shared }] }: Delegations): string {
-  if (competitions.length === 1) return `${name} was there with you.`
-  if (shared === competitions.length) return `${name} was there every time.`
-  return `${name} was there for ${number(shared)} of them.`
+  if (competitions.length === 1) return `${name} delegated it with you.`
+  if (shared === competitions.length) return `${name} was there with you every time.`
+  return `${name} was there with you for ${number(shared)} of them.`
 }
 
 function names(all: string[]): string {

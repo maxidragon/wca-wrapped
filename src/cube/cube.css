@@ -1,5 +1,5 @@
 .cube-scene {
-  height: 270px;
+  height: 260px;
   display: grid;
   place-items: center;
   perspective: 900px;
@@ -56,7 +56,7 @@
 }
 
 .twisty-scene {
-  height: 270px;
+  height: 260px;
   display: grid;
   place-items: center;
 }

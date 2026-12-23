@@ -42,46 +42,52 @@ function text(): string {
 it('tells a full year', () => {
   show(fullYear)
   expect(headings(2)).toEqual([
-    '17 personal records',
-    'Fastest of 20 on this scramble',
-    '127 people you met at competitions',
-    'You met Tomas Quill 9 times',
-    '0.06 seconds short of the podium in Wrocław',
-    '6.26 the fastest 3x3 single from Poland that week',
-    'Five solves within 0.37 seconds',
-    'Share your 2026',
+    '17 PRs',
+    '20 people got this scramble. You were the fastest.',
+    'Tomas Quill was at 9 of your 11 comps',
+    'Ivo Corlett beat you in 24 of 26 rounds',
+    '0.06 seconds off the podium',
+    '6.26 3x3 single. Nobody from Poland was faster that week',
+    'Now that’s consistent',
+    'That was your 2026',
   ])
-  expect(text()).toContain('This year you got it under 6 seconds')
-  expect(text()).toContain('30 of your 160 3x3 solves were under 7 seconds. In 2025 it was 7 of 90.')
-  expect(text()).toContain('You’ve moved up 238 places')
+  expect(text()).toContain('You’re sub-6 now')
+  expect(text()).toContain('You got 30 sub-7 solves this year. In 2025 you had 7.')
+  expect(text()).toContain('You shared your comps with 127 people')
+  expect(text()).toContain('52 were new faces')
+  expect(text()).toContain('48 rounds against each other. You’re winning.')
+  expect(text()).toContain('Then you passed 238 people')
+  expect(text()).toContain('9th in Poland, up from 41st.')
+  expect(text()).toContain('Lotte Jarnow got a 28.96 4x4 average')
+  expect(text()).toContain('2.19. 2.19. 2.19.')
   expect(text()).toContain('was the best of the five in 23 of 79 rounds')
 })
 
 it('leaves out of a first competition what needs a past', () => {
   show(firstCompetition)
-  expect(text()).not.toContain('at the start of 2026')
-  expect(text()).not.toContain('for the first time')
-  expect(text()).not.toContain('at the end of 2025')
-  expect(text()).toContain('Your first competition was First Steps 2026, 7 February.')
-  expect(headings(2)).toContain('12 people you met at competitions')
+  expect(text()).not.toContain('going into 2026')
+  expect(text()).not.toContain('new face')
+  expect(text()).not.toContain('Then you passed')
+  expect(text()).toContain('Your very first comp: First Steps 2026, 7 February.')
+  expect(text()).toContain('You shared your comps with 12 people')
   expect(headings(3)).toContain('Your first results')
-  expect(text()).toContain('Your world rank in 2x2 single')
+  expect(text()).toContain('Your 2x2 single is 4,901st in the world')
   // A limit that every solve was under says nothing.
-  expect(text()).not.toContain('under 30 seconds')
+  expect(text()).not.toContain('sub-30')
 })
 
 it('shows a year without competing through the delegated competitions alone', () => {
   show(delegateOnly)
   expect(document.querySelectorAll('.face')).toHaveLength(2)
-  expect(headings(2)).toEqual(['13 competitions you delegated'])
-  expect(text()).toContain('Ada Brink was there for 5 of them.')
+  expect(headings(2)).toEqual(['13 comps you delegated'])
+  expect(text()).toContain('Ada Brink was there with you for 5 of them.')
   expect(text()).toContain('Data from the')
 })
 
 it('tells who a Delegate worked with', () => {
   show(delegate)
-  expect(headings(2)).toContain('5 competitions you delegated')
-  expect(text()).toContain('Nils Harrow was there for 4 of them.')
+  expect(headings(2)).toContain('5 comps you delegated')
+  expect(text()).toContain('Nils Harrow was there with you for 4 of them.')
   expect(text()).toContain('You also worked with Ada Brink and Joel Marsh.')
 })
 
@@ -101,7 +107,7 @@ it('tells of the only competition delegated, alone', () => {
     delegated.competitions = [{ ...delegated.competitions[0], with: [] }]
     delegated.with = []
   })
-  expect(headings(2)).toContain('1 competition you delegated')
+  expect(headings(2)).toContain('1 comp you delegated')
   expect(text()).not.toContain('You also worked with')
 })
 
@@ -114,8 +120,8 @@ it('opens with another event when the main one has no faster single', () => {
   show(fullYear, ({ records }) => {
     records.events[0].single = null
   })
-  expect(text()).toContain('single at the start of 2026')
-  expect(text()).not.toContain('Your best 3x3 single at the start')
+  expect(text()).toContain('PR going into 2026')
+  expect(text()).not.toContain('Your 3x3 PR going into')
 })
 
 it('counts a record that was only equalled as no improvement', () => {
@@ -123,7 +129,7 @@ it('counts a record that was only equalled as no improvement', () => {
     const { single } = records.events[0]
     if (single) single.now = single.before ?? 0
   })
-  expect(text()).not.toContain('Your best 3x3 single at the start')
+  expect(text()).not.toContain('Your 3x3 PR going into')
   expect(text()).not.toContain('was 6.01')
 })
 
@@ -138,15 +144,15 @@ it('counts the moves that a Fewest Moves single got shorter by', () => {
       },
     ]
   })
-  expect(text()).toContain('Now it’s 2 moves shorter')
+  expect(text()).toContain('You took 2 moves off it')
 })
 
 it('has something to say in a year without a record', () => {
   show(fullYear, ({ records }) => {
     Object.assign(records, { count: 0, events: [], run: null })
   })
-  expect(headings(2)).toContain('No personal records this year')
-  expect(text()).toContain('You did 420 solves in 5 events.')
+  expect(headings(2)).toContain('No PRs this year')
+  expect(text()).toContain('420 solves and not one of them. It happens.')
 })
 
 it('says that looking up the group did not work, and does not name the fastest', async () => {
@@ -155,8 +161,8 @@ it('says that looking up the group did not work, and does not name the fastest',
     best.field = null
     best.scrambles = ["R U R'", "U R U'"]
   })
-  expect(await screen.findByText(/looking up which one was yours didn’t work/)).toBeTruthy()
-  expect(headings(2)).toContain('Best solve: Leipzig, 22 August')
+  expect(await screen.findByText(/we couldn’t look up which one was yours/)).toBeTruthy()
+  expect(headings(2)).toContain('Your best solve, in Leipzig')
   expect(text()).not.toContain('came closest')
 })
 
@@ -232,38 +238,38 @@ function showSecondGroup(ungrouped: number[] = [], { ownGroup = true, second = 6
 it('finds the scramble of the group the competition put the person in', async () => {
   showSecondGroup()
   expect(text()).toContain('Looking up which scramble was yours.')
-  expect(await screen.findByText(/scramble of group 2, where you were assigned/)).toBeTruthy()
-  expect(headings(2)).toContain('Fastest of 2 on this scramble')
+  expect(await screen.findByText(/You were in group 2, so this was your scramble/)).toBeTruthy()
+  expect(headings(2)).toContain('2 people got this scramble. You were the fastest.')
   expect(text()).toContain("U R U'")
   expect(text()).toContain('Oskar Lind came closest, with 6.40.')
   expect(text()).not.toContain('ᚢ')
 })
 
 it.each([
-  ['a place when nobody without a group was faster', 700, 'Fastest on this scramble'],
-  ['no place when somebody without a group was faster', 500, 'Best solve: Leipzig, 22 August'],
+  ['a place when nobody without a group was faster', 700, 'Nobody beat you on this scramble'],
+  ['no place when somebody without a group was faster', 500, 'Your best solve, in Leipzig'],
 ])('gives %s', async (_, time, heading) => {
   showSecondGroup([time])
-  expect(await screen.findByText(/scramble of group 2/)).toBeTruthy()
+  expect(await screen.findByText(/You were in group 2/)).toBeTruthy()
   expect(headings(2)).toContain(heading)
 })
 
 it('says there is no telling when the competition does not list the group', async () => {
   showSecondGroup([], { ownGroup: false })
-  expect(await screen.findByText(/2 scrambles, and the competition doesn’t say which one was yours/)).toBeTruthy()
+  expect(await screen.findByText(/2 scrambles, and the comp didn’t publish who got which/)).toBeTruthy()
 })
 
 it('names nobody as the closest when somebody without a group could have been closer', async () => {
   showSecondGroup([610])
-  expect(await screen.findByText(/scramble of group 2/)).toBeTruthy()
-  expect(headings(2)).toContain('Fastest on this scramble')
+  expect(await screen.findByText(/You were in group 2/)).toBeTruthy()
+  expect(headings(2)).toContain('Nobody beat you on this scramble')
   expect(text()).not.toContain('came closest')
 })
 
 it('names who had the same time', async () => {
   showSecondGroup([], { second: 597 })
-  expect(await screen.findByText(/scramble of group 2/)).toBeTruthy()
-  expect(text()).toContain('Oskar Lind had the same time.')
+  expect(await screen.findByText(/You were in group 2/)).toBeTruthy()
+  expect(text()).toContain('Oskar Lind got exactly the same time.')
 })
 
 it('says a tie on the average was decided by the best solve', () => {
@@ -271,17 +277,17 @@ it('says a tie on the average was decided by the best solve', () => {
     misses.closest[0].gap = 0
     if (misses.win) misses.win.gap = 0
   })
-  expect(headings(2)).toContain('0.00 seconds short of the podium in Wrocław')
-  expect(text()).toContain('The averages were the same, so the best solve decided')
-  expect(text()).toContain('with the same average as Tomas Quill, because your best solve was faster')
+  expect(headings(2)).toContain('0.00 seconds off the podium')
+  expect(text()).toContain('Same average, but they had the better single.')
+  expect(text()).toContain('on a better single than Tomas Quill, with the same average')
 })
 
 it('gives a face to what went well when nothing was missed', () => {
   show(fullYear, ({ misses }) => {
     misses.closest = []
   })
-  expect(headings(2)).toContain('0.38 seconds was how close it was when you won OH in Toruń')
-  expect(text()).not.toContain('short of')
+  expect(headings(2)).toContain('0.38 seconds won you OH in Toruń')
+  expect(text()).not.toContain('off the podium')
 })
 
 it('leaves out near misses when a year had none and nothing close either', () => {
@@ -302,7 +308,7 @@ it('keeps the fourth places of a year with nothing else close', () => {
     Object.assign(misses, { closest: [], win: null, advance: null, climb: null, fourth_places: 3 })
   })
   expect(plainText(document.querySelector('.face.face--red h2')!)).toBe(
-    '3 finals you finished in fourth place',
+    '3 fourth places. Ouch',
   )
 })
 
@@ -312,13 +318,13 @@ it('makes no companion of somebody met once', () => {
     people.met = 1
     people.together = [{ ...people.together[0], competitions: 1 }]
   })
-  expect(headings(2)).toContain('1 person you met at competitions')
-  expect(text()).not.toContain('You met Tomas Quill')
+  expect(text()).toContain('You shared your comps with 1 person')
+  expect(text()).not.toContain('Tomas Quill was at')
 })
 
 it('compares the best week with the country represented, wherever the solve was', () => {
   show(delegate)
-  expect(headings(2)).toContain('6.73 the fastest 3x3 single from Czechia that week')
+  expect(headings(2)).toContain('6.73 3x3 single. Nobody from Czechia was faster that week')
   expect(document.querySelector('[data-label="3x3 single, Gdynia"]')).not.toBeNull()
 })
 
@@ -327,16 +333,16 @@ it('keeps a world record seen in a year without a rank', () => {
     ranks.results = []
     ranks.week = null
   })
-  expect(headings(2)).toContain('You saw a world record')
-  expect(text()).not.toContain('Your world rank')
+  expect(text()).toContain('World record. And you were there.')
+  expect(text()).not.toContain('in the world')
 })
 
 it('shows the best rank in a year in which none got better', () => {
   show(fullYear, ({ ranks }) => {
     for (const { world } of ranks.results) world.before = world.now - 1
   })
-  expect(text()).toContain('Your world rank in')
-  expect(text()).not.toContain('You’ve moved up')
+  expect(text()).toMatch(/Your .+ is \d+(st|nd|rd|th) in the world/)
+  expect(text()).not.toContain('Then you passed')
 })
 
 it('draws no conclusion from best attempts that look like chance', () => {
@@ -350,15 +356,15 @@ it('leaves out five solves that were not close together', () => {
   show(fullYear, ({ oddities }) => {
     if (oddities.tightest) oddities.tightest.attempts = [700, 900, 800, 750, 850]
   })
-  expect(text()).not.toContain('Five solves')
+  expect(text()).not.toContain('Now that’s consistent')
 })
 
 it('takes a season through its new places', () => {
   show(fullYear)
-  expect(text()).toContain('4,993 km between your competitions')
-  expect(text()).toContain('through Poland, Czechia, Lithuania and Germany.')
-  expect(text()).toContain('4 of the cities were new to you')
-  expect(text()).toContain('So were Lithuania and Germany.')
+  expect(text()).toContain('4,993 km between your comps')
+  expect(text()).toContain('All for 1 hour and 29 minutes of solving.')
+  expect(text()).toContain('You’d never competed in 4 of these cities')
+  expect(text()).toContain('Also your first time in Lithuania and Germany.')
 })
 
 it('names a new country also when the competition there was in several cities', () => {
@@ -375,15 +381,15 @@ it('names a new country also when the competition there was in several cities', 
       new_country: true,
     })
   })
-  expect(text()).toContain('Hong Kong (China) was new to you')
+  expect(text()).toContain('You’d never competed in Hong Kong (China) before')
 })
 
 it('does not call the places of a first year new', () => {
   show(fullYear, (wrapped) => {
     wrapped.first_year = true
   })
-  expect(text()).toContain('4,993 km between your competitions')
-  expect(text()).not.toContain('new to you')
+  expect(text()).toContain('4,993 km between your comps')
+  expect(text()).not.toContain('never competed')
 })
 
 it('has no journey in a year of one competition', () => {
@@ -392,21 +398,77 @@ it('has no journey in a year of one competition', () => {
   expect(document.querySelector('.trip')).toBeNull()
 })
 
-it('leaves a competition without one country out of the countries', () => {
+it('leaves a competition in several countries out of the new ones', () => {
   show(fullYear, ({ competitions }) => {
     Object.assign(competitions[1], {
       lat: null,
       lon: null,
       country: 'Multiple Countries (Asia)',
       iso2: 'XA',
+      new_country: true,
     })
   })
-  expect(text()).toContain('through Poland, Lithuania and Germany.')
+  expect(text()).not.toContain('Multiple Countries')
 })
 
-it('counts the country of a competition held in many of its cities', () => {
+it('counts the country of a competition held in many of its cities as new', () => {
   show(fullYear, ({ competitions }) => {
-    Object.assign(competitions[1], { lat: null, lon: null, country: 'Kosovo', iso2: 'XK' })
+    Object.assign(competitions[1], {
+      lat: null,
+      lon: null,
+      country: 'Kosovo',
+      iso2: 'XK',
+      new_country: true,
+    })
   })
-  expect(text()).toContain('through Poland, Kosovo, Lithuania and Germany.')
+  expect(text()).toContain('Kosovo')
+})
+
+it('stands the person next to a podium that they missed', () => {
+  show(fullYear)
+  expect(document.querySelectorAll('.podium li')).toHaveLength(4)
+  expect(plainText(document.querySelector('.podium-beside')!)).toBe('Ida Norvell8.054')
+})
+
+it('lists the results when a place on the podium was shared', () => {
+  show(fullYear, ({ misses }) => {
+    misses.closest[0].rows[1].place = 1
+  })
+  expect(document.querySelector('.podium')).toBeNull()
+  expect(plainText(document.querySelector('.cut-own')!)).toContain('Ida Norvell')
+})
+
+it('says when somebody won every round against the person', () => {
+  show(fullYear, ({ people }) => {
+    if (people?.hardest) people.hardest.behind = people.hardest.rounds
+  })
+  expect(headings(2)).toContain('Ivo Corlett beat you in all 26 rounds')
+  expect(text()).toContain('Maybe next year.')
+  expect(document.querySelectorAll('.round-tiles i')).toHaveLength(26)
+  expect(document.querySelector('.round-not-lost')).toBeNull()
+})
+
+it('tells of a companion only once when they were also the hardest to beat', () => {
+  show(fullYear, ({ people }) => {
+    if (people?.hardest) people.hardest.id = people.together[0].id
+  })
+  expect(text()).not.toContain('beat you in')
+})
+
+it('counts a time that came back too often to repeat it', () => {
+  show(fullYear, ({ oddities }) => {
+    if (oddities.repeated) oddities.repeated.count = 5
+  })
+  expect(text()).toContain('You got 2.19 5 times')
+})
+
+it.each([
+  [896, 'an 8.96'],
+  [1103, 'an 11.03'],
+  [2896, 'a 28.96'],
+])('puts the right article before a world record of %i', (value, words) => {
+  show(fullYear, ({ ranks }) => {
+    ranks.world_records[0].value = value
+  })
+  expect(text()).toContain(`Lotte Jarnow got ${words} 4x4 average`)
 })

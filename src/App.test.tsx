@@ -37,7 +37,7 @@ it('greets the person who is signed in by their first name, and opens their year
   expect(await screen.findByRole('heading', { name: 'Ida Norvell 2026' })).toBeTruthy()
   expect(fetchMock.mock.calls[0][0]).toBe('/api/wrapped/2017XMPL01/2026')
   expect(screen.getAllByRole('listitem').slice(0, 3).map(({ textContent }) => textContent)).toEqual([
-    '11 competitions',
+    '11 comps',
     '420 solves',
     '18 podiums',
   ])
@@ -69,7 +69,7 @@ it('counts delegated competitions for a Delegate who did not compete', async () 
 
   await screen.findByRole('heading', { name: 'Nils Harrow 2026' })
   expect(screen.getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual([
-    '13 competitions delegated',
+    '13 comps delegated',
   ])
 })
 

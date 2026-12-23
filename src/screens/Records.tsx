@@ -2,9 +2,8 @@ import { Face, Reveal } from '../page/Face.tsx'
 import { Figure } from '../page/Figure.tsx'
 import { Intro } from '../page/Intro.tsx'
 import { Swap } from '../page/Swap.tsx'
-import { monthOf, MONTH_NAMES } from '../text/dates.ts'
 import { shortEventName } from '../text/events.ts'
-import { formatGap, formatLimit, formatResult, resultName, type ResultType } from '../text/result.ts'
+import { formatGap, subLimit, formatResult, resultName, type ResultType } from '../text/result.ts'
 import { noun, number, plural } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
 import { improvements, type Improvement } from '../wrapped/improvements.ts'
@@ -15,11 +14,11 @@ const SHORTEST_RUN = 3
 const MOST_SHOWN = 3
 
 export function Records({ wrapped }: { wrapped: Wrapped }) {
-  const { records, competitions, events, totals, year } = wrapped
+  const { records, totals, year } = wrapped
   const improved = improvements(wrapped)
   const opening = openingSingle(wrapped)
   const { count, run } = records
-  const label = noun(count, 'personal record')
+  const label = noun(count, 'PR')
   const others = improved.filter(({ event }) => event !== opening?.event)
   // A year in which every result is the first has nothing to compare them with.
   const rows = improved.length > 0 ? others : firstResults(wrapped)
@@ -30,17 +29,16 @@ export function Records({ wrapped }: { wrapped: Wrapped }) {
         {count > 0 ? (
           <Figure value={number(count)}>{label}</Figure>
         ) : (
-          <h2>No personal records this year</h2>
+          <h2>No PRs this year</h2>
         )}
         {count === 0 && (
           <p className="lead">
-            You did {plural(totals.solves, 'solve')} in {plural(events.length, 'event')}.
+            {plural(totals.solves, 'solve')} and not one of them. It happens.
           </p>
         )}
         {run && run.last - run.first + 1 >= SHORTEST_RUN && (
           <p className="lead">
-            You set at least one at {run.last - run.first + 1} competitions in a row, from{' '}
-            {placeAndMonth(competitions[run.first])} to {placeAndMonth(competitions[run.last])}.
+            You got at least one at {run.last - run.first + 1} comps in a row.
           </p>
         )}
         {rows.length > 0 && (
@@ -85,7 +83,7 @@ function firstResults({ records }: Wrapped): Row[] {
 
 function rowsHeading(opened: boolean, improved: boolean): string {
   if (!improved) return 'Your first results'
-  return opened ? 'You also got faster in' : 'You got faster in'
+  return opened ? 'Also faster than last year' : 'Faster than last year'
 }
 
 function withoutAverages(records: Wrapped['records']): Wrapped['records'] {
@@ -102,15 +100,15 @@ function SingleIntro({ single, year }: { single: Improvement; year: number }) {
       color="green"
       beats={[
         {
-          text: `Your best ${name} single at the start of ${year}`,
+          text: `Your ${name} PR going into ${year}`,
           value: from,
-          label: 'before the first competition',
+          label: `${name} single, ${year - 1}`,
         },
         {
           text:
             barrier === null
-              ? `Now it’s ${fasterBy(single)}`
-              : `This year you got it under ${formatLimit(barrier)}`,
+              ? `You took ${takenOff(single)} off it`
+              : `You’re ${subLimit(barrier)} now`,
           value: to,
           label: `best ${name} single`,
         },
@@ -121,12 +119,8 @@ function SingleIntro({ single, year }: { single: Improvement; year: number }) {
   )
 }
 
-function fasterBy({ event, before, now }: Improvement): string {
-  if (event === '333fm') return `${plural(before - now, 'move')} shorter`
+function takenOff({ event, before, now }: Improvement): string {
+  if (event === '333fm') return plural(before - now, 'move')
   const { value, unit } = formatGap(event, before - now)
-  return `${value} ${unit} faster`
-}
-
-function placeAndMonth({ city, start }: Wrapped['competitions'][number]): string {
-  return `${city} in ${MONTH_NAMES[monthOf(start)]}`
+  return `${value} ${unit}`
 }

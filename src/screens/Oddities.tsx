@@ -13,6 +13,7 @@ type Tightest = NonNullable<Year['tightest']>
 type BestAttempts = NonNullable<Year['best_attempts']>
 
 const FEWEST_ROUNDS = 20
+const MOST_REPEATS = 3
 /** Five solves are close together within this share of their average. */
 const CLOSE = 0.15
 /** What each of five attempts gets when none is better than the others. */
@@ -30,8 +31,8 @@ export function Oddities({ wrapped }: { wrapped: Wrapped }) {
           color="orange"
           beats={[
             {
-              text: `${formatResult(repeated.event, 'single', repeated.value)} came up ${times(repeated.count)}`,
-              note: `All in ${shortEventName(repeated.event)}, in ${list(citiesOf(repeated.competitions, competitions))}.`,
+              text: again(formatResult(repeated.event, 'single', repeated.value), repeated.count),
+              note: `The same ${shortEventName(repeated.event)} time in ${list(citiesOf(repeated.competitions, competitions))}.`,
               value: formatResult(repeated.event, 'single', repeated.value),
               label: `${times(repeated.count)} in ${shortEventName(repeated.event)}`,
             },
@@ -47,7 +48,7 @@ export function Oddities({ wrapped }: { wrapped: Wrapped }) {
       )}
       {tightest ? (
         <TightestRound round={tightest} city={competitions[tightest.competition].city}>
-          {attempts && <p className="lead">{aboutAttempts(attempts)}</p>}
+          {attempts && <p className="lead">{`Watch out for your ${ordinal(topAttempt(attempts) + 1)} solve. ${aboutAttempts(attempts)}`}</p>}
         </TightestRound>
       ) : (
         attempts && (
@@ -58,13 +59,19 @@ export function Oddities({ wrapped }: { wrapped: Wrapped }) {
               label: `rounds best on attempt ${topAttempt(attempts) + 1}`,
             }}
           >
-            <h2>Your {ordinal(topAttempt(attempts) + 1)} solve is the one to watch</h2>
+            <h2>Watch out for your {ordinal(topAttempt(attempts) + 1)} solve</h2>
             <p className="lead">{aboutAttempts(attempts)}</p>
           </Face>
         )
       )}
     </>
   )
+}
+
+/** Said as often as it happened, while that fits. */
+function again(time: string, count: number): string {
+  if (count > MOST_REPEATS) return `You got ${time} ${times(count)}`
+  return Array.from({ length: count }, () => `${time}.`).join(' ')
 }
 
 function spreadOf({ attempts }: Tightest): number {
@@ -91,9 +98,10 @@ function TightestRound({ round, city, children }: TightestRoundProps) {
   const { value, unit } = formatGap(event, spread)
   return (
     <Face color="orange" beat={{ value, label: 'fastest to slowest' }}>
-      <h2>{spread === 0 ? 'Five solves, one time' : `Five solves within ${value} ${unit}`}</h2>
+      <h2>{spread === 0 ? 'The same time, five times' : 'Now that’s consistent'}</h2>
       <p className="lead">
-        This was the {shortEventName(event)} {roundName(round)} in {city}.
+        {shortEventName(event)} {roundName(round)} in {city}.
+        {spread > 0 && ` Only ${value} ${unit} between your best solve and your worst.`}
       </p>
       <Reveal>
         <ol className="five">
@@ -121,7 +129,7 @@ function topAttempt(attempts: BestAttempts): number {
 }
 
 function aboutAttempts(attempts: BestAttempts): string {
-  return `Over the year, your ${ordinal(topAttempt(attempts) + 1)} solve was the best of the five in ${Math.max(...attempts)} of ${sum(attempts)} rounds.`
+  return `It was the best of the five in ${Math.max(...attempts)} of ${sum(attempts)} rounds.`
 }
 
 function sum(values: number[]): number {

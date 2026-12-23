@@ -1,5 +1,6 @@
 import { TripMap } from '../map/TripMap.tsx'
 import { Intro, type IntroBeat } from '../page/Intro.tsx'
+import { durationInWords } from '../text/duration.ts'
 import { countryInText, list, number } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
 
@@ -7,8 +8,6 @@ type Competition = Wrapped['competitions'][number]
 
 /** Less than this between all competitions of a year is no journey. */
 const SHORTEST_JOURNEY_KM = 50
-/** More countries than this are counted, not named. */
-const MOST_NAMED = 5
 /** The WCA's codes for a competition in several countries, such as XE. XK is Kosovo. */
 const SEVERAL_COUNTRIES = /^X[^K]$/
 
@@ -30,35 +29,23 @@ export function Season({ wrapped }: { wrapped: Wrapped }) {
   )
 }
 
-function journeyBeat({ competitions, season }: Wrapped): IntroBeat {
-  const countries = [
-    ...new Set(
-      competitions
-        .filter(({ iso2 }) => !SEVERAL_COUNTRIES.test(iso2))
-        .map(({ country }) => countryInText(country)),
-    ),
-  ]
-  const through =
-    countries.length > MOST_NAMED ? `${countries.length} countries` : list(countries)
+function journeyBeat({ season, totals }: Wrapped): IntroBeat {
+  const solving = durationInWords(totals.time)
   return {
-    text: `${number(season.km)}\u00a0km between your competitions`,
-    note:
-      countries.length > 1
-        ? `In straight lines from each one to the next, through ${through}.`
-        : 'In straight lines from each one to the next.',
+    text: `${number(season.km)}\u00a0km between your comps`,
+    note: solving ? `As the crow flies. All for ${solving} of solving.` : 'As the crow flies.',
     value: String(season.km),
-    label: 'km between competitions',
+    label: 'km between comps',
   }
 }
 
 function newBeats(newPlaces: Competition[], newCountries: Competition[]): IntroBeat[] {
   const countries = newCountries.map(({ country }) => countryInText(country))
-  const verb = countries.length === 1 ? 'was' : 'were'
   if (newPlaces.length === 0) {
     if (countries.length === 0) return []
     return [
       {
-        text: capitalized(`${list(countries)} ${verb} new to you`),
+        text: `You’d never competed in ${list(countries)} before`,
         value: String(countries.length),
         label: countries.length === 1 ? 'new country' : 'new countries',
       },
@@ -68,15 +55,11 @@ function newBeats(newPlaces: Competition[], newCountries: Competition[]): IntroB
     {
       text:
         newPlaces.length === 1
-          ? `${newPlaces[0].city} was new to you`
-          : `${number(newPlaces.length)} of the cities were new to you`,
-      ...(countries.length > 0 && { note: `So ${verb} ${list(countries)}.` }),
+          ? `You’d never competed in ${newPlaces[0].city} before`
+          : `You’d never competed in ${number(newPlaces.length)} of these cities`,
+      ...(countries.length > 0 && { note: `Also your first time in ${list(countries)}.` }),
       value: String(newPlaces.length),
       label: newPlaces.length === 1 ? 'new city' : 'new cities',
     },
   ]
-}
-
-function capitalized(sentence: string): string {
-  return sentence.charAt(0).toUpperCase() + sentence.slice(1)
 }

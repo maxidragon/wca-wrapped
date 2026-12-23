@@ -19,7 +19,7 @@ export function Opening({ year }: { year: WrappedYear }) {
         <Stats stats={stats(wrapped)} />
         {competitions.length === 1 && (
           <p>
-            {wrapped.first_year ? 'Your first competition was' : 'It was'} {competitions[0].name},{' '}
+            {wrapped.first_year ? 'Your very first comp:' : 'Your one comp:'} {competitions[0].name},{' '}
             {day(competitions[0].start)}.
           </p>
         )}
@@ -34,7 +34,7 @@ export function Opening({ year }: { year: WrappedYear }) {
 function openingBeat({ competitions, totals, delegated }: Wrapped): Beat {
   if (competitions.length === 0) {
     const count = delegated?.competitions.length ?? 0
-    return { value: String(count), label: `${noun(count, 'competition')} delegated` }
+    return { value: String(count), label: `${noun(count, 'comp')} delegated` }
   }
   // Fewest Moves has no times, so a year of nothing else adds up to zero.
   if (totals.time === 0) return { value: String(totals.solves), label: noun(totals.solves, 'solve') }
@@ -44,7 +44,7 @@ function openingBeat({ competitions, totals, delegated }: Wrapped): Beat {
 function stats({ competitions, totals, delegated }: Wrapped): Stat[] {
   if (competitions.length === 0) {
     const count = delegated?.competitions.length ?? 0
-    return [{ value: number(count), label: `${noun(count, 'competition')} delegated` }]
+    return [{ value: number(count), label: `${noun(count, 'comp')} delegated` }]
   }
   const best = [
     { count: totals.podiums, name: 'podium' },
@@ -52,7 +52,7 @@ function stats({ competitions, totals, delegated }: Wrapped): Stat[] {
     { count: totals.rounds, name: 'round' },
   ].find(({ count }) => count > 0)
   return [
-    { count: competitions.length, name: 'competition' },
+    { count: competitions.length, name: 'comp' },
     { count: totals.solves, name: 'solve' },
     ...(best ? [best] : []),
   ].map(({ count, name }) => ({ value: number(count), label: noun(count, name) }))

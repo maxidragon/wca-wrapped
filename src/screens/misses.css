@@ -5,11 +5,6 @@
   overflow-wrap: anywhere;
 }
 
-.cut caption {
-  padding-bottom: 4px;
-  text-align: left;
-}
-
 .cut th {
   width: 100%;
   font-weight: inherit;

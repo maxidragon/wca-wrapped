@@ -1,9 +1,9 @@
 .swap {
   /*
-   * A character is less than half as wide as it is high, so this keeps the value on one line. In a
+   * A character is well under half as wide as it is high, so this keeps the value on one line. In a
    * low window the height left above the timer decides.
    */
-  font-size: min(56vw, 178vw / var(--characters), 100cqh / var(--lines), 290px);
+  font-size: min(58vw, 230vw / var(--characters), 50cqh, 290px);
   font-stretch: 62%;
   font-weight: 850;
   letter-spacing: -0.02em;
@@ -29,10 +29,11 @@
 }
 
 [data-step='1'] .swap b:last-child {
+  color: var(--accent);
   transition-delay: 0.55s;
 }
 
-.swap:not(.swap--single) b:first-child::after {
+.swap b:first-child::after {
   content: '';
   position: absolute;
   inset: 46% -2% auto;

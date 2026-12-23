@@ -1,0 +1,12 @@
+.country-shape {
+  display: block;
+  width: 100%;
+  height: clamp(180px, 40svh, 460px);
+  fill: currentColor;
+}
+
+@media (min-width: 900px) {
+  .country-shape {
+    height: clamp(180px, 34svh, 460px);
+  }
+}

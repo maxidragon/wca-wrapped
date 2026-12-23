@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { formatGap, formatLimit, formatResult } from './result.ts'
+import { formatGap, subLimit, formatResult } from './result.ts'
 
 it.each([
   ['333', 'single', 597, '5.97'],
@@ -18,9 +18,9 @@ it.each([
 })
 
 it('writes limits and gaps in the unit of the event', () => {
-  expect(formatLimit(100)).toBe('1 second')
-  expect(formatLimit(600)).toBe('6 seconds')
-  expect(formatLimit(12_000)).toBe('2:00')
+  expect(subLimit(100)).toBe('sub-1')
+  expect(subLimit(600)).toBe('sub-6')
+  expect(subLimit(12_000)).toBe('sub-2:00')
   expect(formatGap('333', 6)).toEqual({ value: '0.06', unit: 'seconds' })
   expect(formatGap('555bf', 7206)).toEqual({ value: '1:12.06', unit: 'minutes' })
   expect(formatGap('333fm', 33)).toEqual({ value: '0.33', unit: 'moves' })
