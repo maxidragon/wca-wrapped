@@ -80,6 +80,13 @@
   font-size: 18px;
 }
 
+@media (min-width: 900px) {
+  .cube-scene,
+  .twisty-scene {
+    zoom: 1.4;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cube {
     transition: none;

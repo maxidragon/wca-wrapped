@@ -1,11 +1,10 @@
 import { CountryShape } from '../map/CountryShape.tsx'
 import { Crowd } from '../page/Crowd.tsx'
-import { Face, Reveal } from '../page/Face.tsx'
-import { Figure } from '../page/Figure.tsx'
-import { Intro, type IntroBeat } from '../page/Intro.tsx'
 import { RankBoard } from '../page/RankBoard.tsx'
-import { day } from '../text/dates.ts'
+import { Story, type Scene, type StoryBeat } from '../page/Story.tsx'
+import { day, month } from '../text/dates.ts'
 import { shortEventName } from '../text/events.ts'
+import { placeOf } from '../text/place.ts'
 import { formatResult, resultName } from '../text/result.ts'
 import { countryInText, list, number, ordinal } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
@@ -19,34 +18,31 @@ const AUDIENCE = 48
 const MOST_RECORDS = 3
 
 export function Ranks({ wrapped }: { wrapped: Wrapped }) {
-  const { ranks, competitions, person } = wrapped
+  const { ranks, competitions, person, year } = wrapped
   const { week, world_records: records } = ranks
   const result = headline(ranks.results)
   const country = countryInText(person.country)
+  const scenes: Scene[] = []
+  if (result) scenes.push(rankScene(result, { name: person.name, country, year }))
+  if (week) {
+    const stop = competitions[week.competition]
+    const value = formatResult(week.event, 'single', week.value)
+    const beat = { value, label: `${shortEventName(week.event)} single, ${placeOf(stop)}` }
+    scenes.push({
+      beats: [
+        { text: `And for one week in ${month(stop.start)}…`, ...beat },
+        {
+          text: `…nobody from ${country} beat your ${value} ${shortEventName(week.event)} single.`,
+          note: `${stop.name}, ${day(stop.start)}.`,
+          ...beat,
+        },
+      ],
+      picture: <CountryShape iso2={person.iso2} />,
+    })
+  }
   return (
     <>
-      {result && <RankIntro result={result} name={person.name} country={country} />}
-      {week && (
-        <Face
-          color="yellow"
-          beat={{
-            value: formatResult(week.event, 'single', week.value),
-            label: `${shortEventName(week.event)} single, ${competitions[week.competition].city}`,
-          }}
-        >
-          <Reveal>
-            <Figure value={formatResult(week.event, 'single', week.value)}>
-              {shortEventName(week.event)} single. Nobody from {country} was faster that week
-            </Figure>
-          </Reveal>
-          <p className="lead">
-            {competitions[week.competition].name}, {day(competitions[week.competition].start)}.
-          </p>
-          <Reveal end>
-            <CountryShape iso2={person.iso2} />
-          </Reveal>
-        </Face>
-      )}
+      {scenes.length > 0 && <Story color="yellow" scenes={scenes} />}
       {records.length > 0 && <WorldRecords records={records} competitions={competitions} />}
     </>
   )
@@ -59,27 +55,27 @@ function headline(results: Result[]): Result | null {
   return climbed ?? [...results].sort((a, b) => a.world.now - b.world.now).at(0) ?? null
 }
 
-interface RankIntroProps {
-  result: Result
+interface RankContext {
   name: string
   /** As a sentence names it. */
   country: string
+  year: number
 }
 
-function RankIntro({ result, name, country }: RankIntroProps) {
+function rankScene(result: Result, { name, country, year }: RankContext): Scene {
   const single = resultName(result.event, result.type)
   const { before, now } = result.world
   const label = `world rank, ${single}`
   const climbed = before !== null && now < before
-  const beats: IntroBeat[] = climbed
+  const beats: StoryBeat[] = climbed
     ? [
         {
-          text: `Your ${single} was ${ordinal(before)} in the world`,
+          text: `You started ${year} ${ordinal(before)} in the world in ${single}.`,
           value: String(before),
           label: `${label}, before`,
         },
         {
-          text: `Then you passed ${number(before - now)} ${before - now === 1 ? 'person' : 'people'}`,
+          text: `Then you passed ${number(before - now)} ${before - now === 1 ? 'person' : 'people'}.`,
           note: inCountry(result.country, country),
           value: String(now),
           label,
@@ -87,17 +83,13 @@ function RankIntro({ result, name, country }: RankIntroProps) {
       ]
     : [
         {
-          text: `Your ${single} is ${ordinal(now)} in the world`,
+          text: `Your ${single} is ${ordinal(now)} in the world.`,
           note: inCountry(result.country, country),
           value: String(now),
           label,
         },
       ]
-  return (
-    <Intro color="yellow" beats={beats}>
-      <RankBoard name={name} before={climbed ? before : now} now={now} />
-    </Intro>
-  )
+  return { beats, picture: <RankBoard name={name} before={climbed ? before : now} now={now} /> }
 }
 
 function inCountry({ before, now }: Result['country'], country: string): string {
@@ -118,26 +110,29 @@ function WorldRecords({ records, competitions }: WorldRecordsProps) {
     ({ event, type, value: other, name: holder }) =>
       `${holder}’s ${formatResult(event, type, other)} ${resultName(event, type)}`,
   )
-  const place = `At ${competitions[first.competition].name}.`
+  const stop = competitions[first.competition]
   return (
-    <Intro
+    <Story
       color="white"
-      beats={[
+      scenes={[
         {
-          text: `${first.name} got ${article(value)} ${value} ${name}`,
-          value,
-          label: `${name}, ${first.name}`,
-        },
-        {
-          text: 'World record. And you were there.',
-          note: seen.length > 0 ? `${place} You also saw ${list(seen)}.` : place,
-          value,
-          label: `${name} world record`,
+          beats: [
+            {
+              text: `${placeOf(stop)}. ${first.name} gets ${article(value)} ${value} ${name}.`,
+              value,
+              label: `${name}, ${first.name}`,
+            },
+            {
+              text: 'World record. And you were there.',
+              note: `${stop.name}.${seen.length > 0 ? ` You were also there for ${list(seen)}.` : ''}`,
+              value,
+              label: `${name} world record`,
+            },
+          ],
+          picture: <Crowd count={AUDIENCE} marked={1} />,
         },
       ]}
-    >
-      <Crowd count={AUDIENCE} marked={1} />
-    </Intro>
+    />
   )
 }
 

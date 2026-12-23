@@ -1,0 +1,20 @@
+.big-value {
+  display: block;
+  /* A character is less than half as wide as it is high, so this keeps the value on one line. */
+  font-size: min(208cqw / var(--characters), 48svh);
+  font-stretch: 62%;
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  line-height: 0.8;
+  white-space: nowrap;
+  transform: translateY(0.3em);
+  opacity: 0;
+  transition:
+    opacity 0.3s 0.5s,
+    transform 0.6s cubic-bezier(0.2, 1.2, 0.3, 1) 0.5s;
+}
+
+[data-step='0'] .big-value {
+  opacity: 1;
+  transform: none;
+}

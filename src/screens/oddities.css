@@ -1,10 +1,37 @@
-.five {
-  list-style: none;
+.attempts {
+  height: 100%;
   margin: 0;
   padding: 0;
-  font-size: min(24vw, 8.8svh, 120px);
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+  gap: 6px;
+}
+
+.attempts li {
+  height: 45%;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--black);
+  color: var(--orange);
+  font-size: min(18cqw, 24cqh);
   font-stretch: 62%;
   font-weight: 850;
-  letter-spacing: -0.02em;
-  line-height: 0.92;
+  line-height: 1;
+}
+
+[data-step='1'] .attempts li {
+  height: calc(var(--share) * 100%);
+  transition: height 0.8s cubic-bezier(0.2, 1, 0.3, 1) 0.2s;
+}
+
+[data-step='1'] .attempts .attempts-top {
+  background: var(--white);
+  color: var(--black);
+  transition:
+    height 0.8s cubic-bezier(0.2, 1, 0.3, 1) 0.2s,
+    background 0.3s 0.9s,
+    color 0.3s 0.9s;
 }

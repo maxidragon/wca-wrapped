@@ -2,7 +2,6 @@
   /* A character is less than half as wide as it is high. */
   --own: min(17cqh, 90vw / var(--characters), 88px);
   height: 100%;
-  max-height: 560px;
   margin: 0;
   padding: 0;
   list-style: none;

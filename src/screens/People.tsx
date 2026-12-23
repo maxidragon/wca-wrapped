@@ -1,7 +1,6 @@
 import { Crowd } from '../page/Crowd.tsx'
-import { Face } from '../page/Face.tsx'
-import { Intro, type IntroBeat } from '../page/Intro.tsx'
-import { number, times } from '../text/words.ts'
+import { Story, type Scene, type StoryBeat } from '../page/Story.tsx'
+import { noun, number, plural, times } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
 import { Pair } from './Pair.tsx'
 import { RoundTiles } from './RoundTiles.tsx'
@@ -22,72 +21,82 @@ export function People({ wrapped }: { wrapped: Wrapped }) {
   // Somebody met once is no more than everybody else.
   const companion = people.together.find((other) => other.competitions > 1) ?? null
   const { hardest } = people
-  return (
-    <>
-      <Intro color="blue" beats={crowdBeats(people.met, newPeople)}>
-        <Crowd count={people.met} marked={newPeople} />
-      </Intro>
-      {companion && (
-        <Together companion={companion} person={person} competitions={competitions.length} />
-      )}
-      {hardest && hardest.id !== companion?.id && <Nemesis rival={hardest} person={person} />}
-    </>
-  )
+  const scenes: Scene[] = [
+    {
+      beats: crowdBeats(people.met, newPeople, competitions.length),
+      picture: <Crowd count={people.met} marked={newPeople} />,
+    },
+  ]
+  if (companion) scenes.push(...companionScenes(companion, person, competitions.length))
+  if (hardest && hardest.id !== companion?.id) scenes.push(...rivalScenes(hardest, person))
+  return <Story color="blue" scenes={scenes} />
 }
 
-function crowdBeats(met: number, newPeople: number): IntroBeat[] {
+function crowdBeats(met: number, newPeople: number, competitions: number): StoryBeat[] {
   const people = met === 1 ? 'person' : 'people'
   const everybody = {
-    text: `You shared your comps with ${number(met)} ${people}`,
+    text: `You shared your ${noun(competitions, 'comp')} with ${number(met)} ${people}.`,
     value: String(met),
-    label: `${people} at your comps`,
+    label: `${people} at your ${noun(competitions, 'comp')}`,
   }
   if (newPeople === 0) return [everybody]
   return [
     everybody,
     {
-      text: newPeople === 1 ? 'One of them was a new face' : `${number(newPeople)} were new faces`,
+      text: newPeople === 1 ? 'One of them was a new face.' : `${number(newPeople)} were new faces.`,
       value: String(newPeople),
       label: newPeople === 1 ? 'new face' : 'new faces',
     },
   ]
 }
 
-interface TogetherProps {
-  companion: Companion
-  person: Person
-  /** All of the person's year. */
-  competitions: number
-}
-
-function Together({ companion, person, competitions }: TogetherProps) {
+/** Says how often before it says who. */
+function companionScenes(companion: Companion, person: Person, competitions: number): Scene[] {
   const { name, rounds, ahead, behind, podiums } = companion
-  const enough = rounds >= FEWEST_ROUNDS
-  return (
-    <Face
-      color="blue"
-      beat={{ value: String(companion.competitions), label: `comps with ${name}` }}
-    >
-      <h2>
-        {companion.competitions === competitions
-          ? `${name} was at every one of your comps`
-          : `${name} was at ${companion.competitions} of your ${competitions} comps`}
-      </h2>
-      <Pair people={[person, companion]} score={enough ? [ahead, behind] : null} />
-      {(enough || podiums > 0) && (
-        <div className="face-end">
-          {enough && (
-            <p className="lead">
-              {number(rounds)} rounds against each other. {standing(companion)}
-            </p>
-          )}
-          {podiums > 0 && (
-            <p className="lead">You were on the podium together {times(podiums)}.</p>
-          )}
-        </div>
-      )}
-    </Face>
-  )
+  const shared = companion.competitions
+  const beat = { value: String(shared), label: `comps with ${name}` }
+  const people: [Person, Companion] = [person, companion]
+  const together = `on the podium together ${times(podiums)}`
+  const scenes: Scene[] = [
+    {
+      beats: [
+        {
+          text:
+            shared === competitions
+              ? 'And one of them was at every single one.'
+              : `And one of them just kept showing up. ${shared} of your ${competitions} comps.`,
+          value: String(shared),
+          label: 'comps with the same person',
+        },
+      ],
+    },
+    {
+      beats: [
+        {
+          text: `${name}, of course.`,
+          ...(rounds < FEWEST_ROUNDS && podiums > 0 && { note: `You were ${together}.` }),
+          ...beat,
+        },
+      ],
+      picture: <Pair people={people} />,
+      snug: true,
+    },
+  ]
+  if (rounds >= FEWEST_ROUNDS) {
+    scenes.push({
+      beats: [
+        {
+          text: `${number(rounds)} rounds against each other. ${standing(companion)}`,
+          ...(podiums > 0 && { note: `And you were ${together}.` }),
+          value: String(ahead),
+          label: `rounds ahead of ${name}`,
+        },
+      ],
+      picture: <Pair people={people} score={[ahead, behind]} />,
+      snug: true,
+    })
+  }
+  return scenes
 }
 
 function standing({ ahead, behind }: Companion): string {
@@ -95,21 +104,37 @@ function standing({ ahead, behind }: Companion): string {
   return ahead > behind ? 'You’re winning.' : 'They’re winning.'
 }
 
-function Nemesis({ rival, person }: { rival: Rival; person: Person }) {
-  const { name, rounds, behind } = rival
-  const others = rounds - behind
-  return (
-    <Face color="blue" beat={{ value: String(behind), label: `rounds lost to ${name}` }}>
-      <h2>
-        {others === 0
-          ? `${name} beat you in all ${rounds} rounds`
-          : `${name} beat you in ${behind} of ${rounds} rounds`}
-      </h2>
-      <Pair people={[person, rival]} />
-      <RoundTiles rounds={rounds} lost={behind} />
-      <p className="lead face-end">{consolation(others)}</p>
-    </Face>
-  )
+function rivalScenes({ id, name, rounds, behind }: Rival, person: Person): Scene[] {
+  return [
+    {
+      beats: [
+        {
+          text: `Then there’s ${name}.`,
+          value: String(rounds),
+          label: `rounds with ${name}`,
+        },
+      ],
+      picture: <Pair people={[person, { id, name }]} />,
+      snug: true,
+    },
+    {
+      beats: [
+        {
+          text: `You two were in ${plural(rounds, 'round')} together.`,
+          value: String(rounds),
+          label: `rounds with ${name}`,
+        },
+        {
+          text: rounds === behind ? 'They beat you in all of them.' : `They beat you in ${behind}.`,
+          note: consolation(rounds - behind),
+          value: String(behind),
+          label: `rounds lost to ${name}`,
+        },
+      ],
+      picture: <RoundTiles rounds={rounds} lost={behind} />,
+      snug: true,
+    },
+  ]
 }
 
 function consolation(others: number): string {

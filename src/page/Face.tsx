@@ -23,10 +23,10 @@ export function Face({ color, beat, children }: FaceProps) {
 }
 
 /** What comes up when the reader gets to it. */
-export function Reveal({ children, end = false }: { children: ReactNode; end?: boolean }) {
+export function Reveal({ children }: { children: ReactNode }) {
   const [ref, unseen] = useReveal<HTMLDivElement>()
   return (
-    <div ref={ref} className={`reveal ${end ? 'face-end' : ''} ${unseen}`}>
+    <div ref={ref} className={`reveal ${unseen}`}>
       {children}
     </div>
   )

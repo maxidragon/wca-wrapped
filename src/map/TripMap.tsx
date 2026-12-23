@@ -12,7 +12,8 @@ const PATH_UNIT = 100
 const SQUARE = 16
 /** How far the way between two stops is from a straight line, as a share of its length. */
 const BEND = 0.16
-const PHASES = ['route', 'places']
+/** The way is there for two sentences: one to follow it, one to say how long it was. */
+const PHASES = ['route', 'route', 'places']
 
 interface TripMapProps {
   competitions: Wrapped['competitions']

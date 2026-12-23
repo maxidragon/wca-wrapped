@@ -40,30 +40,32 @@ export function TakeWithYou({ wrapped }: { wrapped: Wrapped }) {
 
   return (
     <Face color="white" beat={{ value: String(wrapped.year), label: 'your year in one picture' }}>
-      <h2>That was your {wrapped.year}</h2>
-      <canvas
-        ref={canvas}
-        className="picture"
-        width={PICTURE.width}
-        height={PICTURE.height}
-        role="img"
-        aria-label="Preview of the picture"
-      />
-      <div className="picture-colors" role="group" aria-label="Colour of the picture">
-        {COLORS.map((name) => (
-          <button
-            key={name}
-            type="button"
-            className={`face--${name}`}
-            aria-label={name[0].toUpperCase() + name.slice(1)}
-            aria-pressed={name === color}
-            onClick={() => setColor(name)}
-          />
-        ))}
+      <div className="take-with-you">
+        <h2>That was your {wrapped.year}</h2>
+        <canvas
+          ref={canvas}
+          className="picture"
+          width={PICTURE.width}
+          height={PICTURE.height}
+          role="img"
+          aria-label="Preview of the picture"
+        />
+        <div className="picture-colors" role="group" aria-label="Colour of the picture">
+          {COLORS.map((name) => (
+            <button
+              key={name}
+              type="button"
+              className={`face--${name}`}
+              aria-label={name[0].toUpperCase() + name.slice(1)}
+              aria-pressed={name === color}
+              onClick={() => setColor(name)}
+            />
+          ))}
+        </div>
+        <button type="button" className="button" onClick={share}>
+          {sharesPictures() ? 'Share picture' : 'Save picture'}
+        </button>
       </div>
-      <button type="button" className="button" onClick={share}>
-        {sharesPictures() ? 'Share picture' : 'Save picture'}
-      </button>
     </Face>
   )
 }

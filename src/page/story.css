@@ -1,0 +1,143 @@
+.story {
+  position: relative;
+  background: var(--face);
+  color: var(--ink);
+}
+
+.story-stop {
+  position: absolute;
+  left: 0;
+  /* The timer reads the colour of the part from its stop. */
+  background-color: inherit;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.scene {
+  position: absolute;
+  /* The bottom leaves room for the timer. */
+  inset: 28px 20px 124px;
+  max-width: 1200px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.2s,
+    visibility 0s 0.2s;
+}
+
+.scene--shown {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.2s;
+}
+
+.words {
+  position: relative;
+  flex: 2 1 0;
+  min-height: 0;
+  min-width: 0;
+}
+
+.prop {
+  container-type: size;
+  flex: 3 1 0;
+  min-height: 0;
+  min-width: 0;
+}
+
+.scene--snug .prop {
+  container-type: inline-size;
+  flex: none;
+}
+
+.sentence {
+  position: absolute;
+  inset: 50% 0 auto;
+  transform: translateY(-50%);
+}
+
+.sentence > h2,
+.sentence > p {
+  max-width: none;
+  margin: 0;
+  font-size: var(--size, 52px);
+  font-stretch: 62%;
+  font-weight: 850;
+  letter-spacing: -0.012em;
+  line-height: 0.96;
+  text-wrap: balance;
+  overflow-wrap: normal;
+}
+
+.word,
+.sentence small {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.4em);
+  transition:
+    opacity 0.15s,
+    transform 0s 0.15s;
+}
+
+.sentence small {
+  display: block;
+  max-width: 40ch;
+  margin-top: 14px;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.sentence--shown .word,
+.sentence--shown small {
+  --wait: calc(var(--order) * 65ms + 0.15s);
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.35s var(--wait),
+    transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) var(--wait);
+}
+
+/* The words beside the picture, where the window is wider than it is high. */
+@media (min-width: 900px) {
+  .scene {
+    inset: 56px 48px 148px;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 64px;
+  }
+
+  .words,
+  .prop,
+  .scene--snug .prop {
+    flex: 1 1 0;
+  }
+
+  .scene--snug .prop {
+    align-self: center;
+  }
+
+  .sentence small {
+    font-size: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage *,
+  .stage *::before,
+  .stage *::after {
+    transition: none !important;
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

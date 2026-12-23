@@ -1,5 +1,4 @@
-import { Face } from '../page/Face.tsx'
-import { Figure } from '../page/Figure.tsx'
+import { Story, type Scene } from '../page/Story.tsx'
 import { list, noun, number, plural } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
 import { Pair } from './Pair.tsx'
@@ -11,25 +10,42 @@ const MOST_NAMES = 3
 
 /** The competitions the person was a Delegate of, and with whom. */
 export function Delegated({ wrapped }: { wrapped: Wrapped }) {
-  const { delegated, person } = wrapped
+  const { delegated, person, competitions } = wrapped
   if (!delegated) return null
   const count = delegated.competitions.length
-  const label = noun(count, 'comp')
+  const label = `${noun(count, 'comp')} delegated`
   const [closest, ...others] = delegated.with
-  return (
-    <Face color="green" beat={{ value: String(count), label: `${label} delegated` }}>
-      <Figure value={number(count)}>{label} you delegated</Figure>
-      {closest && (
-        <>
-          <Pair people={[person, closest]} />
-          <p className="lead">
-            {withClosest(delegated)}
-            {others.length > 0 && ` You also worked with ${names(others.map(({ name }) => name))}.`}
-          </p>
-        </>
-      )}
-    </Face>
-  )
+  const scenes: Scene[] = [
+    {
+      beats: [
+        {
+          text:
+            competitions.length > 0
+              ? `And you didn’t only compete. You delegated ${plural(count, 'comp')}.`
+              : `You delegated ${plural(count, 'comp')} this year.`,
+          value: String(count),
+          label,
+        },
+      ],
+    },
+  ]
+  if (closest) {
+    scenes.push({
+      beats: [
+        {
+          text: withClosest(delegated),
+          ...(others.length > 0 && {
+            note: `You also worked with ${names(others.map(({ name }) => name))}.`,
+          }),
+          value: String(closest.competitions),
+          label: `delegated with ${closest.name}`,
+        },
+      ],
+      picture: <Pair people={[person, closest]} />,
+      snug: true,
+    })
+  }
+  return <Story color="green" scenes={scenes} />
 }
 
 function withClosest({ competitions, with: [{ name, competitions: shared }] }: Delegations): string {

@@ -1,12 +1,19 @@
 .country-shape {
   display: block;
   width: 100%;
-  height: clamp(180px, 40svh, 460px);
+  height: 100%;
   fill: currentColor;
 }
 
-@media (min-width: 900px) {
-  .country-shape {
-    height: clamp(180px, 34svh, 460px);
-  }
+/* An outline until the sentence that names the country. */
+.country-shape path {
+  fill-opacity: 0;
+  stroke: currentColor;
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+}
+
+[data-step='1'] .country-shape path {
+  fill-opacity: 1;
+  transition: fill-opacity 0.8s 0.4s;
 }

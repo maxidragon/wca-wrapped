@@ -1,71 +1,94 @@
-import { Face, Reveal } from '../page/Face.tsx'
-import { Figure } from '../page/Figure.tsx'
-import { Intro } from '../page/Intro.tsx'
-import { Swap } from '../page/Swap.tsx'
+import { BigValue } from '../page/BigValue.tsx'
+import { Story, type Scene, type StoryBeat } from '../page/Story.tsx'
 import { shortEventName } from '../text/events.ts'
-import { formatGap, subLimit, formatResult, resultName, type ResultType } from '../text/result.ts'
-import { noun, number, plural } from '../text/words.ts'
+import { formatGap, formatResult, resultName, subLimit, type ResultType } from '../text/result.ts'
+import { noun, plural } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
-import { improvements, type Improvement } from '../wrapped/improvements.ts'
+import {
+  improvements,
+  isBestSolve,
+  openingSingle,
+  type Improvement,
+} from '../wrapped/improvements.ts'
+import { recordBefore } from './record-before.tsx'
 import './records.css'
 
 /** Fewer competitions in a row than this are no streak. */
 const SHORTEST_RUN = 3
-const MOST_SHOWN = 3
+const MOST_SHOWN = 4
 
+/** How many records there were, after the one that has the best solve's story or one of its own. */
 export function Records({ wrapped }: { wrapped: Wrapped }) {
-  const { records, totals, year } = wrapped
   const improved = improvements(wrapped)
   const opening = openingSingle(wrapped)
-  const { count, run } = records
-  const label = noun(count, 'PR')
-  const others = improved.filter(({ event }) => event !== opening?.event)
   // A year in which every result is the first has nothing to compare them with.
-  const rows = improved.length > 0 ? others : firstResults(wrapped)
-  return (
-    <>
-      {opening && <SingleIntro single={opening} year={year} />}
-      <Face color="green" beat={{ value: String(count), label }}>
-        {count > 0 ? (
-          <Figure value={number(count)}>{label}</Figure>
-        ) : (
-          <h2>No PRs this year</h2>
-        )}
-        {count === 0 && (
-          <p className="lead">
-            {plural(totals.solves, 'solve')} and not one of them. It happens.
-          </p>
-        )}
-        {run && run.last - run.first + 1 >= SHORTEST_RUN && (
-          <p className="lead">
-            You got at least one at {run.last - run.first + 1} comps in a row.
-          </p>
-        )}
-        {rows.length > 0 && (
-          <Reveal end>
-            <h3>{rowsHeading(opening !== null, improved.length > 0)}</h3>
-            <ul className="faster">
-              {rows.slice(0, MOST_SHOWN).map(({ event, type, before, now }) => (
-                <li key={event}>
-                  <span>
-                    {resultName(event, type)}
-                    {before !== null && <small>was {formatResult(event, type, before)}</small>}
-                  </span>
-                  <b>{formatResult(event, type, now)}</b>
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-        )}
-      </Face>
-    </>
-  )
+  const rows =
+    improved.length > 0
+      ? improved.filter(({ event }) => event !== opening?.event)
+      : firstResults(wrapped)
+  const shown = rows.slice(0, MOST_SHOWN)
+  const scenes: Scene[] = [
+    {
+      beats: [countBeat(wrapped, opening !== null)],
+      ...(shown.length > 0 && { picture: <Faster rows={shown} /> }),
+    },
+  ]
+  if (opening && !isBestSolve(opening, wrapped)) {
+    scenes.unshift(recordBefore(opening, wrapped.year), recordNow(opening))
+  }
+  return <Story color="green" scenes={scenes} />
 }
 
-/** The single to open with: of the event solved most, or of the one that got the most faster. */
-function openingSingle({ best, records }: Wrapped): Improvement | null {
-  const singles = improvements({ records: withoutAverages(records) })
-  return singles.find(({ event }) => event === best?.event) ?? singles.at(0) ?? null
+function countBeat({ records, totals, first_year, year }: Wrapped, opened: boolean): StoryBeat {
+  const { count, run } = records
+  const beat = { value: String(count), label: noun(count, 'PR') }
+  if (count === 0) {
+    return { ...beat, text: `${plural(totals.solves, 'solve')}. No PRs. It happens.` }
+  }
+  const streak = run ? run.last - run.first + 1 : 0
+  return {
+    ...beat,
+    text: aboutCount(count, { opened, first_year, year }),
+    ...(streak >= SHORTEST_RUN && { note: `At least one at ${streak} comps in a row.` }),
+  }
+}
+
+interface CountContext {
+  /** One of them has just been told about. */
+  opened: boolean
+  first_year: boolean
+  year: number
+}
+
+function aboutCount(count: number, { opened, first_year, year }: CountContext): string {
+  if (first_year) return `Your first ${plural(count, 'PR')}.`
+  if (!opened) return `You got ${plural(count, 'PR')} this year.`
+  return count === 1 ? `That was your one PR of ${year}.` : `And that’s just one of your ${plural(count, 'PR')}.`
+}
+
+function recordNow(single: Improvement): Scene {
+  const { event, now, barrier } = single
+  const value = formatResult(event, 'single', now)
+  return {
+    beats: [
+      {
+        text:
+          barrier === null
+            ? `And then you took ${takenOff(single)} off it.`
+            : `And then… You’re ${subLimit(barrier)}.`,
+        value,
+        label: `best ${shortEventName(event)} single`,
+      },
+    ],
+    picture: <BigValue value={value} />,
+    snug: true,
+  }
+}
+
+function takenOff({ event, before, now }: Improvement): string {
+  if (event === '333fm') return plural(before - now, 'move')
+  const { value, unit } = formatGap(event, before - now)
+  return `${value} ${unit}`
 }
 
 interface Row {
@@ -81,46 +104,18 @@ function firstResults({ records }: Wrapped): Row[] {
   )
 }
 
-function rowsHeading(opened: boolean, improved: boolean): string {
-  if (!improved) return 'Your first results'
-  return opened ? 'Also faster than last year' : 'Faster than last year'
-}
-
-function withoutAverages(records: Wrapped['records']): Wrapped['records'] {
-  return { ...records, events: records.events.map((event) => ({ ...event, average: null })) }
-}
-
-function SingleIntro({ single, year }: { single: Improvement; year: number }) {
-  const { event, before, now, barrier } = single
-  const name = shortEventName(event)
-  const from = formatResult(event, 'single', before)
-  const to = formatResult(event, 'single', now)
+function Faster({ rows }: { rows: Row[] }) {
   return (
-    <Intro
-      color="green"
-      beats={[
-        {
-          text: `Your ${name} PR going into ${year}`,
-          value: from,
-          label: `${name} single, ${year - 1}`,
-        },
-        {
-          text:
-            barrier === null
-              ? `You took ${takenOff(single)} off it`
-              : `You’re ${subLimit(barrier)} now`,
-          value: to,
-          label: `best ${name} single`,
-        },
-      ]}
-    >
-      <Swap before={from} after={to} />
-    </Intro>
+    <ul className="faster">
+      {rows.map(({ event, type, before, now }) => (
+        <li key={event}>
+          <span>
+            {resultName(event, type)}
+            {before !== null && <small>was {formatResult(event, type, before)}</small>}
+          </span>
+          <b>{formatResult(event, type, now)}</b>
+        </li>
+      ))}
+    </ul>
   )
-}
-
-function takenOff({ event, before, now }: Improvement): string {
-  if (event === '333fm') return plural(before - now, 'move')
-  const { value, unit } = formatGap(event, before - now)
-  return `${value} ${unit}`
 }

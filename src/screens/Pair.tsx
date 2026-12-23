@@ -1,5 +1,4 @@
 import { PersonPhoto } from '../page/PersonPhoto.tsx'
-import { useReveal } from '../page/reveal.ts'
 import './pair.css'
 
 interface PairProps {
@@ -8,11 +7,10 @@ interface PairProps {
   score?: [number, number] | null
 }
 
-/** Two people side by side, who come in from the two sides. */
+/** Two people side by side, the first of whom is the reader. */
 export function Pair({ people, score = null }: PairProps) {
-  const [ref, unseen] = useReveal<HTMLDivElement>()
   return (
-    <div ref={ref} className={`pair ${unseen}`}>
+    <div className="pair" aria-hidden="true">
       {people.map(({ id, name }, index) => (
         <figure key={id}>
           <PersonPhoto id={id} name={name} />

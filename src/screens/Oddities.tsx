@@ -1,14 +1,16 @@
-import type { ReactNode } from 'react'
-import { Face, Reveal } from '../page/Face.tsx'
-import { Intro } from '../page/Intro.tsx'
+import type { CSSProperties } from 'react'
+import { SolveBars } from '../page/SolveBars.tsx'
+import { Story, type Scene } from '../page/Story.tsx'
 import { TimesWall } from '../page/TimesWall.tsx'
 import { roundName, shortEventName } from '../text/events.ts'
+import { placeOf } from '../text/place.ts'
 import { formatGap, formatResult } from '../text/result.ts'
-import { list, ordinal, times } from '../text/words.ts'
+import { list, noun, times } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
 import './oddities.css'
 
 type Year = Wrapped['oddities']
+type Repeated = NonNullable<Year['repeated']>
 type Tightest = NonNullable<Year['tightest']>
 type BestAttempts = NonNullable<Year['best_attempts']>
 
@@ -24,48 +26,94 @@ export function Oddities({ wrapped }: { wrapped: Wrapped }) {
   const { repeated } = oddities
   const tightest = oddities.tightest && isClose(oddities.tightest) ? oddities.tightest : null
   const attempts = tellingAttempts(oddities.best_attempts)
-  return (
-    <>
-      {repeated && (
-        <Intro
-          color="orange"
-          beats={[
-            {
-              text: again(formatResult(repeated.event, 'single', repeated.value), repeated.count),
-              note: `The same ${shortEventName(repeated.event)} time in ${list(citiesOf(repeated.competitions, competitions))}.`,
-              value: formatResult(repeated.event, 'single', repeated.value),
-              label: `${times(repeated.count)} in ${shortEventName(repeated.event)}`,
-            },
-          ]}
-        >
-          <TimesWall
-            event={repeated.event}
-            values={repeated.solves.values}
-            marked={repeated.solves.marked}
-            mode="find"
-          />
-        </Intro>
-      )}
-      {tightest ? (
-        <TightestRound round={tightest} city={competitions[tightest.competition].city}>
-          {attempts && <p className="lead">{`Watch out for your ${ordinal(topAttempt(attempts) + 1)} solve. ${aboutAttempts(attempts)}`}</p>}
-        </TightestRound>
-      ) : (
-        attempts && (
-          <Face
-            color="orange"
-            beat={{
-              value: String(Math.max(...attempts)),
-              label: `rounds best on attempt ${topAttempt(attempts) + 1}`,
-            }}
+  const scenes: Scene[] = []
+  if (repeated) scenes.push(repeatedScene(repeated, competitions))
+  if (tightest) scenes.push(tightestScene(tightest, placeOf(competitions[tightest.competition])))
+  // One story about rounds of five is enough.
+  else if (attempts) scenes.push(attemptsScene(attempts))
+  return scenes.length > 0 && <Story color="orange" scenes={scenes} />
+}
+
+/** Lets the reader look for it before it is marked. */
+function repeatedScene(repeated: Repeated, competitions: Wrapped['competitions']): Scene {
+  const { event, solves, count } = repeated
+  const name = shortEventName(event)
+  const time = formatResult(event, 'single', repeated.value)
+  return {
+    beats: [
+      {
+        text: `Your ${name} solves. Notice anything?`,
+        value: String(solves.total),
+        label: `${name} solves`,
+      },
+      {
+        text: again(time, count),
+        note: `The same ${name} time in ${list(citiesOf(repeated.competitions, competitions))}.`,
+        value: time,
+        label: `${times(count)} in ${name}`,
+      },
+    ],
+    picture: <TimesWall event={event} values={solves.values} marked={solves.marked} />,
+  }
+}
+
+function tightestScene(round: Tightest, place: string): Scene {
+  const { attempts, event } = round
+  const spread = spreadOf(round)
+  const { value, unit } = formatGap(event, spread)
+  return {
+    beats: [
+      {
+        text: `${place}, ${shortEventName(event)} ${roundName(round)}. Look at this.`,
+        value: String(attempts.length),
+        label: noun(attempts.length, 'solve'),
+      },
+      {
+        text:
+          spread === 0
+            ? 'The same time. Five times.'
+            : `${value} ${unit} between the best and the worst.`,
+        note: 'Now that’s consistent.',
+        value,
+        label: 'fastest to slowest',
+      },
+    ],
+    picture: <SolveBars event={event} values={attempts} />,
+  }
+}
+
+function attemptsScene(attempts: BestAttempts): Scene {
+  const most = Math.max(...attempts)
+  const top = attempts.indexOf(most)
+  const rounds = sum(attempts)
+  return {
+    beats: [
+      {
+        text: 'Which of your five solves is the best one most often?',
+        value: String(rounds),
+        label: 'rounds of five',
+      },
+      {
+        text: `The ${['first', 'second', 'third', 'fourth', 'last'][top]} one.`,
+        note: `It was your best in ${most} of ${rounds} rounds.`,
+        value: String(most),
+        label: `rounds best on solve ${top + 1}`,
+      },
+    ],
+    picture: (
+      <ol className="attempts" aria-hidden="true">
+        {attempts.map((count, index) => (
+          <li
+            key={index}
+            className={index === top ? 'attempts-top' : undefined}
+            style={{ '--share': count / most } as CSSProperties}
           >
-            <h2>Watch out for your {ordinal(topAttempt(attempts) + 1)} solve</h2>
-            <p className="lead">{aboutAttempts(attempts)}</p>
-          </Face>
-        )
-      )}
-    </>
-  )
+            {index + 1}
+          </li>
+        ))}
+      </ol>
+    ),
+  }
 }
 
 /** Said as often as it happened, while that fits. */
@@ -83,36 +131,7 @@ function isClose(round: Tightest): boolean {
 }
 
 function citiesOf(indexes: number[], competitions: Wrapped['competitions']): string[] {
-  return [...new Set(indexes.map((index) => competitions[index].city))]
-}
-
-interface TightestRoundProps {
-  round: Tightest
-  city: string
-  children: ReactNode
-}
-
-function TightestRound({ round, city, children }: TightestRoundProps) {
-  const { attempts, event } = round
-  const spread = spreadOf(round)
-  const { value, unit } = formatGap(event, spread)
-  return (
-    <Face color="orange" beat={{ value, label: 'fastest to slowest' }}>
-      <h2>{spread === 0 ? 'The same time, five times' : 'Now that’s consistent'}</h2>
-      <p className="lead">
-        {shortEventName(event)} {roundName(round)} in {city}.
-        {spread > 0 && ` Only ${value} ${unit} between your best solve and your worst.`}
-      </p>
-      <Reveal>
-        <ol className="five">
-          {attempts.map((attempt, index) => (
-            <li key={index}>{formatResult(event, 'single', attempt)}</li>
-          ))}
-        </ol>
-      </Reveal>
-      <div className="face-end">{children}</div>
-    </Face>
-  )
+  return [...new Set(indexes.map((index) => placeOf(competitions[index])))]
 }
 
 /** The rounds by which attempt was the fastest, unless they look like plain chance. */
@@ -122,14 +141,6 @@ function tellingAttempts(attempts: Year['best_attempts']): BestAttempts | null {
   if (rounds < FEWEST_ROUNDS) return null
   const deviation = Math.sqrt((CHANCE * (1 - CHANCE)) / rounds)
   return Math.max(...attempts) / rounds - CHANCE > 2 * deviation ? attempts : null
-}
-
-function topAttempt(attempts: BestAttempts): number {
-  return attempts.indexOf(Math.max(...attempts))
-}
-
-function aboutAttempts(attempts: BestAttempts): string {
-  return `It was the best of the five in ${Math.max(...attempts)} of ${sum(attempts)} rounds.`
 }
 
 function sum(values: number[]): number {

@@ -26,3 +26,16 @@
     column-gap: 72px;
   }
 }
+
+/* Beside the name there is room for one under the other. */
+@media (min-width: 900px) {
+  .spread .stats {
+    flex-direction: column;
+    gap: 28px;
+    font-size: 24px;
+  }
+
+  .spread .stats b {
+    font-size: min(17svh, 160px);
+  }
+}

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import './round-tiles.css'
 
 interface RoundTilesProps {
@@ -7,14 +8,19 @@ interface RoundTilesProps {
 
 /** One tile per round, the lost ones first: the data doesn't say in what order they came. */
 export function RoundTiles({ rounds, lost }: RoundTilesProps) {
+  const style = { '--tiles': Math.ceil(Math.sqrt(rounds * SHAPE)), '--rounds': rounds }
   return (
-    <div className={rounds > MANY ? 'round-tiles round-tiles--many' : 'round-tiles'} aria-hidden>
+    <div className="round-tiles" aria-hidden="true" style={style as CSSProperties}>
       {Array.from({ length: rounds }, (_, index) => (
-        <i key={index} className={index < lost ? undefined : 'round-not-lost'} />
+        <i
+          key={index}
+          className={index < lost ? 'round-lost' : 'round-not-lost'}
+          style={{ '--order': index } as CSSProperties}
+        />
       ))}
     </div>
   )
 }
 
-/** More tiles than this need to be smaller to fit on a phone. */
-const MANY = 40
+/** The width of the block of tiles against its height. */
+const SHAPE = 1.2

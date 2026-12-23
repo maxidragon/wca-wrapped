@@ -35,3 +35,18 @@ export function improvements({ records }: Pick<Wrapped, 'records'>): Improvement
 function byShare(a: Improvement, b: Improvement): number {
   return a.now / a.before - b.now / b.before
 }
+
+/** The single to open with: of the event solved most, or of the one that got the most faster. */
+export function openingSingle({ best, records }: Wrapped): Improvement | null {
+  const singles = improvements({ records: withoutAverages(records) })
+  return singles.find(({ event }) => event === best?.event) ?? singles.at(0) ?? null
+}
+
+function withoutAverages(records: Wrapped['records']): Wrapped['records'] {
+  return { ...records, events: records.events.map((event) => ({ ...event, average: null })) }
+}
+
+/** Whether the year's best solve is the one that the opening single became. */
+export function isBestSolve(single: Improvement | null, { best }: Wrapped): boolean {
+  return single !== null && single.event === best?.event && single.now === best.value
+}

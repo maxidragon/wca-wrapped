@@ -1,7 +1,10 @@
 .faster {
-  list-style: none;
+  height: 100%;
   margin: 0;
   padding: 0;
+  list-style: none;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
 }
 
 .faster li {
@@ -9,20 +12,20 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 16px;
-  padding: 8px 0;
-  font-size: 21px;
-  font-weight: 650;
+  border-top: 3px solid var(--ink);
+  font-size: 22px;
+  font-weight: 700;
   line-height: 1.2;
 }
 
 .faster small {
   display: block;
-  font-size: 16px;
-  font-weight: 450;
+  font-size: 18px;
+  font-weight: 500;
 }
 
 .faster b {
-  font-size: clamp(56px, 17vw, 84px);
+  font-size: min(23cqh, 30cqw, 150px);
   font-stretch: 62%;
   font-weight: 850;
   letter-spacing: -0.02em;

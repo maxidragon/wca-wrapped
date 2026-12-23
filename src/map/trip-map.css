@@ -1,7 +1,13 @@
-/* As wide as the window, whatever the width of the column. */
+/* Up to the edges of the window. */
 .trip {
   height: 100%;
   margin-inline: calc(50% - 50vw);
+}
+
+@media (min-width: 900px) {
+  .trip {
+    margin-inline: 0 calc((min(100vw - 96px, 1200px) - 100vw) / 2);
+  }
 }
 
 .trip svg {

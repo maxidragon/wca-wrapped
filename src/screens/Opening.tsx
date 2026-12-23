@@ -14,18 +14,24 @@ export function Opening({ year }: { year: WrappedYear }) {
   return (
     <Face color="white" beat={openingBeat(wrapped)}>
       <TopBar personId={person.id} />
-      <FittedHeading lines={[...nameLines(person.name), String(wrapped.year)]} />
-      <div className="face-end">
-        <Stats stats={stats(wrapped)} />
-        {competitions.length === 1 && (
-          <p>
-            {wrapped.first_year ? 'Your very first comp:' : 'Your one comp:'} {competitions[0].name},{' '}
-            {day(competitions[0].start)}.
-          </p>
-        )}
-        {exported_at !== null && isUnfinished(wrapped.year, exported_at) && (
-          <p>Results up to {fullDate(exported_at)}.</p>
-        )}
+      <div className="spread">
+        <div>
+          <FittedHeading lines={[...nameLines(person.name), String(wrapped.year)]} />
+        </div>
+        <div>
+          <div className="face-end">
+            <Stats stats={stats(wrapped)} />
+            {competitions.length === 1 && (
+              <p>
+                {wrapped.first_year ? 'Your very first comp:' : 'Your one comp:'} {competitions[0].name},{' '}
+                {day(competitions[0].start)}.
+              </p>
+            )}
+            {exported_at !== null && isUnfinished(wrapped.year, exported_at) && (
+              <p>Results up to {fullDate(exported_at)}.</p>
+            )}
+          </div>
+        </div>
       </div>
     </Face>
   )

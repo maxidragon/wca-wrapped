@@ -1,10 +1,9 @@
-import { Fragment, useLayoutEffect, useRef } from 'react'
+import { Fragment, useCallback, useRef } from 'react'
+import { MEASURED_AT, useRefit } from './refit.ts'
 
-const MEASURED_AT = 100
 const LARGEST = 210
 /** The most of the window's height that the heading takes. */
 const HEIGHT = 0.5
-const FONT = `850 ${MEASURED_AT}px "Archivo Variable"`
 
 interface FittedHeadingProps {
   lines: string[]
@@ -17,27 +16,12 @@ export function FittedHeading({ lines, maxWidth = Infinity }: FittedHeadingProps
   const ref = useRef<HTMLHeadingElement>(null)
   const text = lines.join('\n')
 
-  useLayoutEffect(() => {
-    const heading = ref.current
-    const column = heading?.parentElement
-    if (!heading || !column) return
-
-    let current = true
-    const refit = () => {
-      if (current) fit(heading, Math.min(column.clientWidth, maxWidth))
-    }
-    const observer = new ResizeObserver(refit)
-    observer.observe(column)
-    refit()
-    // The size measured with the fallback font is wrong for this one.
-    document.fonts.load(FONT, text).then(refit, () => {
-      // Without the font, the size measured with the fallback is the right one.
-    })
-    return () => {
-      current = false
-      observer.disconnect()
-    }
-  }, [text, maxWidth])
+  const fitColumn = useCallback(
+    (heading: HTMLHeadingElement, column: HTMLElement) =>
+      fit(heading, Math.min(column.clientWidth, maxWidth)),
+    [maxWidth],
+  )
+  useRefit(ref, text, fitColumn)
 
   return (
     <h1 ref={ref} tabIndex={-1}>

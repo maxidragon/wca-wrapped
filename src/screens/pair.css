@@ -3,18 +3,14 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   overflow-wrap: anywhere;
   gap: 12px;
-  max-width: 420px;
 }
 
 .pair figure {
   margin: 0;
-  transition:
-    transform 0.7s cubic-bezier(0.2, 1.1, 0.3, 1),
-    opacity 0.3s;
 }
 
 .pair .avatar {
-  font-size: clamp(48px, 17vw, 80px);
+  font-size: 20cqw;
 }
 
 .pair figcaption {
@@ -27,24 +23,24 @@
 .pair figcaption b {
   display: block;
   margin-top: 4px;
-  font-size: clamp(84px, 27vw, 130px);
+  font-size: min(27cqw, 16svh);
   font-stretch: 62%;
   font-weight: 850;
   letter-spacing: -0.02em;
   line-height: 0.88;
 }
 
-.pair.unseen figure {
+.pair figure {
+  transition:
+    transform 0.7s cubic-bezier(0.2, 1.1, 0.3, 1),
+    opacity 0.3s;
+}
+
+[data-step='-1'] .pair figure {
   opacity: 0;
   transform: translateX(-40%);
 }
 
-.pair.unseen figure + figure {
+[data-step='-1'] .pair figure + figure {
   transform: translateX(40%);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pair figure {
-    transition: none;
-  }
 }

@@ -17,6 +17,11 @@ export function day(date: string): string {
   return DAY.format(new Date(date))
 }
 
+/** "September". */
+export function month(date: string): string {
+  return MONTH.format(new Date(date))
+}
+
 /** "January 2025". */
 export function monthAndYear(date: string): string {
   return MONTH_YEAR.format(new Date(date))

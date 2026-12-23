@@ -1,38 +1,44 @@
 .cut {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 19px;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+}
+
+.cut li {
+  display: grid;
+  grid-template-columns: minmax(1.6em, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.15;
   overflow-wrap: anywhere;
 }
 
-.cut th {
-  width: 100%;
-  font-weight: inherit;
-  text-align: left;
-}
-
-.cut td,
-.cut th {
-  padding: 8px 4px;
-}
-
-.cut td:first-child {
-  padding-left: 8px;
-}
-
-.cut td:last-child {
-  padding-right: 8px;
-  font-weight: 750;
-  white-space: nowrap;
+.cut b {
+  font-size: min(17cqh, 16cqw, 76px);
+  font-stretch: 62%;
+  font-weight: 850;
+  letter-spacing: -0.02em;
 }
 
 /* The line that the podium or the next round ends at. */
-.cut-below > * {
-  border-top: 4px solid var(--yellow);
+.cut .cut-below {
+  border-top: 6px solid var(--yellow);
 }
 
 .cut-own {
   background: var(--white);
   color: var(--black);
-  font-weight: 750;
+  transform: translateX(-110vw);
+  transition: transform 0.6s cubic-bezier(0.2, 1, 0.3, 1) 0.2s;
+}
+
+[data-step='1'] .cut-own,
+[data-step='2'] .cut-own {
+  transform: none;
 }
