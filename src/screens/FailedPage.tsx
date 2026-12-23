@@ -20,7 +20,7 @@ export function FailedPage({ personId, busy, onRetry }: FailedPageProps) {
         <FittedHeading lines={['One', 'cubing', 'year']} maxWidth={270} />
         <p className="lead" role="alert">
           {busy
-            ? 'Too many years were opened from your network in the last minute. Wait a moment.'
+            ? 'Too many requests came from your network in the last minute. Wait a moment.'
             : 'The year did not load. The server may be busy or down.'}
         </p>
         <button type="button" className="button" onClick={onRetry}>

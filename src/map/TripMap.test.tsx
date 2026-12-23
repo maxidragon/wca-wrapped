@@ -40,11 +40,37 @@ it('draws a new place over a later visit to it', () => {
   expect(squares.map((square) => square.classList.contains('trip-new'))).toEqual([false, true])
 })
 
-it('draws each country once when the map is wider than the world', async () => {
-  layOut(400, 1000)
-  const around = [0, 120, -120, -60, -20].map((lon) => ({ ...competitions[0], lon, lat: 10 }))
-  render(<TripMap competitions={around} newCountries={[]} />)
-  const outlines = (await countries()).map((country) => country.getAttribute('d'))
-  expect(outlines.length).toBeGreaterThan(100)
-  expect(new Set(outlines).size).toBe(outlines.length)
+/** Where each piece of land of a drawn country begins and ends, from west to east. */
+function landSpans(country: Element): [number, number][] {
+  const [scale, , , , left] = country.getAttribute('transform')!.match(/-?[\d.]+(e-?\d+)?/g)!.map(Number)
+  const pieces = country.getAttribute('d')!.split('z').filter(Boolean)
+  return pieces.map((piece) => {
+    // One absolute point, then steps, so every other number is a step to the east.
+    let at = 0
+    const longitudes = piece
+      .match(/-?\d+/g)!
+      .filter((_, index) => index % 2 === 0)
+      .map((step) => (at += Number(step)))
+    return [left + Math.min(...longitudes) * scale, left + Math.max(...longitudes) * scale]
+  })
+}
+
+it('draws the country under every stop when the map is wider than the world', async () => {
+  layOut(1440, 400)
+  const across = [
+    { lat: 52, lon: 21 },
+    { lat: 36, lon: 140 },
+    { lat: -34, lon: 151 },
+    { lat: 34, lon: -118 },
+  ].map((place) => ({ ...competitions[0], ...place }))
+  render(<TripMap competitions={across} newCountries={['PL', 'JP', 'AU', 'US']} />)
+  await countries()
+  const copies = [...document.querySelectorAll('.trip-land--new')].flatMap(landSpans)
+  const stops = [...document.querySelectorAll('rect')].map(
+    (stop) => Number(stop.getAttribute('x')) + Number(stop.getAttribute('width')) / 2,
+  )
+  expect(stops).toHaveLength(across.length)
+  for (const x of stops) {
+    expect(copies.some(([west, east]) => west <= x && x <= east)).toBe(true)
+  }
 })

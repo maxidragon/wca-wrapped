@@ -8,8 +8,13 @@ type Field = NonNullable<BestSolve['field']>
 export interface OwnField extends Field {
   /** People with a time on this attempt whose group is unknown, so they are not in `times`. */
   ungrouped: number
-  /** Whether the place holds even if all of those were in the group. */
-  placeCertain: boolean
+  /** The best time among those, or null when there are none. */
+  fastestUngrouped: number | null
+}
+
+/** Whether the place of a time holds even if everybody without a group was in this one. */
+export function isPlaceCertain({ fastestUngrouped }: OwnField, value: number): boolean {
+  return fastestUngrouped === null || fastestUngrouped >= value
 }
 
 export interface OwnScramble {
@@ -100,7 +105,7 @@ function fieldOf(
     const person = people.get(registrant)
     return [{ registrant, person, value, group: person ? groupOf(person, groups) : null }]
   })
-  const ungrouped = entries.filter(({ group }) => group === null)
+  const ungrouped = entries.flatMap(({ group, value }) => (group === null ? [value] : []))
   const times = entries.flatMap(({ registrant, person, value, group }) =>
     person && group?.scramble === own.scramble
       ? // Somebody at a first competition had no WCA ID yet when the WCIF was made.
@@ -118,7 +123,7 @@ function fieldOf(
     place: placeOf(ownValue),
     of: times.length,
     ungrouped: ungrouped.length,
-    placeCertain: ungrouped.every(({ value }) => value >= ownValue),
+    fastestUngrouped: ungrouped.length === 0 ? null : Math.min(...ungrouped),
     times: times.flatMap((time, index) =>
       shown.has(index) ? [{ ...time, place: placeOf(time.value) }] : [],
     ),

@@ -12,7 +12,7 @@ import { formatLimit, formatResult, formatTime } from '../text/result.ts'
 import { number, ordinal, plural, times } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
 import { useOwnScramble, type OwnScrambleSearch } from '../wrapped/own-scramble.ts'
-import type { OwnField } from '../wrapped/scramble-group.ts'
+import { isPlaceCertain, type OwnField } from '../wrapped/scramble-group.ts'
 import './best.css'
 
 type BestSolve = NonNullable<Wrapped['best']>
@@ -27,7 +27,7 @@ export function Best({ wrapped }: { wrapped: Wrapped }) {
   if (!best) return null
   const { event, solves } = best
   // A round with one scramble has everybody on it, so nobody's group is in doubt.
-  const wholeField = best.field && { ...best.field, ungrouped: 0, placeCertain: true }
+  const wholeField = best.field && { ...best.field, ungrouped: 0, fastestUngrouped: null }
   const field: OwnField | null = own.found?.field ?? wholeField
   const scramble = own.found?.scramble ?? (best.scrambles.length === 1 ? best.scrambles[0] : null)
   const stop = competitions[best.competition]
@@ -52,7 +52,7 @@ export function Best({ wrapped }: { wrapped: Wrapped }) {
       )}
       <Face color="orange" beat={beat}>
         <h2>
-          {field && field.of > 1 && field.placeCertain
+          {field && field.of > 1 && isPlaceCertain(field, best.value)
             ? onThisScramble(field)
             : `Best solve: ${stop.city}, ${day(stop.start)}`}
         </h2>
@@ -99,12 +99,15 @@ function onThisScramble({ place, of, ungrouped }: OwnField): string {
     : `${finish} on this scramble`
 }
 
-function aboutUngrouped({ ungrouped, placeCertain }: OwnField): string {
+function aboutUngrouped(field: OwnField): string {
+  const { ungrouped, times } = field
   const missing =
     ungrouped === 1
       ? 'One person with a time is not here, because the competition does not say which group they were in.'
       : `${number(ungrouped)} people with a time are not here, because the competition does not say which group they were in.`
-  return placeCertain ? missing : `${missing} That could change the places, so there are none.`
+  return times.every(({ value }) => isPlaceCertain(field, value))
+    ? missing
+    : `${missing} Places that could change because of that are left blank.`
 }
 
 function wholeRound({ attempts, event, average, place, of }: BestSolve): string {
@@ -130,7 +133,7 @@ function Race({ field, personId }: { field: OwnField; personId: string }) {
             .filter(Boolean)
             .join(' ')}
         >
-          <span>{field.placeCertain && place}</span>
+          <span>{isPlaceCertain(field, value) && place}</span>
           <span>{name}</span>
           <b>{formatTime(value)}</b>
           <i style={{ '--share': value / slowest } as CSSProperties} />

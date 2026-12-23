@@ -230,8 +230,16 @@ function racePlaces(): string[] {
 it('leaves out the places when people without a group could change them', async () => {
   showSecondGroup([500, 510])
   expect(await screen.findByText(/^2 people with a time are not here/)).toBeTruthy()
-  expect(text()).toContain('That could change the places, so there are none.')
+  expect(text()).toContain('Places that could change because of that are left blank.')
   expect(racePlaces()).toEqual(['', ''])
+})
+
+it('leaves out only the places behind the fastest person without a group', async () => {
+  showSecondGroup([610])
+  expect(await screen.findByText(/One person with a time is not here/)).toBeTruthy()
+  expect(headings(2)).toContain('Fastest on this scramble')
+  expect(text()).toContain('Places that could change because of that are left blank.')
+  expect(racePlaces()).toEqual(['1', ''])
 })
 
 it('gives the same place to two people with the same time', async () => {

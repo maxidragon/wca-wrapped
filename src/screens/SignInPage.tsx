@@ -72,7 +72,7 @@ function message(state: State): string {
     case 'refused':
       return 'The WCA did not sign you in, because you did not allow it.'
     case 'busy':
-      return 'Too many people signed in from your network in the last minute. Wait a moment, then try again.'
+      return 'Too many requests came from your network in the last minute. Wait a moment, then try again.'
     case 'storage-blocked':
       return 'Your browser does not let this page store anything, and signing in needs that.'
     case 'failed':

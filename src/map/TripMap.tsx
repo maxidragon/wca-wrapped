@@ -88,15 +88,11 @@ interface CountriesProps {
 
 function Countries({ land, trip: { scale, origin }, size, newCountries }: CountriesProps) {
   // The map can run past the date line, where the world starts again.
-  const widerThanWorld = size.width > 360 * scale.x
   return [-360, 0, 360].flatMap((shift) => {
     const x = origin.x + shift * scale.x
     return land
       .filter(({ box: [west, south, east, north] }) => {
         const inWidth = x + west * scale.x < size.width && x + east * scale.x > 0
-        // Each country once: the copy nearest to the middle.
-        const middle = x + ((west + east) / 2) * scale.x
-        if (widerThanWorld && Math.abs(middle - size.width / 2) > 180 * scale.x) return false
         return inWidth && origin.y - north * scale.y < size.height && origin.y - south * scale.y > 0
       })
       .map(({ iso2, path }, index) => (
