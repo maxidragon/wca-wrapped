@@ -67,10 +67,37 @@ it('leaves out of a first competition what needs a past', () => {
   expect(text()).not.toContain('Under 30 seconds')
 })
 
-it('shows only the opening of a year without competing', () => {
+it('shows a year without competing through the delegated competitions alone', () => {
   show(delegateOnly)
-  expect(document.querySelectorAll('.face')).toHaveLength(1)
+  expect(document.querySelectorAll('.face')).toHaveLength(2)
+  expect(text()).toContain('13 times you were there as the Delegate')
+  expect(headings(2)).toContain('13 delegated, 5 with Ada Brink')
+  expect(text()).not.toContain('Take it with you')
   expect(text()).toContain('Results from the')
+})
+
+it('tells who a Delegate worked with the most, and with whom each time', () => {
+  show(delegate)
+  expect(text()).toContain('And 5 times you were there as the Delegate')
+  expect(headings(2)).toContain('5 delegated, 4 with Nils Harrow')
+  expect(headings(3)).toContain('Other co-Delegates')
+  expect(text()).toContain('White Cross 2026. With Nils Harrow and Ada Brink.')
+})
+
+it('tells of the only competition delegated, alone', () => {
+  show(delegate, ({ delegated }) => {
+    if (!delegated) return
+    delegated.competitions = [{ ...delegated.competitions[0], with: [] }]
+    delegated.with = []
+  })
+  expect(text()).toContain('And once you were there as the Delegate')
+  expect(headings(2)).toContain('Delegated once')
+  expect(headings(3)).not.toContain('Other co-Delegates')
+})
+
+it('leaves the Delegate out of the year of somebody who is not one', () => {
+  show(fullYear)
+  expect(text()).not.toContain('Delegate')
 })
 
 it('opens with another event when the main one has no faster single', () => {
@@ -122,7 +149,7 @@ it('leaves out near misses when a year had none and nothing close either', () =>
   show(fullYear, ({ misses }) => {
     Object.assign(misses, { closest: [], win: null, advance: null, climb: null })
   })
-  expect(document.querySelector('.face--red')).toBeNull()
+  expect(document.querySelector('.face.face--red')).toBeNull()
 })
 
 it('compares the best week with the country represented, wherever the solve was', () => {

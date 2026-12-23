@@ -1,0 +1,28 @@
+.picture {
+  display: block;
+  width: min(100%, 300px);
+  height: auto;
+  border-radius: 6px;
+  outline: 1px solid #cfd4d3;
+}
+
+.picture-colors {
+  display: flex;
+  gap: 6px;
+  max-width: 300px;
+  margin: 16px 0;
+}
+
+.picture-colors button {
+  flex: 1;
+  height: 48px;
+  padding: 0;
+  border: 1px solid #8a918f;
+  border-radius: 8px;
+  background: var(--face);
+}
+
+.picture-colors [aria-pressed='true'] {
+  outline: 3px solid var(--black);
+  outline-offset: 2px;
+}

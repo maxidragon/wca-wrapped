@@ -1,20 +1,17 @@
 import { Face } from '../page/Face.tsx'
 import { FittedHeading } from '../page/FittedHeading.tsx'
 import { TopBar } from '../page/TopBar.tsx'
-import { fullDate, MONTH_NAMES, monthOf } from '../text/dates.ts'
+import { fullDate } from '../text/dates.ts'
 import { duration } from '../text/duration.ts'
 import { nameLines, plural } from '../text/words.ts'
 import type { Beat } from '../timer/beat.ts'
 import type { Wrapped, WrappedYear } from '../wrapped/format.ts'
+import { competitionsPerMonth } from '../wrapped/months.ts'
 import './opening.css'
 
 export function Opening({ year }: { year: WrappedYear }) {
   const { wrapped, exported_at } = year
   const { person, competitions } = wrapped
-  const perMonth = MONTH_NAMES.map((name, month) => ({
-    name,
-    count: competitions.filter(({ start }) => monthOf(start) === month).length,
-  }))
   return (
     <Face color="white" beat={openingBeat(wrapped)}>
       <TopBar personId={person.id} />
@@ -27,7 +24,7 @@ export function Opening({ year }: { year: WrappedYear }) {
         <>
           <h2 className="subheading">Competitions each month</h2>
           <ol className="months">
-            {perMonth.map(({ name, count }) => (
+            {competitionsPerMonth(competitions).map(({ name, count }) => (
               <li key={name} aria-label={`${name}: ${count}`}>
                 <span>{name.slice(0, 3)}</span>
                 <b className={count > 0 ? 'month' : 'month month--empty'}>{count}</b>

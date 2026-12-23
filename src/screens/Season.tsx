@@ -3,6 +3,7 @@ import { EventName } from '../page/EventName.tsx'
 import { Face } from '../page/Face.tsx'
 import { Intro, type IntroBeat } from '../page/Intro.tsx'
 import { Row, Rows } from '../page/Rows.tsx'
+import { TakeWithYou } from '../picture/TakeWithYou.tsx'
 import { day } from '../text/dates.ts'
 import { countryInText, list, number, ordinal, plural } from '../text/words.ts'
 import type { Beat } from '../timer/beat.ts'
@@ -76,6 +77,7 @@ export function Season({ wrapped }: { wrapped: Wrapped }) {
             <Podiums events={events} />
           </>
         )}
+        <TakeWithYou wrapped={wrapped} />
       </Face>
     </>
   )
