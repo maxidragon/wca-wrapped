@@ -1,0 +1,32 @@
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  max-width: 420px;
+  margin: 0 0 18px;
+}
+
+.pair figure {
+  margin: 0;
+  transition:
+    transform 0.7s cubic-bezier(0.2, 1.1, 0.3, 1),
+    opacity 0.3s;
+}
+
+.pair .avatar {
+  font-size: clamp(48px, 17vw, 80px);
+}
+
+.pair figcaption {
+  margin-top: 7px;
+  font-weight: 650;
+}
+
+.pair.unseen figure {
+  opacity: 0;
+  transform: translateX(-40%);
+}
+
+.pair.unseen figure + figure {
+  transform: translateX(40%);
+}

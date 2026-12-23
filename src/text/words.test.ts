@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nameLines, plural, regionName } from './words.ts'
+import { countryInText, nameLines, ordinal, plural, regionName, times } from './words.ts'
 
 it('counts in the singular only for one', () => {
   expect([0, 1, 2, 1200].map((count) => plural(count, 'solve'))).toEqual([
@@ -24,4 +24,23 @@ describe('nameLines', () => {
 it('does not name the codes the WCA made up for several countries', () => {
   expect(regionName('CZ')).toBe('Czechia')
   expect(regionName('XE')).toBeNull()
+})
+
+it('counts and orders in words', () => {
+  expect([1, 2, 3, 11, 22, 113, 1002].map(ordinal)).toEqual([
+    '1st',
+    '2nd',
+    '3rd',
+    '11th',
+    '22nd',
+    '113th',
+    '1,002nd',
+  ])
+  expect([1, 2, 3].map(times)).toEqual(['once', 'twice', '3\u00a0times'])
+})
+
+it('puts "the" before the countries that need it', () => {
+  expect(countryInText('Netherlands')).toBe('the Netherlands')
+  expect(countryInText('Czech Republic')).toBe('the Czech Republic')
+  expect(countryInText('Poland')).toBe('Poland')
 })

@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useSyncExternalStore, type RefObject } from 'react'
 
 /** One stop on the page: what the timer shows while the reader is there. */
 export interface Beat {
@@ -29,6 +29,20 @@ export interface CurrentBeat extends Beat {
 /** The stop the reader is at, or null on a page without any. */
 export function useCurrentBeat(): CurrentBeat | null {
   return JSON.parse(useSyncExternalStore(subscribe, snapshot))
+}
+
+/**
+ * How far the reader is in an element of `count` stops, each as tall as the next: the index of
+ * the last stop reached, or -1 before the first.
+ */
+export function useStep(ref: RefObject<HTMLElement | null>, count: number): number {
+  return useSyncExternalStore(subscribe, () => {
+    if (!ref.current) return -1
+    const { top, height } = ref.current.getBoundingClientRect()
+    const line = window.innerHeight * READING_LINE
+    if (top >= line) return -1
+    return Math.min(count - 1, Math.ceil((line - top) / (height / count)) - 1)
+  })
 }
 
 function subscribe(onChange: () => void): () => void {

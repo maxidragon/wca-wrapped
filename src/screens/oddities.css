@@ -1,0 +1,48 @@
+.best-attempts {
+  --plot: 130px;
+
+  position: relative;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin: 16px 0 10px;
+  padding: 0;
+}
+
+.best-attempts li {
+  display: grid;
+  grid-template-rows: var(--plot) auto auto;
+  align-items: end;
+  text-align: center;
+}
+
+.best-attempts i {
+  height: calc(var(--share) * 100%);
+  border-radius: 4px 4px 0 0;
+  background: var(--black);
+  transition: clip-path 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.best-attempts b {
+  padding-top: 6px;
+  border-top: 2px solid;
+  font-weight: 700;
+}
+
+.best-attempts span {
+  font-size: 15px;
+}
+
+.best-attempts.unseen i {
+  clip-path: inset(100% 0 0);
+}
+
+/* How high the bars would be if every attempt was the best equally often. */
+.best-attempts::after {
+  content: '';
+  position: absolute;
+  inset: calc((1 - var(--chance)) * var(--plot)) 0 auto;
+  height: 3px;
+  background: repeating-linear-gradient(90deg, var(--black) 0 6px, #fff 6px 12px);
+}

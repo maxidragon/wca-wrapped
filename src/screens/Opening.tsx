@@ -6,7 +6,6 @@ import { duration } from '../text/duration.ts'
 import { nameLines, plural } from '../text/words.ts'
 import type { Beat } from '../timer/beat.ts'
 import type { Wrapped, WrappedYear } from '../wrapped/format.ts'
-import { Credits } from './Credits.tsx'
 import './opening.css'
 
 export function Opening({ year }: { year: WrappedYear }) {
@@ -26,7 +25,7 @@ export function Opening({ year }: { year: WrappedYear }) {
       )}
       {competitions.length > 0 && (
         <>
-          <h2>Competitions each month</h2>
+          <h2 className="subheading">Competitions each month</h2>
           <ol className="months">
             {perMonth.map(({ name, count }) => (
               <li key={name} aria-label={`${name}: ${count}`}>
@@ -37,7 +36,6 @@ export function Opening({ year }: { year: WrappedYear }) {
           </ol>
         </>
       )}
-      <Credits exportedAt={exported_at} />
     </Face>
   )
 }

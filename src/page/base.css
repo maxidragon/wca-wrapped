@@ -69,7 +69,20 @@ h1:focus {
 }
 
 h2 {
+  margin: 0 0 20px;
+  font-size: clamp(56px, 17.4vw, 92px);
+  font-stretch: 62%;
+  font-weight: 850;
+  letter-spacing: -0.012em;
+  line-height: 0.96;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+h3,
+.subheading {
   margin: 38px 0 8px;
+  letter-spacing: normal;
   font-size: 25px;
   font-stretch: 80%;
   font-weight: 750;
@@ -120,4 +133,15 @@ p {
   html {
     scroll-behavior: auto;
   }
+}
+
+.show-all {
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }

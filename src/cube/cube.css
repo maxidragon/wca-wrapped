@@ -1,0 +1,87 @@
+.cube-scene {
+  height: 270px;
+  display: grid;
+  place-items: center;
+  perspective: 900px;
+  /* Up and down still scrolls the page. */
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.cube {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  transform-style: preserve-3d;
+  transition: transform 0.35s;
+}
+
+.cube--dragged {
+  transition: none;
+}
+
+.cube-side {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  border-radius: 7px;
+  background: var(--black);
+  backface-visibility: hidden;
+}
+
+.sticker--U {
+  background: #fff;
+}
+
+.sticker--D {
+  background: #ffd500;
+}
+
+.sticker--F {
+  background: #009b48;
+}
+
+.sticker--B {
+  background: #0046ad;
+}
+
+.sticker--R {
+  background: #b71234;
+}
+
+.sticker--L {
+  background: #ff5800;
+}
+
+.twisty-scene {
+  height: 270px;
+  display: grid;
+  place-items: center;
+}
+
+.twisty-scene twisty-player {
+  width: min(100%, 420px);
+  height: 250px;
+}
+
+.scramble {
+  max-width: none;
+  font-size: 23px;
+  font-stretch: 80%;
+  font-weight: 650;
+  line-height: 1.35;
+  word-spacing: 0.2em;
+  overflow-wrap: anywhere;
+}
+
+.scramble--long {
+  font-size: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cube {
+    transition: none;
+  }
+}
