@@ -90,7 +90,10 @@ const BestSolve = RoundReference.extend({
   average: result,
   place,
   of: count,
-  /** One for each scramble group. The export does not say which group a competitor was in. */
+  /**
+   * One for each scramble group, in order. The export does not say which group a competitor was
+   * in; `ownScramble` asks the WCA.
+   */
   scrambles: z.array(z.string()),
   /** Everybody's time on the scramble, when there was one for all: the first, last and nearest. */
   field: z

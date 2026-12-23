@@ -8,7 +8,8 @@ A static React app. It has no server of its own:
 - the year comes from the `GET /api/wrapped/:personId/:year` endpoint of a
   [wca_db](https://github.com/maxidragon/wca_db) server, which computes everybody's year ahead of
   time from the WCA results export;
-- the search by name and the photos come from the public WCA API.
+- the search by name and the photos come from the public WCA API, and so does the group somebody
+  was in when the round of their best solve had several scrambles.
 
 ## Running it
 
@@ -39,6 +40,7 @@ Every push to `main` is built and published to the `gh-pages` branch, once the r
 ## Where things are
 
 - `src/wrapped/format.ts` describes the data. A page is only drawn from data that fits it.
+- `src/wrapped/scramble-group.ts` finds the scramble of a person's group in the WCIF of a competition.
 - `src/screens/` has one file for each screen, `src/timer/` the timer at the bottom.
 - `src/text/` turns numbers and dates into words.
 - `src/map/` draws the route of a year. The land under it is a chunk of its own, loaded with the map.

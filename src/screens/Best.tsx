@@ -11,6 +11,7 @@ import { eventName, roundName, shortEventName } from '../text/events.ts'
 import { formatLimit, formatResult, formatTime } from '../text/result.ts'
 import { number, ordinal, plural, times } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
+import { useOwnScramble, type OwnScrambleSearch } from '../wrapped/own-scramble.ts'
 import './best.css'
 
 type BestSolve = NonNullable<Wrapped['best']>
@@ -21,8 +22,11 @@ const FEWEST_FOR_INTRO = 10
 
 export function Best({ wrapped }: { wrapped: Wrapped }) {
   const { best, competitions, person } = wrapped
+  const own = useOwnScramble(wrapped)
   if (!best) return null
-  const { event, field, solves } = best
+  const { event, solves } = best
+  const field = own.found?.field ?? best.field
+  const scramble = own.found?.scramble ?? (best.scrambles.length === 1 ? best.scrambles[0] : null)
   const stop = competitions[best.competition]
   const short = shortEventName(event)
   const beat = { value: formatTime(best.value), label: `${eventName(event)}, ${stop.city}` }
@@ -45,7 +49,7 @@ export function Best({ wrapped }: { wrapped: Wrapped }) {
       )}
       <Face color="orange" beat={beat}>
         <h2>{field && field.of > 1 ? onThisScramble(field) : `Best solve: ${stop.city}, ${day(stop.start)}`}</h2>
-        {best.scrambles.length === 1 && <Scramble event={event} scramble={best.scrambles[0]} />}
+        {scramble !== null && <Scramble event={event} scramble={scramble} />}
         {field && field.of > 1 && (
           <>
             <h3>Same scramble, everyone’s time</h3>
@@ -56,14 +60,20 @@ export function Best({ wrapped }: { wrapped: Wrapped }) {
         <Attempts event={event} attempts={best.attempts} />
         <p>
           {stop.name}, {roundName(best)}. {wholeRound(best)}
-          {best.scrambles.length > 1 &&
-            ` The round had ${best.scrambles.length} scramble groups, so there is no telling who else got this one.`}
+          {best.scrambles.length > 1 && ` ${aboutGroups(best.scrambles.length, own)}`}
         </p>
         <Under best={best} />
         <Rolling best={best} competitions={competitions} />
       </Face>
     </>
   )
+}
+
+function aboutGroups(scrambles: number, { found, looking }: OwnScrambleSearch): string {
+  const round = `The round had ${scrambles} scramble groups`
+  if (looking) return `${round}. Looking up which one was yours…`
+  if (!found) return `${round}, so there is no telling who else got this one.`
+  return `${round}. You were assigned to group ${found.group}, and this is its scramble.`
 }
 
 function onThisScramble({ place, of }: Field): string {
