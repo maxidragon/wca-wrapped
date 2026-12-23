@@ -10,6 +10,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* Keeps a focused link above the timer. */
+  scroll-padding-bottom: 130px;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -53,8 +55,13 @@ h1 {
   font-stretch: 62%;
   font-weight: 850;
   letter-spacing: -0.012em;
-  line-height: 0.82;
+  line-height: 0.88;
   white-space: nowrap;
+}
+
+/* Takes the focus when a year has loaded, but it is not a control. */
+h1:focus {
+  outline: none;
 }
 
 .heading-line {
@@ -93,6 +100,11 @@ p {
   font-size: 18px;
   font-weight: 700;
   text-decoration: none;
+}
+
+.button[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: progress;
 }
 
 .visually-hidden {

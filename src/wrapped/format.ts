@@ -1,4 +1,5 @@
 import * as z from 'zod'
+import { latinName } from '../text/words.ts'
 
 /**
  * The year of one person as the wca_db endpoint sends it.
@@ -16,8 +17,7 @@ const competition = z.number().int().nonnegative()
 const event = z.string()
 const type = z.enum(['single', 'average'])
 
-/** The WCA keeps a name in the local script after the Latin one, in brackets. */
-const personName = z.string().transform((name) => name.replace(/\s*\(.*\)$/, ''))
+const personName = z.string().transform(latinName)
 const person = z.object({ id: z.string(), name: personName })
 
 /**
@@ -26,7 +26,7 @@ const person = z.object({ id: z.string(), name: personName })
  */
 const exportTime = z
   .string()
-  .transform((time) => `${time.replace(' ', 'T')}Z`)
+  .transform((time) => `${time.replace(' ', 'T').replace(/Z$/, '')}Z`)
   .pipe(z.iso.datetime())
 
 const Stop = z.object({

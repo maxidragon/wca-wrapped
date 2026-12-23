@@ -44,10 +44,11 @@ export function Opening({ year }: { year: WrappedYear }) {
 
 function openingBeat({ competitions, totals, delegated }: Wrapped): Beat {
   if (competitions.length === 0) {
-    return { value: String(delegated?.competitions.length ?? 0), label: 'competitions delegated' }
+    const count = delegated?.competitions.length ?? 0
+    return { value: String(count), label: count === 1 ? 'competition delegated' : 'competitions delegated' }
   }
   // Fewest Moves has no times, so a year of nothing else adds up to zero.
-  if (totals.time === 0) return { value: String(totals.solves), label: 'solves' }
+  if (totals.time === 0) return { value: String(totals.solves), label: totals.solves === 1 ? 'solve' : 'solves' }
   return { value: duration(totals.time), label: 'total time solving' }
 }
 

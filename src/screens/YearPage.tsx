@@ -46,6 +46,11 @@ function LoadedYear({ personId, year, onRetry }: LoadedYearProps) {
     return () => controller.abort()
   }, [personId, year])
 
+  // The page that was focused is gone, so a screen reader starts at the new one's heading.
+  useEffect(() => {
+    if (answer.kind !== 'loading') document.querySelector('h1')?.focus({ preventScroll: true })
+  }, [answer.kind])
+
   switch (answer.kind) {
     case 'loading':
       return <LoadingPage personId={personId} year={year} />

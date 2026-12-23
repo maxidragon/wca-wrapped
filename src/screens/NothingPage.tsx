@@ -21,7 +21,7 @@ export function NothingPage({ personId, year, person }: NothingPageProps) {
       <Face color="white" beat={{ value: '0', label: `competitions in ${year}` }}>
         <TopBar personId={personId} />
         <FittedHeading lines={[...(person ? nameLines(person.name) : ['Nobody']), String(year)]} />
-        <p className="lead">{explanation(personId, person)}</p>
+        <p className="lead">{explanation(personId, year, person)}</p>
         <Link to="/" className="button">
           Find someone else
         </Link>
@@ -31,9 +31,9 @@ export function NothingPage({ personId, year, person }: NothingPageProps) {
   )
 }
 
-function explanation(personId: string, person: LastSeen): string {
+function explanation(personId: string, year: number, person: LastSeen): string {
   if (!person) return `Nobody has the WCA ID ${personId}.`
   const last = person.last_competition
-  if (!last) return 'No results this year.'
-  return `No results this year. The last competition was ${last.name}, in ${monthAndYear(last.start)}.`
+  if (!last) return `No results in ${year}.`
+  return `No results in ${year}. The last competition was ${last.name}, in ${monthAndYear(last.start)}.`
 }

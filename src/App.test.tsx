@@ -132,3 +132,39 @@ it('goes to the latest year from an address without one or with one not on offer
   expect(await screen.findByRole('heading', { name: 'Ida Norvell 2026' })).toBeTruthy()
   expect(fetchMock.mock.calls[0][0]).toBe('/api/wrapped/2017XMPL01/2026')
 })
+
+it('says that a search with the most answers there can be may have left somebody out', async () => {
+  const avatar = { thumb_url: 'https://example.org/a.png', is_default: true }
+  answer({
+    result: Array.from({ length: 20 }, (_, index) => ({
+      wca_id: `2017XMPL${String(index + 1).padStart(2, '0')}`,
+      name: `Ida ${index}`,
+      country_iso2: 'PL',
+      avatar,
+    })),
+  })
+  open('/')
+  search('ida')
+  expect(await screen.findByText(/^The first 20 people/)).toBeTruthy()
+})
+
+it('moves the focus to the heading of the year that has loaded', async () => {
+  answer(year)
+  open('/2017XMPL01/2026')
+  const heading = await screen.findByRole('heading', { name: 'Ida Norvell 2026' })
+  expect(document.activeElement).toBe(heading)
+})
+
+it('says nothing about a last competition when there is none', async () => {
+  const person = { id: '2020XMPL09', name: 'Ola Venn', last_competition: null }
+  answer({ error: 'Nothing', person }, 404)
+  open('/2020XMPL09/2026')
+  expect(await screen.findByText('No results in 2026.')).toBeTruthy()
+})
+
+it('leaves out the date of the export once the year is over', async () => {
+  answer({ ...year, exported_at: '2027-01-10 00:00:15' })
+  open('/2017XMPL01/2026')
+  await screen.findByRole('heading', { name: 'Ida Norvell 2026' })
+  expect(screen.queryByText(/^As of/)).toBeNull()
+})

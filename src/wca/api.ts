@@ -23,7 +23,10 @@ export interface FoundPerson {
   photo: string | null
 }
 
-/** Everybody with a WCA ID whose name matches, whether or not they have a WCA account. */
+/** The WCA never answers with more people than this, and does not say that there are more. */
+export const MOST_FOUND = 20
+
+/** People with a WCA ID whose name matches, whether or not they have a WCA account. */
 export async function searchPeople(name: string): Promise<FoundPerson[]> {
   const query = new URLSearchParams({ q: name, persons_table: 'true' })
   const response = await fetch(`${WCA_API}/search/users?${query}`)

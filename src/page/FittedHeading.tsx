@@ -28,7 +28,9 @@ export function FittedHeading({ lines, maxWidth = Infinity }: FittedHeadingProps
     observer.observe(column)
     refit()
     // The size measured with the fallback font is wrong for this one.
-    void document.fonts.load(FONT).then(refit)
+    document.fonts.load(FONT, text).then(refit, () => {
+      // Without the font, the size measured with the fallback is the right one.
+    })
     return () => {
       current = false
       observer.disconnect()
@@ -36,7 +38,7 @@ export function FittedHeading({ lines, maxWidth = Infinity }: FittedHeadingProps
   }, [text, maxWidth])
 
   return (
-    <h1 ref={ref}>
+    <h1 ref={ref} tabIndex={-1}>
       {lines.map((line, index) => (
         <Fragment key={index}>
           {index > 0 && ' '}

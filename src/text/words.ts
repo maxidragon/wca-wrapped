@@ -7,6 +7,11 @@ export function plural(count: number, noun: string): string {
   return `${number(count)}\u00a0${noun}${count === 1 ? '' : 's'}`
 }
 
+/** The WCA keeps a name in the person's own script after the Latin one, in brackets. */
+export function latinName(name: string): string {
+  return name.replace(/\s*\(.*\)$/, '')
+}
+
 /** The name in capitals-sized type: at most three lines, as even as its words allow. */
 export function nameLines(name: string): string[] {
   const words = name.split(/\s+/)
