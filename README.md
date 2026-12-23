@@ -42,5 +42,6 @@ Every push to `main` is built and published to the `gh-pages` branch, once the r
 - `src/screens/` has one file for each screen, `src/timer/` the timer at the bottom.
 - `src/text/` turns numbers and dates into words.
 - `src/map/` draws the route of a year. The land under it is a chunk of its own, loaded with the map.
+- `src/picture/` draws the year on a canvas, for sharing.
 - `dev/` holds the Vite plugins: the stand-in for wca_db, the land of the map (from Natural Earth)
   and the licence list.
