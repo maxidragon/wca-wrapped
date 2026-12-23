@@ -4,6 +4,7 @@ import { Avatar } from '../page/Avatar.tsx'
 import { Face } from '../page/Face.tsx'
 import { FittedHeading } from '../page/FittedHeading.tsx'
 import { useTitle } from '../page/title.ts'
+import { endSession, type Session } from '../session/session.ts'
 import { number, regionName } from '../text/words.ts'
 import { Timer } from '../timer/Timer.tsx'
 import { MOST_FOUND, searchPeople, type FoundPerson } from '../wca/api.ts'
@@ -19,8 +20,9 @@ type Search =
 const HEADING = ['One', 'cubing', 'year']
 const [YEAR] = YEARS
 
-export function StartPage() {
-  const [text, setText] = useState('')
+export function StartPage({ session }: { session: Session }) {
+  // Most people come for their own year first.
+  const [text, setText] = useState(session.wcaId ?? '')
   const [search, setSearch] = useState<Search>({ state: 'idle' })
   const navigate = useNavigate()
   useTitle('WCA Wrapped')
@@ -67,8 +69,11 @@ export function StartPage() {
         </p>
         {search.state === 'done' && <FoundPeople people={search.people} />}
         <p className="start-note">
-          For anyone who competed or delegated in {YEAR}. No account needed.
+          For anyone who competed or delegated in {YEAR}. Signed in as {session.name}.
         </p>
+        <button type="button" className="show-all" onClick={endSession}>
+          Sign out
+        </button>
       </Face>
       <Timer />
     </main>

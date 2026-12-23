@@ -1,21 +1,24 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, expect, it, vi } from 'vitest'
 import delegateOnly from '../fixtures/delegate-only.json'
 import year from '../fixtures/year.json'
 import { App } from './App.tsx'
+import type { LoginOutcome } from './session/login.ts'
+import { endSession, startSession } from './session/session.ts'
 
 const fetchMock = vi.fn<typeof fetch>()
 
 beforeEach(() => {
   fetchMock.mockReset()
   vi.stubGlobal('fetch', fetchMock)
+  startSession({ token: 'a-token', name: 'Ola Venn', wcaId: null })
 })
 
-function open(path: string): void {
+function open(path: string, login: Promise<LoginOutcome> | null = null): void {
   render(
     <MemoryRouter initialEntries={[path]}>
-      <App />
+      <App login={login} />
     </MemoryRouter>,
   )
 }
@@ -169,4 +172,54 @@ it('leaves out the date of the export once the year is over', async () => {
   open('/2017XMPL01/2026')
   await screen.findByRole('heading', { name: 'Ida Norvell 2026' })
   expect(screen.queryByText(/^As of/)).toBeNull()
+})
+
+it('asks for the year with the session of the person who is signed in', async () => {
+  answer(year)
+  open('/2017XMPL01/2026')
+  await screen.findByRole('heading', { name: 'Ida Norvell 2026' })
+  const [, init] = fetchMock.mock.calls[0]
+  expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer a-token')
+})
+
+it('asks to sign in before anything else, and loads nothing', () => {
+  endSession()
+  open('/2017XMPL01/2026')
+  expect(screen.getByText(/to open the year of 2017XMPL01/)).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Sign in with WCA' })).toBeTruthy()
+  expect(fetchMock).not.toHaveBeenCalled()
+})
+
+it('asks to sign in again when the session has run out', async () => {
+  answer({ error: '' }, 401)
+  open('/2017XMPL01/2026')
+  expect(await screen.findByText(/to open the year of 2017XMPL01/)).toBeTruthy()
+  expect(localStorage.length).toBe(0)
+})
+
+it('opens the page that was asked for once signing in is done', async () => {
+  endSession()
+  answer(year)
+  open('/2017XMPL01/2026', new Promise<LoginOutcome>(() => {}))
+  expect(screen.getByRole('status').textContent).toBe('Signing in.')
+
+  act(() => startSession({ token: 'a-token', name: 'Ida Norvell', wcaId: '2017XMPL01' }))
+  expect(await screen.findByRole('heading', { name: 'Ida Norvell 2026' })).toBeTruthy()
+})
+
+it.each([
+  ['refused', /because you did not allow it/],
+  ['failed', /Signing in did not work/],
+] as const)('says so when signing in was %s', async (outcome, words) => {
+  endSession()
+  open('/', Promise.resolve(outcome))
+  expect(await screen.findByText(words)).toBeTruthy()
+})
+
+it('starts with the WCA ID of the person who is signed in, and signs them out', () => {
+  startSession({ token: 'a-token', name: 'Ida Norvell', wcaId: '2017XMPL01' })
+  open('/')
+  expect(screen.getByLabelText<HTMLInputElement>('Name or WCA ID').value).toBe('2017XMPL01')
+  fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+  expect(screen.getByRole('button', { name: 'Sign in with WCA' })).toBeTruthy()
 })
