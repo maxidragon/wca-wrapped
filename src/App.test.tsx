@@ -42,7 +42,7 @@ it('opens the year of a WCA ID typed in any case', async () => {
   // Without a layout every part is at the top, so the timer is at the last one.
   expect(document.querySelector('[data-beat]')?.getAttribute('data-beat')).toBe('1:29:04')
   const timer = within(screen.getByRole('group', { name: 'Move through the page' }))
-  expect(timer.getByText('2.19')).toBeTruthy()
+  expect(timer.getByText('4993')).toBeTruthy()
 })
 
 it('finds a person by name, and leaves out accounts without a WCA ID', async () => {

@@ -9,6 +9,7 @@ import { Opening } from './Opening.tsx'
 import { People } from './People.tsx'
 import { Ranks } from './Ranks.tsx'
 import { Records } from './Records.tsx'
+import { Season } from './Season.tsx'
 
 /** The whole year of one person, one screen after another. */
 export function WrappedPage({ year }: { year: WrappedYear }) {
@@ -25,6 +26,7 @@ export function WrappedPage({ year }: { year: WrappedYear }) {
           <Misses wrapped={wrapped} />
           <Ranks wrapped={wrapped} />
           <Oddities wrapped={wrapped} />
+          <Season wrapped={wrapped} />
         </>
       )}
       <Credits exportedAt={exported_at} />

@@ -10,7 +10,7 @@ export function Credits({ exportedAt }: { exportedAt: string | null }) {
         <a href="https://www.worldcubeassociation.org/export/results">
           World Cube Association results export
         </a>
-        {source}. Not an official WCA product. A competition counts in the year it started.{' '}
+        {source}. Not an official WCA product. A competition counts in the year it started. Map: Natural Earth.{' '}
         <a href={`${import.meta.env.BASE_URL}licenses.txt`}>Licences</a>
       </p>
     </footer>

@@ -2,6 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs'
 import type { Plugin } from 'vite'
 
 const ROOT = new URL('../', import.meta.url)
+/** Its shapes are in the build as plain data, which leaves no trace of the package. */
+const MAP_DATA = 'world-atlas'
 const PACKAGE = /.*\/node_modules\/((?:@[^/]+\/)?[^/]+)\//
 
 /** Writes the licences of everything the build ships into `licenses.txt`, as they ask for. */
@@ -17,7 +19,7 @@ export function licenseFile(): Plugin {
           : [],
       )
       // A dependency of only styles and fonts leaves no module behind.
-      const packages = new Set([...Object.keys(dependencies), ...bundled])
+      const packages = new Set([...Object.keys(dependencies), ...bundled, MAP_DATA])
       const source = [...packages].sort().map(licenseOf).join('\n\n\n')
       this.emitFile({ type: 'asset', fileName: 'licenses.txt', source })
     },
