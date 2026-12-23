@@ -51,7 +51,7 @@ export function Ranks({ wrapped }: { wrapped: Wrapped }) {
         {week && (
           <>
             <h3>{weekHeading(person.country)}</h3>
-            <p>{weekText(week, competitions)}</p>
+            <p>{weekText(week, competitions, person.country)}</p>
           </>
         )}
         {records.length > 0 && (
@@ -121,15 +121,16 @@ function change({ before, now }: Rank): string {
 }
 
 function weekHeading(country: string): string {
-  return `Fastest in ${countryInText(country)} that week`
+  return `Fastest from ${countryInText(country)} that week`
 }
 
 function weekText(
   { competition, event, value }: NonNullable<Wrapped['ranks']['week']>,
   competitions: Competitions,
+  country: string,
 ): string {
   const { city, start } = competitions[competition]
-  return `${eventName(event)}, ${formatResult(event, 'single', value)} in ${city}, ${fullDate(start)}. Nobody else in the country had a faster official single from Monday to Sunday.`
+  return `${eventName(event)}, ${formatResult(event, 'single', value)} in ${city}, ${fullDate(start)}. Nobody else from ${countryInText(country)} had a faster official single from Monday to Sunday.`
 }
 
 function recordsHeading(count: number): string {

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, expect, it, vi } from 'vitest'
+import delegate from '../../fixtures/delegate.json'
 import delegateOnly from '../../fixtures/delegate-only.json'
 import firstCompetition from '../../fixtures/first-competition.json'
 import fullYear from '../../fixtures/year.json'
@@ -121,6 +122,13 @@ it('leaves out near misses when a year had none and nothing close either', () =>
     Object.assign(misses, { closest: [], win: null, advance: null, climb: null })
   })
   expect(document.querySelector('.face--red')).toBeNull()
+})
+
+it('compares the best week with the country represented, wherever the solve was', () => {
+  show(delegate)
+  expect(headings(3)).toContain('Fastest from Czechia that week')
+  expect(text()).toContain('in Gdynia')
+  expect(text()).toContain('Nobody else from Czechia had a faster official single')
 })
 
 it('keeps a world record seen in a year without a rank', () => {
