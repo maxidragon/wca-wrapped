@@ -23,7 +23,7 @@ export function NothingPage({ personId, year, person }: NothingPageProps) {
         <FittedHeading lines={[...(person ? nameLines(person.name) : ['Nobody']), String(year)]} />
         <p className="lead">{explanation(personId, year, person)}</p>
         <Link to="/" className="button">
-          Find someone else
+          Back to the start
         </Link>
       </Face>
       <Timer />

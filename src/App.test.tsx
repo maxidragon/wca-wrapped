@@ -27,15 +27,12 @@ function answer(body: unknown, status = 200): void {
   fetchMock.mockResolvedValueOnce(Response.json(body, { status }))
 }
 
-function search(text: string): void {
-  fireEvent.change(screen.getByLabelText('Name or WCA ID'), { target: { value: text } })
-  fireEvent.click(screen.getByRole('button', { name: 'Open 2026' }))
-}
-
-it('opens the year of a WCA ID typed in any case', async () => {
+it('greets the person who is signed in by their first name, and opens their year', async () => {
+  startSession({ token: 'a-token', name: 'Ida Norvell', wcaId: '2017XMPL01' })
   answer(year)
   open('/')
-  search(' 2017xmpl01 ')
+  expect(screen.getByRole('heading', { name: 'Hi Ida' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('link', { name: 'Show my 2026' }))
 
   expect(await screen.findByRole('heading', { name: 'Ida Norvell 2026' })).toBeTruthy()
   expect(fetchMock.mock.calls[0][0]).toBe('/api/wrapped/2017XMPL01/2026')
@@ -48,35 +45,18 @@ it('opens the year of a WCA ID typed in any case', async () => {
   expect(timer.getByText('4993')).toBeTruthy()
 })
 
-it('finds a person by name, and leaves out accounts without a WCA ID', async () => {
-  const avatar = { thumb_url: 'https://example.org/a.png', is_default: true }
-  answer({
-    result: [
-      { wca_id: '2017XMPL01', name: 'Ida Norvell', country_iso2: 'PL', avatar },
-      { wca_id: null, name: 'Ida Newcomer', country_iso2: 'PL', avatar },
-    ],
-  })
-  answer(year)
+it('offers no year to somebody without a WCA ID', () => {
   open('/')
-  search('ida')
-
-  const found = await screen.findByRole('link', { name: /Ida Norvell/ })
-  expect(screen.queryByText('Ida Newcomer')).toBeNull()
-  expect(String(fetchMock.mock.calls[0][0])).toContain('q=ida&persons_table=true')
-  fireEvent.click(found)
-  expect(await screen.findByRole('heading', { name: 'Ida Norvell 2026' })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Hi Ola' })).toBeTruthy()
+  expect(screen.getByText(/You don’t have a WCA ID yet/)).toBeTruthy()
+  expect(screen.queryByRole('link')).toBeNull()
 })
 
-it('says when the search finds nobody and when it does not answer', async () => {
-  vi.spyOn(console, 'error').mockImplementation(() => {})
-  answer({ result: [] })
-  open('/')
-  search('zzz')
-  expect(await screen.findByText(/Nobody called “zzz”/)).toBeTruthy()
-
-  fetchMock.mockRejectedValueOnce(new TypeError('offline'))
-  search('ida')
-  expect(await screen.findByText(/The WCA search did not answer/)).toBeTruthy()
+it('opens a year from an address with the WCA ID in any case', async () => {
+  answer(year)
+  open('/2017xmpl01/2026')
+  expect(await screen.findByRole('heading', { name: 'Ida Norvell 2026' })).toBeTruthy()
+  expect(fetchMock.mock.calls[0][0]).toBe('/api/wrapped/2017XMPL01/2026')
 })
 
 it('counts delegated competitions for a Delegate who did not compete', async () => {
@@ -136,21 +116,6 @@ it('goes to the latest year from an address without one or with one not on offer
 
   expect(await screen.findByRole('heading', { name: 'Ida Norvell 2026' })).toBeTruthy()
   expect(fetchMock.mock.calls[0][0]).toBe('/api/wrapped/2017XMPL01/2026')
-})
-
-it('says that a search with the most answers there can be may have left somebody out', async () => {
-  const avatar = { thumb_url: 'https://example.org/a.png', is_default: true }
-  answer({
-    result: Array.from({ length: 20 }, (_, index) => ({
-      wca_id: `2017XMPL${String(index + 1).padStart(2, '0')}`,
-      name: `Ida ${index}`,
-      country_iso2: 'PL',
-      avatar,
-    })),
-  })
-  open('/')
-  search('ida')
-  expect(await screen.findByText(/^The first 20 people/)).toBeTruthy()
 })
 
 it('moves the focus to the heading of the year that has loaded', async () => {
@@ -229,10 +194,8 @@ it('forgets how an earlier login ended once somebody is signed in', async () => 
   expect(screen.getByRole('status').textContent).toBe('')
 })
 
-it('starts with the WCA ID of the person who is signed in, and signs them out', () => {
-  startSession({ token: 'a-token', name: 'Ida Norvell', wcaId: '2017XMPL01' })
+it('signs the reader out', () => {
   open('/')
-  expect(screen.getByLabelText<HTMLInputElement>('Name or WCA ID').value).toBe('2017XMPL01')
   fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
   expect(screen.getByRole('button', { name: 'Sign in with WCA' })).toBeTruthy()
   expect(screen.queryByText(/session has run out/)).toBeNull()
@@ -265,10 +228,10 @@ it('says so when the browser blocks storage', () => {
   expect(screen.getByText(/does not let this page store anything/)).toBeTruthy()
 })
 
-it('promises nobody’s year for an address that is not a WCA ID', () => {
+it('names nobody for an address that is not a WCA ID', () => {
   endSession()
   open('/something/2026')
-  expect(screen.getByText(/to open anybody’s year/)).toBeTruthy()
+  expect(screen.getByText(/to see your year/)).toBeTruthy()
 })
 
 it.each([
