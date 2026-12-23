@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
 import { readWcaId } from '../wca/id.ts'
+import { endSession } from '../session/session.ts'
 import { fetchWrapped, YEARS, type WrappedAnswer } from '../wrapped/api.ts'
 import { FailedPage } from './FailedPage.tsx'
 import { LoadingPage } from './LoadingPage.tsx'
 import { NothingPage } from './NothingPage.tsx'
 import { WrappedPage } from './WrappedPage.tsx'
 
-export function YearPage() {
+export function YearPage({ token }: { token: string }) {
   const params = useParams()
   const [attempt, setAttempt] = useState(0)
   const id = readWcaId(params.personId ?? '')
@@ -20,6 +21,7 @@ export function YearPage() {
       key={`${id}/${year}/${attempt}`}
       personId={id}
       year={year}
+      token={token}
       onRetry={() => setAttempt(attempt + 1)}
     />
   )
@@ -28,23 +30,28 @@ export function YearPage() {
 interface LoadedYearProps {
   personId: string
   year: number
+  token: string
   onRetry: () => void
 }
 
-function LoadedYear({ personId, year, onRetry }: LoadedYearProps) {
+function LoadedYear({ personId, year, token, onRetry }: LoadedYearProps) {
   const [answer, setAnswer] = useState<WrappedAnswer | { kind: 'loading' | 'failed' }>({
     kind: 'loading',
   })
 
   useEffect(() => {
     const controller = new AbortController()
-    fetchWrapped(personId, year, controller.signal).then(setAnswer, (error: unknown) => {
+    fetchWrapped(personId, year, token, controller.signal).then(setAnswer, (error: unknown) => {
       if (controller.signal.aborted) return
       console.error(error)
       setAnswer({ kind: 'failed' })
     })
     return () => controller.abort()
-  }, [personId, year])
+  }, [personId, year, token])
+
+  useEffect(() => {
+    if (answer.kind === 'signed-out') endSession()
+  }, [answer.kind])
 
   // The page that was focused is gone, so a screen reader starts at the new one's heading.
   useEffect(() => {
@@ -53,6 +60,7 @@ function LoadedYear({ personId, year, onRetry }: LoadedYearProps) {
 
   switch (answer.kind) {
     case 'loading':
+    case 'signed-out':
       return <LoadingPage personId={personId} year={year} />
     case 'busy':
     case 'failed':

@@ -12,8 +12,8 @@ concurrency: deploy
 
 jobs:
   deploy:
-    # Without the address of the wca_db server the page could not load anybody's year.
-    if: vars.WCA_DB_URL != ''
+    # Without these nobody could sign in, and the page could not load anybody's year.
+    if: vars.WCA_DB_URL != '' && vars.WCA_CLIENT_ID != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,6 +32,7 @@ jobs:
         run: npm run build
         env:
           VITE_WCA_DB_URL: ${{ vars.WCA_DB_URL }}
+          VITE_WCA_CLIENT_ID: ${{ vars.WCA_CLIENT_ID }}
       - name: Deploy to GitHub Pages
         uses: JamesIves/github-pages-deploy-action@881db5376404c5c8d621010bcbec0310b58d5e29 # v4.6.8
         with:
