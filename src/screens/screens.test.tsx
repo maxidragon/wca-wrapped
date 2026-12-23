@@ -116,14 +116,101 @@ it('marks a record that was only equalled', () => {
   expect(text()).not.toContain('6.01 → 6.01')
 })
 
-it('does not name the fastest on a scramble when the round had several', () => {
+it('does not name the fastest on a scramble when the group cannot be looked up', async () => {
   show(fullYear, ({ best }) => {
     if (!best) return
     best.field = null
     best.scrambles = ["R U R'", "U R U'"]
   })
+  expect(await screen.findByText(/2 scramble groups, so there is no telling/)).toBeTruthy()
   expect(headings(2)).toContain('Best solve: Leipzig, 22 August')
-  expect(text()).toContain('The round had 2 scramble groups')
+  expect(headings(3)).not.toContain('Same scramble, everyone’s time')
+})
+
+/** Shows a best solve from the second of two groups, and people whose group nobody wrote down. */
+function showSecondGroup(ungrouped: number[] = []): void {
+  const wcif = {
+    formatVersion: '2.0',
+    persons: [
+      {
+        name: 'Ida Norvell',
+        wcaId: '2017XMPL01',
+        registrantId: 1,
+        assignments: [{ activityId: 12, assignmentCode: 'competitor' }],
+      },
+      {
+        name: 'Oskar Lind (ᚢ)',
+        wcaId: '2015XMPA01',
+        registrantId: 2,
+        assignments: [{ activityId: 12, assignmentCode: 'competitor' }],
+      },
+    ],
+    events: [
+      {
+        rounds: [
+          {
+            id: '333-r2',
+            results: [
+              { personId: 1, attempts: [800, 810, 820, 830, 597].map((value) => ({ value })) },
+              { personId: 2, attempts: [800, 810, 820, 830, 640].map((value) => ({ value })) },
+              ...ungrouped.map((value) => ({
+                personId: 3,
+                attempts: [800, 810, 820, 830, value].map((time) => ({ value: time })),
+              })),
+            ],
+          },
+        ],
+      },
+    ],
+    schedule: {
+      venues: [
+        {
+          rooms: [
+            {
+              activities: [
+                {
+                  childActivities: [
+                    { id: 11, activityCode: '333-r2-g1', startTime: '2026-08-22T09:00:00Z' },
+                    { id: 12, activityCode: '333-r2-g2', startTime: '2026-08-22T09:20:00Z' },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  }
+  vi.stubGlobal('fetch', async (address: string) =>
+    address.endsWith('/competitions/LeipzigLayers2026/wcif/version/2')
+      ? Response.json(wcif)
+      : new Response(null, { status: 404 }),
+  )
+  show(fullYear, ({ best }) => {
+    if (!best) return
+    best.field = null
+    best.scrambles = ["R U R'", "U R U'"]
+  })
+}
+
+it('finds the scramble of the group the competition put the person in', async () => {
+  showSecondGroup()
+  expect(text()).toContain('Looking up which one was yours')
+  expect(await screen.findByText(/You were assigned to group 2/)).toBeTruthy()
+  expect(headings(2)).toContain('Fastest of 2 on this scramble')
+  expect(text()).toContain("U R U'")
+  expect(text()).toContain('Oskar Lind')
+  expect(text()).not.toContain('ᚢ')
+})
+
+it.each([
+  ['a place when nobody without a group was faster', 700, 'Fastest on this scramble'],
+  ['no place when somebody without a group was faster', 500, 'Best solve: Leipzig, 22 August'],
+])('gives %s', async (_, time, heading) => {
+  showSecondGroup([time])
+  expect(await screen.findByText(/One person with a time had no group listed/)).toBeTruthy()
+  expect(headings(2)).toContain(heading)
+  expect(headings(3)).toContain('Same scramble, by assigned group')
   expect(headings(3)).not.toContain('Same scramble, everyone’s time')
 })
 

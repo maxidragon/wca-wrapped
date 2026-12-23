@@ -11,6 +11,8 @@ import { eventName, roundName, shortEventName } from '../text/events.ts'
 import { formatLimit, formatResult, formatTime } from '../text/result.ts'
 import { number, ordinal, plural, times } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
+import { useOwnScramble, type OwnScrambleSearch } from '../wrapped/own-scramble.ts'
+import type { OwnField } from '../wrapped/scramble-group.ts'
 import './best.css'
 
 type BestSolve = NonNullable<Wrapped['best']>
@@ -21,8 +23,13 @@ const FEWEST_FOR_INTRO = 10
 
 export function Best({ wrapped }: { wrapped: Wrapped }) {
   const { best, competitions, person } = wrapped
+  const own = useOwnScramble(wrapped)
   if (!best) return null
-  const { event, field, solves } = best
+  const { event, solves } = best
+  // A round with one scramble has everybody on it, so nobody's group is in doubt.
+  const wholeField = best.field && { ...best.field, ungrouped: 0, placeCertain: true }
+  const field: OwnField | null = own.found?.field ?? wholeField
+  const scramble = own.found?.scramble ?? (best.scrambles.length === 1 ? best.scrambles[0] : null)
   const stop = competitions[best.competition]
   const short = shortEventName(event)
   const beat = { value: formatTime(best.value), label: `${eventName(event)}, ${stop.city}` }
@@ -44,20 +51,28 @@ export function Best({ wrapped }: { wrapped: Wrapped }) {
         </Intro>
       )}
       <Face color="orange" beat={beat}>
-        <h2>{field && field.of > 1 ? onThisScramble(field) : `Best solve: ${stop.city}, ${day(stop.start)}`}</h2>
-        {best.scrambles.length === 1 && <Scramble event={event} scramble={best.scrambles[0]} />}
+        <h2>
+          {field && field.of > 1 && field.placeCertain
+            ? onThisScramble(field)
+            : `Best solve: ${stop.city}, ${day(stop.start)}`}
+        </h2>
+        {scramble !== null && <Scramble event={event} scramble={scramble} />}
         {field && field.of > 1 && (
           <>
-            <h3>Same scramble, everyone’s time</h3>
+            <h3>
+              {field.ungrouped === 0
+                ? 'Same scramble, everyone’s time'
+                : 'Same scramble, by assigned group'}
+            </h3>
             <Race field={field} personId={person.id} />
+            {field.ungrouped > 0 && <p>{aboutUngrouped(field.ungrouped)}</p>}
           </>
         )}
         <h3>The whole round</h3>
         <Attempts event={event} attempts={best.attempts} />
         <p>
           {stop.name}, {roundName(best)}. {wholeRound(best)}
-          {best.scrambles.length > 1 &&
-            ` The round had ${best.scrambles.length} scramble groups, so there is no telling who else got this one.`}
+          {best.scrambles.length > 1 && ` ${aboutGroups(best.scrambles.length, own)}`}
         </p>
         <Under best={best} />
         <Rolling best={best} competitions={competitions} />
@@ -66,8 +81,25 @@ export function Best({ wrapped }: { wrapped: Wrapped }) {
   )
 }
 
-function onThisScramble({ place, of }: Field): string {
-  return `${place === 1 ? 'Fastest' : ordinal(place)} of ${number(of)} on this scramble`
+function aboutGroups(scrambles: number, { found, looking }: OwnScrambleSearch): string {
+  const round = `The round had ${scrambles} scramble groups`
+  if (looking) return `${round}. Looking up which one was yours…`
+  if (!found) return `${round}, so there is no telling who else got this one.`
+  return `${round}. You were assigned to group ${found.group}, and this is its scramble.`
+}
+
+function onThisScramble({ place, of, ungrouped }: OwnField): string {
+  const finish = place === 1 ? 'Fastest' : ordinal(place)
+  // With somebody's group unknown there is no saying how many had the scramble.
+  return ungrouped === 0
+    ? `${finish} of ${number(of)} on this scramble`
+    : `${finish} on this scramble`
+}
+
+function aboutUngrouped(count: number): string {
+  return count === 1
+    ? 'One person with a time had no group listed, so they are not here.'
+    : `${number(count)} people with a time had no group listed, so they are not here.`
 }
 
 function wholeRound({ attempts, event, average, place, of }: BestSolve): string {

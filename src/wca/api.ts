@@ -1,6 +1,6 @@
 import * as z from 'zod'
 
-const WCA_API = 'https://www.worldcubeassociation.org/api/v0'
+export const WCA_API = 'https://www.worldcubeassociation.org/api/v0'
 
 const Avatar = z.object({ thumb_url: z.string(), is_default: z.boolean() })
 
