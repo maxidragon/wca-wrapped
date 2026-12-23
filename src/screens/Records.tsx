@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { BigValue } from '../page/BigValue.tsx'
 import { EventIcon } from '../page/EventIcon.tsx'
 import { Story, type Scene, type StoryBeat } from '../page/Story.tsx'
@@ -106,16 +107,18 @@ function firstResults({ records }: Wrapped): Row[] {
 }
 
 function Faster({ rows }: { rows: Row[] }) {
+  const results = rows.map(({ event, type, now }) => formatResult(event, type, now))
+  const longest = Math.max(...results.map((result) => result.length))
   return (
-    <ul className="faster">
-      {rows.map(({ event, type, before, now }) => (
+    <ul className="faster" style={{ '--longest': longest } as CSSProperties}>
+      {rows.map(({ event, type, before }, index) => (
         <li key={event}>
           <EventIcon event={event} />
           <span>
             {resultName(event, type)}
             {before !== null && <small>was {formatResult(event, type, before)}</small>}
           </span>
-          <b>{formatResult(event, type, now)}</b>
+          <b>{results[index]}</b>
         </li>
       ))}
     </ul>

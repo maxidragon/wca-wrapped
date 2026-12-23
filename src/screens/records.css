@@ -11,9 +11,9 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   border-top: 3px solid var(--ink);
-  font-size: 22px;
+  font-size: clamp(18px, 5.4cqw, 28px);
   font-weight: 700;
   line-height: 1.2;
 }
@@ -25,14 +25,17 @@
 
 .faster small {
   display: block;
-  font-size: 18px;
+  margin-top: 2px;
+  font-size: 0.8em;
   font-weight: 500;
 }
 
 .faster b {
-  font-size: min(23cqh, 30cqw, 150px);
+  /* All as large as the longest one can be next to the name of its event. */
+  font-size: min(23cqh, 120cqw / var(--longest), 150px);
   font-stretch: 62%;
   font-weight: 850;
   letter-spacing: -0.02em;
   line-height: 0.9;
+  white-space: nowrap;
 }
