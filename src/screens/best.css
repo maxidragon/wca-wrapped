@@ -1,0 +1,14 @@
+/* How many solves were under a round time: the last word of the part. */
+.under-limit {
+  font-size: 26px;
+  font-stretch: 80%;
+  font-weight: 750;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+@media (min-width: 900px) {
+  .under-limit {
+    font-size: 40px;
+  }
+}

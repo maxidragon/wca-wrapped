@@ -14,6 +14,7 @@ import { isBestSolve, openingSingle, type Improvement } from '../wrapped/improve
 import { useOwnScramble, type OwnScrambleSearch } from '../wrapped/own-scramble.ts'
 import { isPlaceCertain, type OwnField } from '../wrapped/scramble-group.ts'
 import { recordBefore } from './record-before.tsx'
+import './best.css'
 
 type BestSolve = NonNullable<Wrapped['best']>
 
@@ -58,7 +59,7 @@ export function Best({ wrapped }: { wrapped: Wrapped }) {
                 {own.found === null && aboutSearch(best.scrambles.length, own)}
               </p>
             )}
-            {under && <p className="lead face-end">{under}</p>}
+            {under && <p className="under-limit face-end">{under}</p>}
           </div>
         </div>
       </Face>
