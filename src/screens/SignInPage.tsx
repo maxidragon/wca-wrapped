@@ -29,7 +29,7 @@ export function SignInPage({ login }: SignInPageProps) {
   const waiting = state === 'waiting'
   return (
     <main>
-      <Face color="white" beat={{ value: '0.00', label: waiting ? 'signing in' : 'sign in' }}>
+      <Face color="white" beat={{ value: '0.00', label: 'sign in' }}>
         <FittedHeading lines={['One', 'cubing', 'year']} maxWidth={270} />
         <p className="lead">
           {personId

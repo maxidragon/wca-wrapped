@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { SignInPage } from './screens/SignInPage.tsx'
 import { StartPage } from './screens/StartPage.tsx'
@@ -13,13 +13,17 @@ interface AppProps {
 
 export function App({ login }: AppProps) {
   const session = useSession()
+  const [loginToReport, setLoginToReport] = useState(login)
   const { pathname } = useLocation()
+
+  // Whoever signs out later must not read how this login ended.
+  if (session !== null && loginToReport !== null) setLoginToReport(null)
 
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [pathname])
 
-  if (session === null) return <SignInPage login={login} />
+  if (session === null) return <SignInPage login={loginToReport} />
   return (
     <Routes>
       <Route path="/:personId/:year?" element={<YearPage token={session.token} />} />

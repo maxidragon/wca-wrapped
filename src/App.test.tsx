@@ -214,6 +214,16 @@ it.each([
   endSession()
   open('/', Promise.resolve(outcome))
   expect(await screen.findByText(words)).toBeTruthy()
+  // The timer's label, which must not say that it still goes on.
+  expect(screen.queryByText('signing in')).toBeNull()
+})
+
+it('forgets how an earlier login ended once somebody is signed in', async () => {
+  const login = Promise.resolve<LoginOutcome>('failed')
+  open('/', login)
+  fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+  await act(() => login)
+  expect(screen.getByRole('status').textContent).toBe('')
 })
 
 it('starts with the WCA ID of the person who is signed in, and signs them out', () => {
