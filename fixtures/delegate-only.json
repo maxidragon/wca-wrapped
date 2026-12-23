@@ -1,0 +1,209 @@
+{
+ "exported_at": "2026-12-22 00:00:15",
+ "wrapped": {
+  "person": {
+   "id": "2012XMPD01",
+   "name": "Nils Harrow",
+   "country": "Poland",
+   "iso2": "PL"
+  },
+  "year": 2026,
+  "first_year": false,
+  "competitions": [],
+  "totals": {
+   "rounds": 0,
+   "solves": 0,
+   "dnfs": 0,
+   "finals": 0,
+   "podiums": 0,
+   "time": 0
+  },
+  "events": [],
+  "records": {
+   "count": 0,
+   "events": [],
+   "run": null
+  },
+  "best": null,
+  "people": null,
+  "misses": {
+   "closest": [],
+   "fourth_places": 0,
+   "win": null,
+   "advance": null,
+   "climb": null
+  },
+  "ranks": {
+   "results": [],
+   "week": null,
+   "world_records": []
+  },
+  "oddities": {
+   "repeated": null,
+   "tightest": null,
+   "counting": null,
+   "best_attempts": null
+  },
+  "season": {
+   "km": 0,
+   "longest_break": null
+  },
+  "delegated": {
+   "competitions": [
+    {
+     "id": "FrostbiteOpen2026",
+     "name": "Frostbite Open 2026",
+     "city": "Toruń",
+     "country": "Poland",
+     "iso2": "PL",
+     "start": "2026-01-17",
+     "with": []
+    },
+    {
+     "id": "QuarterTurn2026",
+     "name": "Quarter Turn 2026",
+     "city": "Płock",
+     "country": "Poland",
+     "iso2": "PL",
+     "start": "2026-01-31",
+     "with": [
+      "Berit Osk"
+     ]
+    },
+    {
+     "id": "QuietCorners2026",
+     "name": "Quiet Corners 2026",
+     "city": "Brno",
+     "country": "Czechia",
+     "iso2": "CZ",
+     "start": "2026-03-07",
+     "with": [
+      "Ada Brink"
+     ]
+    },
+    {
+     "id": "SecondLayer2026",
+     "name": "Second Layer 2026",
+     "city": "Łódź",
+     "country": "Poland",
+     "iso2": "PL",
+     "start": "2026-04-11",
+     "with": []
+    },
+    {
+     "id": "HalfTurn2026",
+     "name": "Half Turn 2026",
+     "city": "Radom",
+     "country": "Poland",
+     "iso2": "PL",
+     "start": "2026-04-18",
+     "with": [
+      "Berit Osk"
+     ]
+    },
+    {
+     "id": "BalticParity2026",
+     "name": "Baltic Parity 2026",
+     "city": "Vilnius",
+     "country": "Lithuania",
+     "iso2": "LT",
+     "start": "2026-05-09",
+     "with": [
+      "Ada Brink"
+     ]
+    },
+    {
+     "id": "SlowLane2026",
+     "name": "Slow Lane 2026",
+     "city": "Olsztyn",
+     "country": "Poland",
+     "iso2": "PL",
+     "start": "2026-06-27",
+     "with": []
+    },
+    {
+     "id": "LeipzigLayers2026",
+     "name": "Leipzig Layers 2026",
+     "city": "Leipzig",
+     "country": "Germany",
+     "iso2": "DE",
+     "start": "2026-08-22",
+     "with": [
+      "Ada Brink"
+     ]
+    },
+    {
+     "id": "WhiteCross2026",
+     "name": "White Cross 2026",
+     "city": "Białystok",
+     "country": "Poland",
+     "iso2": "PL",
+     "start": "2026-09-05",
+     "with": [
+      "Ada Brink",
+      "Berit Osk"
+     ]
+    },
+    {
+     "id": "YellowFace2026",
+     "name": "Yellow Face 2026",
+     "city": "Opole",
+     "country": "Poland",
+     "iso2": "PL",
+     "start": "2026-10-10",
+     "with": [
+      "Berit Osk"
+     ]
+    },
+    {
+     "id": "LastSlot2026",
+     "name": "Last Slot 2026",
+     "city": "Poznań",
+     "country": "Poland",
+     "iso2": "PL",
+     "start": "2026-10-24",
+     "with": []
+    },
+    {
+     "id": "EarlyDark2026",
+     "name": "Early Dark 2026",
+     "city": "Kraków",
+     "country": "Poland",
+     "iso2": "PL",
+     "start": "2026-11-28",
+     "with": [
+      "Ada Brink"
+     ]
+    },
+    {
+     "id": "LastLayer2026",
+     "name": "Last Layer 2026",
+     "city": "Kielce",
+     "country": "Poland",
+     "iso2": "PL",
+     "start": "2026-12-12",
+     "with": [
+      "Joel Marsh"
+     ]
+    }
+   ],
+   "with": [
+    {
+     "id": "2014XMPD02",
+     "name": "Ada Brink",
+     "competitions": 5
+    },
+    {
+     "id": "2017XMPM03",
+     "name": "Berit Osk",
+     "competitions": 4
+    },
+    {
+     "id": "2016XMPD03",
+     "name": "Joel Marsh",
+     "competitions": 1
+    }
+   ]
+  }
+ }
+}

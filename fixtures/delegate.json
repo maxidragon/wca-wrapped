@@ -1,0 +1,1164 @@
+{
+ "exported_at": "2026-12-22 00:00:15",
+ "wrapped": {
+  "person": {
+   "id": "2017XMPM03",
+   "name": "Berit Osk",
+   "country": "Czechia",
+   "iso2": "CZ"
+  },
+  "year": 2026,
+  "first_year": false,
+  "competitions": [
+   {
+    "id": "FrostbiteOpen2026",
+    "name": "Frostbite Open 2026",
+    "city": "Toruń",
+    "country": "Poland",
+    "iso2": "PL",
+    "start": "2026-01-17",
+    "end": "2026-01-17",
+    "lat": 53.01,
+    "lon": 18.6,
+    "new_place": false,
+    "new_country": false,
+    "records": 3,
+    "final": null
+   },
+   {
+    "id": "QuietCorners2026",
+    "name": "Quiet Corners 2026",
+    "city": "Brno",
+    "country": "Czechia",
+    "iso2": "CZ",
+    "start": "2026-03-07",
+    "end": "2026-03-08",
+    "lat": 49.2,
+    "lon": 16.61,
+    "new_place": true,
+    "new_country": true,
+    "records": 1,
+    "final": null
+   },
+   {
+    "id": "LongboatCubeDays2026",
+    "name": "Longboat Cube Days 2026",
+    "city": "Gdynia",
+    "country": "Poland",
+    "iso2": "PL",
+    "start": "2026-03-28",
+    "end": "2026-03-29",
+    "lat": 54.52,
+    "lon": 18.53,
+    "new_place": true,
+    "new_country": false,
+    "records": 4,
+    "final": {
+     "event": "clock",
+     "place": 1
+    }
+   },
+   {
+    "id": "SuneinJune2026",
+    "name": "Sune in June 2026",
+    "city": "Wrocław",
+    "country": "Poland",
+    "iso2": "PL",
+    "start": "2026-06-13",
+    "end": "2026-06-14",
+    "lat": 51.11,
+    "lon": 17.03,
+    "new_place": true,
+    "new_country": false,
+    "records": 2,
+    "final": {
+     "event": "333fm",
+     "place": 8
+    }
+   },
+   {
+    "id": "SlowLane2026",
+    "name": "Slow Lane 2026",
+    "city": "Olsztyn",
+    "country": "Poland",
+    "iso2": "PL",
+    "start": "2026-06-27",
+    "end": "2026-06-28",
+    "lat": 53.78,
+    "lon": 20.48,
+    "new_place": true,
+    "new_country": false,
+    "records": 3,
+    "final": {
+     "event": "333mbf",
+     "place": 1
+    }
+   },
+   {
+    "id": "LeipzigLayers2026",
+    "name": "Leipzig Layers 2026",
+    "city": "Leipzig",
+    "country": "Germany",
+    "iso2": "DE",
+    "start": "2026-08-22",
+    "end": "2026-08-23",
+    "lat": 51.34,
+    "lon": 12.37,
+    "new_place": true,
+    "new_country": true,
+    "records": 0,
+    "final": {
+     "event": "333",
+     "place": 6
+    }
+   },
+   {
+    "id": "HarvestCubes2026",
+    "name": "Harvest Cubes 2026",
+    "city": "Lublin",
+    "country": "Poland",
+    "iso2": "PL",
+    "start": "2026-09-26",
+    "end": "2026-09-26",
+    "lat": 51.25,
+    "lon": 22.57,
+    "new_place": true,
+    "new_country": false,
+    "records": 1,
+    "final": {
+     "event": "333",
+     "place": 7
+    }
+   },
+   {
+    "id": "LastSlot2026",
+    "name": "Last Slot 2026",
+    "city": "Poznań",
+    "country": "Poland",
+    "iso2": "PL",
+    "start": "2026-10-24",
+    "end": "2026-10-25",
+    "lat": 52.41,
+    "lon": 16.93,
+    "new_place": true,
+    "new_country": false,
+    "records": 0,
+    "final": {
+     "event": "333",
+     "place": 5
+    }
+   },
+   {
+    "id": "EarlyDark2026",
+    "name": "Early Dark 2026",
+    "city": "Kraków",
+    "country": "Poland",
+    "iso2": "PL",
+    "start": "2026-11-28",
+    "end": "2026-11-29",
+    "lat": 50.06,
+    "lon": 19.94,
+    "new_place": false,
+    "new_country": false,
+    "records": 1,
+    "final": null
+   }
+  ],
+  "totals": {
+   "rounds": 36,
+   "solves": 174,
+   "dnfs": 2,
+   "finals": 7,
+   "podiums": 2,
+   "time": 201827
+  },
+  "events": [
+   {
+    "event": "333",
+    "solves": 100,
+    "podiums": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "event": "222",
+    "solves": 35,
+    "podiums": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "event": "444",
+    "solves": 20,
+    "podiums": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "event": "333oh",
+    "solves": 10,
+    "podiums": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "event": "clock",
+    "solves": 5,
+    "podiums": [
+     1,
+     0,
+     0
+    ]
+   },
+   {
+    "event": "333fm",
+    "solves": 3,
+    "podiums": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "event": "333mbf",
+    "solves": 1,
+    "podiums": [
+     1,
+     0,
+     0
+    ]
+   }
+  ],
+  "records": {
+   "count": 15,
+   "events": [
+    {
+     "event": "333",
+     "single": {
+      "before": 667,
+      "now": 637,
+      "count": 1,
+      "competition": 8,
+      "barrier": null
+     },
+     "average": {
+      "before": 784,
+      "now": 737,
+      "count": 1,
+      "competition": 2,
+      "barrier": null
+     }
+    },
+    {
+     "event": "222",
+     "single": {
+      "before": 274,
+      "now": 211,
+      "count": 2,
+      "competition": 2,
+      "barrier": null
+     },
+     "average": null
+    },
+    {
+     "event": "444",
+     "single": {
+      "before": 3846,
+      "now": 3584,
+      "count": 2,
+      "competition": 6,
+      "barrier": null
+     },
+     "average": {
+      "before": 4635,
+      "now": 4131,
+      "count": 2,
+      "competition": 1,
+      "barrier": 4500
+     }
+    },
+    {
+     "event": "333oh",
+     "single": {
+      "before": 1955,
+      "now": 1668,
+      "count": 1,
+      "competition": 4,
+      "barrier": 1700
+     },
+     "average": {
+      "before": 2146,
+      "now": 1865,
+      "count": 1,
+      "competition": 4,
+      "barrier": 1900
+     }
+    },
+    {
+     "event": "clock",
+     "single": {
+      "before": null,
+      "now": 603,
+      "count": 1,
+      "competition": 2,
+      "barrier": null
+     },
+     "average": {
+      "before": null,
+      "now": 704,
+      "count": 1,
+      "competition": 2,
+      "barrier": null
+     }
+    },
+    {
+     "event": "333fm",
+     "single": {
+      "before": null,
+      "now": 31,
+      "count": 1,
+      "competition": 3,
+      "barrier": null
+     },
+     "average": {
+      "before": null,
+      "now": 3167,
+      "count": 1,
+      "competition": 3,
+      "barrier": null
+     }
+    },
+    {
+     "event": "333mbf",
+     "single": {
+      "before": null,
+      "now": 910288001,
+      "count": 1,
+      "competition": 4,
+      "barrier": null
+     },
+     "average": null
+    }
+   ],
+   "run": {
+    "first": 0,
+    "last": 4
+   }
+  },
+  "best": {
+   "competition": 8,
+   "event": "333",
+   "round": 2,
+   "final": false,
+   "value": 637,
+   "attempt": 3,
+   "attempts": [
+    914,
+    918,
+    637,
+    756,
+    795
+   ],
+   "average": 822,
+   "place": 9,
+   "of": 20,
+   "scrambles": [
+    "D2 B D' B U' R' D B2 F L R' U2 B' U' R F' R B F U"
+   ],
+   "field": {
+    "place": 1,
+    "of": 20,
+    "times": [
+     {
+      "id": "2017XMPM03",
+      "name": "Berit Osk",
+      "place": 1,
+      "value": 637
+     },
+     {
+      "id": "2024XMPP27",
+      "name": "Kasimir Hask",
+      "place": 2,
+      "value": 715
+     },
+     {
+      "id": "2020XMPN29",
+      "name": "Ivo Corlett",
+      "place": 3,
+      "value": 719
+     },
+     {
+      "id": "2026XMPP02",
+      "name": "Jorun Elsing",
+      "place": 20,
+      "value": 1212
+     }
+    ]
+   },
+   "solves": {
+    "total": 100,
+    "values": [
+     908,
+     946,
+     877,
+     775,
+     735,
+     946,
+     747,
+     923,
+     858,
+     798,
+     832,
+     842,
+     1094,
+     872,
+     813,
+     1081,
+     731,
+     980,
+     980,
+     882,
+     811,
+     745,
+     861,
+     959,
+     673,
+     -1,
+     720,
+     678,
+     813,
+     675,
+     798,
+     809,
+     758,
+     675,
+     898,
+     904,
+     838,
+     960,
+     745,
+     805,
+     750,
+     922,
+     958,
+     915,
+     939,
+     865,
+     909,
+     867,
+     721,
+     882,
+     791,
+     842,
+     753,
+     780,
+     775,
+     673,
+     934,
+     739,
+     920,
+     684,
+     746,
+     802,
+     702,
+     708,
+     865,
+     812,
+     830,
+     823,
+     876,
+     1039,
+     880,
+     903,
+     803,
+     958,
+     936,
+     911,
+     1049,
+     779,
+     788,
+     817,
+     969,
+     751,
+     680,
+     994,
+     781,
+     813,
+     810,
+     780,
+     1050,
+     844,
+     868,
+     956,
+     938,
+     682,
+     961,
+     914,
+     918,
+     637,
+     756,
+     795
+    ],
+    "marked": [
+     97
+    ]
+   },
+   "under": {
+    "limit": 700,
+    "count": 9,
+    "of": 100,
+    "last_year_count": 1,
+    "last_year_of": 25
+   },
+   "rolling": [
+    {
+     "size": 12,
+     "value": 761,
+     "first": 5,
+     "last": 6,
+     "last_year": 832
+    },
+    {
+     "size": 50,
+     "value": 815,
+     "first": 1,
+     "last": 6,
+     "last_year": null
+    },
+    {
+     "size": 100,
+     "value": 841,
+     "first": 0,
+     "last": 8,
+     "last_year": null
+    }
+   ]
+  },
+  "people": {
+   "met": 122,
+   "new": 67,
+   "together": [
+    {
+     "id": "2017XMPL01",
+     "name": "Ida Norvell",
+     "competitions": 9,
+     "rounds": 33,
+     "ahead": 6,
+     "behind": 27,
+     "podiums": 0
+    },
+    {
+     "id": "2016XMPM02",
+     "name": "Tomas Quill",
+     "competitions": 8,
+     "rounds": 24,
+     "ahead": 6,
+     "behind": 18,
+     "podiums": 0
+    },
+    {
+     "id": "2018XMPM04",
+     "name": "Nilo Farrant",
+     "competitions": 7,
+     "rounds": 23,
+     "ahead": 4,
+     "behind": 19,
+     "podiums": 0
+    }
+   ],
+   "hardest": {
+    "id": "2024XMPP27",
+    "name": "Kasimir Hask",
+    "rounds": 14,
+    "behind": 14
+   }
+  },
+  "misses": {
+   "closest": [
+    {
+     "competition": 8,
+     "event": "333",
+     "round": 2,
+     "final": false,
+     "average": 822,
+     "place": 9,
+     "cut": 8,
+     "cut_average": 808,
+     "gap": 14,
+     "rows": [
+      {
+       "id": "2019XMPP33",
+       "name": "Edric Corlett",
+       "place": 6,
+       "average": 772
+      },
+      {
+       "id": "2015XMPN15",
+       "name": "Goran Kestle",
+       "place": 7,
+       "average": 790
+      },
+      {
+       "id": "2020XMPQ03",
+       "name": "Corvin Brusk",
+       "place": 8,
+       "average": 808
+      },
+      {
+       "id": "2017XMPM03",
+       "name": "Berit Osk",
+       "place": 9,
+       "average": 822
+      }
+     ]
+    },
+    {
+     "competition": 1,
+     "event": "444",
+     "round": 1,
+     "final": false,
+     "average": 4131,
+     "place": 9,
+     "cut": 8,
+     "cut_average": 4008,
+     "gap": 123,
+     "rows": [
+      {
+       "id": "2024XMPP27",
+       "name": "Kasimir Hask",
+       "place": 6,
+       "average": 3656
+      },
+      {
+       "id": "2015XMPP38",
+       "name": "Jorun Hask",
+       "place": 7,
+       "average": 3776
+      },
+      {
+       "id": "2015XMPM28",
+       "name": "Dalia Fyrn",
+       "place": 8,
+       "average": 4008
+      },
+      {
+       "id": "2017XMPM03",
+       "name": "Berit Osk",
+       "place": 9,
+       "average": 4131
+      }
+     ]
+    },
+    {
+     "competition": 4,
+     "event": "222",
+     "round": 1,
+     "final": false,
+     "average": 335,
+     "place": 9,
+     "cut": 8,
+     "cut_average": 322,
+     "gap": 13,
+     "rows": [
+      {
+       "id": "2024XMPN17",
+       "name": "Ivo Brusk",
+       "place": 6,
+       "average": 310
+      },
+      {
+       "id": "2024XMPN02",
+       "name": "Fenna Imber",
+       "place": 7,
+       "average": 320
+      },
+      {
+       "id": "2018XMPM04",
+       "name": "Nilo Farrant",
+       "place": 8,
+       "average": 322
+      },
+      {
+       "id": "2017XMPM03",
+       "name": "Berit Osk",
+       "place": 9,
+       "average": 335
+      }
+     ]
+    },
+    {
+     "competition": 4,
+     "event": "333oh",
+     "round": 1,
+     "final": false,
+     "average": 1865,
+     "place": 9,
+     "cut": 8,
+     "cut_average": 1693,
+     "gap": 172,
+     "rows": [
+      {
+       "id": "2024XMPN17",
+       "name": "Ivo Brusk",
+       "place": 6,
+       "average": 1520
+      },
+      {
+       "id": "2015XMPP29",
+       "name": "Ansel Jarnow",
+       "place": 7,
+       "average": 1693
+      },
+      {
+       "id": "2018XMPM04",
+       "name": "Nilo Farrant",
+       "place": 8,
+       "average": 1693
+      },
+      {
+       "id": "2017XMPM03",
+       "name": "Berit Osk",
+       "place": 9,
+       "average": 1865
+      }
+     ]
+    }
+   ],
+   "fourth_places": 0,
+   "win": {
+    "competition": 2,
+    "event": "clock",
+    "round": 1,
+    "final": true,
+    "average": 704,
+    "gap": 20,
+    "other": "Brena Dovre"
+   },
+   "advance": {
+    "competition": 6,
+    "event": "333",
+    "round": 2,
+    "final": false,
+    "average": 843,
+    "place": 5,
+    "cut": 8,
+    "gap": 54,
+    "other": "Fenna Imber",
+    "other_place": 9
+   },
+   "climb": null
+  },
+  "ranks": {
+   "results": [
+    {
+     "event": "333",
+     "type": "single",
+     "world": {
+      "before": 795,
+      "now": 735
+     },
+     "country": {
+      "before": 270,
+      "now": 254
+     }
+    },
+    {
+     "event": "333",
+     "type": "average",
+     "world": {
+      "before": 805,
+      "now": 696
+     },
+     "country": {
+      "before": 271,
+      "now": 236
+     }
+    },
+    {
+     "event": "222",
+     "type": "single",
+     "world": {
+      "before": 1413,
+      "now": 904
+     },
+     "country": {
+      "before": 474,
+      "now": 299
+     }
+    },
+    {
+     "event": "222",
+     "type": "average",
+     "world": {
+      "before": 1357,
+      "now": 1469
+     },
+     "country": {
+      "before": 459,
+      "now": 498
+     }
+    },
+    {
+     "event": "444",
+     "type": "single",
+     "world": {
+      "before": 945,
+      "now": 1025
+     },
+     "country": {
+      "before": 305,
+      "now": 326
+     }
+    },
+    {
+     "event": "444",
+     "type": "average",
+     "world": {
+      "before": 1023,
+      "now": 976
+     },
+     "country": {
+      "before": 328,
+      "now": 306
+     }
+    },
+    {
+     "event": "333oh",
+     "type": "single",
+     "world": {
+      "before": 1674,
+      "now": 1324
+     },
+     "country": {
+      "before": 551,
+      "now": 419
+     }
+    },
+    {
+     "event": "333oh",
+     "type": "average",
+     "world": {
+      "before": 1478,
+      "now": 1178
+     },
+     "country": {
+      "before": 489,
+      "now": 372
+     }
+    },
+    {
+     "event": "clock",
+     "type": "single",
+     "world": {
+      "before": null,
+      "now": 1
+     },
+     "country": {
+      "before": null,
+      "now": 1
+     }
+    },
+    {
+     "event": "clock",
+     "type": "average",
+     "world": {
+      "before": null,
+      "now": 1
+     },
+     "country": {
+      "before": null,
+      "now": 1
+     }
+    },
+    {
+     "event": "333fm",
+     "type": "single",
+     "world": {
+      "before": null,
+      "now": 8
+     },
+     "country": {
+      "before": null,
+      "now": 2
+     }
+    },
+    {
+     "event": "333fm",
+     "type": "average",
+     "world": {
+      "before": null,
+      "now": 8
+     },
+     "country": {
+      "before": null,
+      "now": 2
+     }
+    },
+    {
+     "event": "333mbf",
+     "type": "single",
+     "world": {
+      "before": null,
+      "now": 1
+     },
+     "country": {
+      "before": null,
+      "now": 1
+     }
+    }
+   ],
+   "week": {
+    "competition": 2,
+    "event": "333",
+    "value": 673,
+    "of": 6
+   },
+   "world_records": [
+    {
+     "competition": 0,
+     "event": "444",
+     "type": "average",
+     "value": 2896,
+     "name": "Lotte Jarnow"
+    }
+   ]
+  },
+  "oddities": {
+   "repeated": {
+    "event": "333",
+    "value": 813,
+    "count": 3,
+    "competitions": [
+     1,
+     2,
+     7
+    ],
+    "solves": {
+     "total": 100,
+     "values": [
+      908,
+      946,
+      877,
+      775,
+      735,
+      946,
+      747,
+      923,
+      858,
+      798,
+      832,
+      842,
+      1094,
+      872,
+      813,
+      1081,
+      731,
+      980,
+      980,
+      882,
+      811,
+      745,
+      861,
+      959,
+      673,
+      -1,
+      720,
+      678,
+      813,
+      675,
+      798,
+      809,
+      758,
+      675,
+      898,
+      904,
+      838,
+      960,
+      745,
+      805,
+      750,
+      922,
+      958,
+      915,
+      939,
+      865,
+      909,
+      867,
+      721,
+      882,
+      791,
+      842,
+      753,
+      780,
+      775,
+      673,
+      934,
+      739,
+      920,
+      684,
+      746,
+      802,
+      702,
+      708,
+      865,
+      812,
+      830,
+      823,
+      876,
+      1039,
+      880,
+      903,
+      803,
+      958,
+      936,
+      911,
+      1049,
+      779,
+      788,
+      817,
+      969,
+      751,
+      680,
+      994,
+      781,
+      813,
+      810,
+      780,
+      1050,
+      844,
+      868,
+      956,
+      938,
+      682,
+      961,
+      914,
+      918,
+      637,
+      756,
+      795
+     ],
+     "marked": [
+      14,
+      28,
+      85
+     ]
+    }
+   },
+   "tightest": {
+    "competition": 5,
+    "event": "333",
+    "round": 2,
+    "final": false,
+    "attempts": [
+     791,
+     842,
+     753,
+     780,
+     775
+    ],
+    "average": 782
+   },
+   "counting": {
+    "competition": 2,
+    "event": "333",
+    "round": 2,
+    "final": false,
+    "value": 678
+   },
+   "best_attempts": null
+  },
+  "season": {
+   "km": 3885,
+   "longest_break": {
+    "weeks": 10,
+    "after": 2,
+    "before": 3
+   }
+  },
+  "delegated": {
+   "competitions": [
+    {
+     "id": "QuarterTurn2026",
+     "name": "Quarter Turn 2026",
+     "city": "Płock",
+     "country": "Poland",
+     "iso2": "PL",
+     "start": "2026-01-31",
+     "with": [
+      "Nils Harrow"
+     ]
+    },
+    {
+     "id": "HalfTurn2026",
+     "name": "Half Turn 2026",
+     "city": "Radom",
+     "country": "Poland",
+     "iso2": "PL",
+     "start": "2026-04-18",
+     "with": [
+      "Nils Harrow"
+     ]
+    },
+    {
+     "id": "DanubeCubes2026",
+     "name": "Danube Cubes 2026",
+     "city": "Bratislava",
+     "country": "Slovakia",
+     "iso2": "SK",
+     "start": "2026-06-06",
+     "with": [
+      "Joel Marsh"
+     ]
+    },
+    {
+     "id": "WhiteCross2026",
+     "name": "White Cross 2026",
+     "city": "Białystok",
+     "country": "Poland",
+     "iso2": "PL",
+     "start": "2026-09-05",
+     "with": [
+      "Nils Harrow",
+      "Ada Brink"
+     ]
+    },
+    {
+     "id": "YellowFace2026",
+     "name": "Yellow Face 2026",
+     "city": "Opole",
+     "country": "Poland",
+     "iso2": "PL",
+     "start": "2026-10-10",
+     "with": [
+      "Nils Harrow"
+     ]
+    }
+   ],
+   "with": [
+    {
+     "id": "2012XMPD01",
+     "name": "Nils Harrow",
+     "competitions": 4
+    },
+    {
+     "id": "2014XMPD02",
+     "name": "Ada Brink",
+     "competitions": 1
+    },
+    {
+     "id": "2016XMPD03",
+     "name": "Joel Marsh",
+     "competitions": 1
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,288 @@
+{
+ "exported_at": "2026-12-22 00:00:15",
+ "wrapped": {
+  "person": {
+   "id": "2026XMPN01",
+   "name": "Mira Tand",
+   "country": "Poland",
+   "iso2": "PL"
+  },
+  "year": 2026,
+  "first_year": true,
+  "competitions": [
+   {
+    "id": "FirstSteps2026",
+    "name": "First Steps 2026",
+    "city": "Rzeszów",
+    "country": "Poland",
+    "iso2": "PL",
+    "start": "2026-02-07",
+    "end": "2026-02-07",
+    "lat": 50.04,
+    "lon": 22,
+    "new_place": true,
+    "new_country": true,
+    "records": 4,
+    "final": {
+     "event": "333",
+     "place": 10
+    }
+   }
+  ],
+  "totals": {
+   "rounds": 2,
+   "solves": 10,
+   "dnfs": 0,
+   "finals": 2,
+   "podiums": 0,
+   "time": 17314
+  },
+  "events": [
+   {
+    "event": "333",
+    "solves": 5,
+    "podiums": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "event": "222",
+    "solves": 5,
+    "podiums": [
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  "records": {
+   "count": 4,
+   "events": [
+    {
+     "event": "333",
+     "single": {
+      "before": null,
+      "now": 2130,
+      "count": 1,
+      "competition": 0,
+      "barrier": null
+     },
+     "average": {
+      "before": null,
+      "now": 2685,
+      "count": 1,
+      "competition": 0,
+      "barrier": null
+     }
+    },
+    {
+     "event": "222",
+     "single": {
+      "before": null,
+      "now": 726,
+      "count": 1,
+      "competition": 0,
+      "barrier": null
+     },
+     "average": {
+      "before": null,
+      "now": 859,
+      "count": 1,
+      "competition": 0,
+      "barrier": null
+     }
+    }
+   ],
+   "run": null
+  },
+  "best": {
+   "competition": 0,
+   "event": "333",
+   "round": 1,
+   "final": true,
+   "value": 2130,
+   "attempt": 3,
+   "attempts": [
+    2784,
+    2857,
+    2130,
+    2847,
+    2425
+   ],
+   "average": 2685,
+   "place": 10,
+   "of": 13,
+   "scrambles": [
+    "D F2 R U D B' U2 B U' R2 F' U2 F2 L2 R B' F L F' B'"
+   ],
+   "field": {
+    "place": 5,
+    "of": 12,
+    "times": [
+     {
+      "id": "2026XMPN06",
+      "name": "Jorun Brusk",
+      "place": 1,
+      "value": 1367
+     },
+     {
+      "id": "2017XMPN08",
+      "name": "Lotte Dovre",
+      "place": 2,
+      "value": 1383
+     },
+     {
+      "id": "2024XMPN07",
+      "name": "Kasimir Corlett",
+      "place": 3,
+      "value": 1424
+     },
+     {
+      "id": "2019XMPN10",
+      "name": "Brena Fyrn",
+      "place": 4,
+      "value": 1947
+     },
+     {
+      "id": "2026XMPN01",
+      "name": "Mira Tand",
+      "place": 5,
+      "value": 2130
+     },
+     {
+      "id": "2024XMPN01",
+      "name": "Edric Hask",
+      "place": 6,
+      "value": 2165
+     },
+     {
+      "id": "2026XMPN12",
+      "name": "Dalia Hask",
+      "place": 12,
+      "value": 2857
+     }
+    ]
+   },
+   "solves": {
+    "total": 5,
+    "values": [
+     2784,
+     2857,
+     2130,
+     2847,
+     2425
+    ],
+    "marked": [
+     2
+    ]
+   },
+   "under": {
+    "limit": 3000,
+    "count": 5,
+    "of": 5,
+    "last_year_count": 0,
+    "last_year_of": 0
+   },
+   "rolling": []
+  },
+  "people": {
+   "met": 12,
+   "new": 12,
+   "together": [],
+   "hardest": null
+  },
+  "misses": {
+   "closest": [],
+   "fourth_places": 0,
+   "win": null,
+   "advance": null,
+   "climb": null
+  },
+  "ranks": {
+   "results": [
+    {
+     "event": "333",
+     "type": "single",
+     "world": {
+      "before": null,
+      "now": 8241
+     },
+     "country": {
+      "before": null,
+      "now": 967
+     }
+    },
+    {
+     "event": "333",
+     "type": "average",
+     "world": {
+      "before": null,
+      "now": 8892
+     },
+     "country": {
+      "before": null,
+      "now": 1031
+     }
+    },
+    {
+     "event": "222",
+     "type": "single",
+     "world": {
+      "before": null,
+      "now": 4901
+     },
+     "country": {
+      "before": null,
+      "now": 553
+     }
+    },
+    {
+     "event": "222",
+     "type": "average",
+     "world": {
+      "before": null,
+      "now": 4958
+     },
+     "country": {
+      "before": null,
+      "now": 561
+     }
+    }
+   ],
+   "week": null,
+   "world_records": []
+  },
+  "oddities": {
+   "repeated": null,
+   "tightest": {
+    "competition": 0,
+    "event": "333",
+    "round": 1,
+    "final": true,
+    "attempts": [
+     2784,
+     2857,
+     2130,
+     2847,
+     2425
+    ],
+    "average": 2685
+   },
+   "counting": {
+    "competition": 0,
+    "event": "333",
+    "round": 1,
+    "final": true,
+    "value": 2425
+   },
+   "best_attempts": null
+  },
+  "season": {
+   "km": 0,
+   "longest_break": null
+  },
+  "delegated": null
+ }
+}

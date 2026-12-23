@@ -1,0 +1,75 @@
+.timer {
+  position: fixed;
+  z-index: 5;
+  inset: auto 0 0;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 9px 9px calc(9px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 76px 1fr 76px;
+  gap: 9px;
+  background: var(--black);
+  border-radius: 20px 20px 0 0;
+  /* Keeps the edge visible where the page behind is dark. */
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25);
+}
+
+.timer-pad {
+  height: 78px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 14px;
+  background: #33383a;
+  color: #fff;
+  touch-action: manipulation;
+}
+
+.timer-pad:active {
+  background: #4b5255;
+}
+
+.timer-pad:disabled {
+  color: #6d7477;
+  cursor: default;
+}
+
+.timer-pad:focus-visible {
+  outline-color: #fff;
+}
+
+.timer-display {
+  min-width: 0;
+  height: 78px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  background: var(--lcd);
+  color: #10140d;
+  border-radius: 8px;
+}
+
+.digits {
+  height: 42px;
+  max-width: 94%;
+  fill: currentColor;
+}
+
+.timer-label {
+  max-width: 94%;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 900px) {
+  .timer {
+    bottom: 18px;
+    border-radius: 20px;
+  }
+}
