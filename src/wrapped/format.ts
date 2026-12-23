@@ -20,6 +20,15 @@ const type = z.enum(['single', 'average'])
 const personName = z.string().transform((name) => name.replace(/\s*\(.*\)$/, ''))
 const person = z.object({ id: z.string(), name: personName })
 
+/**
+ * wca_db sends "2026-12-22 00:00:15" in UTC without naming the zone, which a Date would take for
+ * the visitor's own time.
+ */
+const exportTime = z
+  .string()
+  .transform((time) => `${time.replace(' ', 'T')}Z`)
+  .pipe(z.iso.datetime())
+
 const Stop = z.object({
   id: z.string(),
   name: z.string(),
@@ -223,7 +232,7 @@ const WrappedDocument = z.object({
 
 export const WrappedResponse = z.object({
   /** When the WCA made the export the year was computed from. */
-  exported_at: z.string().nullable(),
+  exported_at: exportTime.nullable(),
   wrapped: WrappedDocument,
 })
 

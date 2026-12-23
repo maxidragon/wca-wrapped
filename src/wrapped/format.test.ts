@@ -8,9 +8,14 @@ import { WrappedResponse } from './format.ts'
 it.each(Object.entries({ year, delegate, delegateOnly, firstCompetition }))(
   'reads all of what wca_db sends: %s',
   (_, response) => {
-    expect(WrappedResponse.parse(response)).toEqual(response)
+    expect(WrappedResponse.parse(response).wrapped).toEqual(response.wrapped)
   },
 )
+
+it('reads the time of the export in UTC', () => {
+  expect(WrappedResponse.parse(year).exported_at).toBe('2026-12-22T00:00:15Z')
+  expect(WrappedResponse.safeParse({ ...year, exported_at: 'yesterday' }).success).toBe(false)
+})
 
 it('leaves out the name in the local script', () => {
   const { wrapped } = structuredClone(delegateOnly)
