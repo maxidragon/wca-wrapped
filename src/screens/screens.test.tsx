@@ -1,0 +1,155 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { beforeEach, expect, it, vi } from 'vitest'
+import delegate from '../../fixtures/delegate.json'
+import delegateOnly from '../../fixtures/delegate-only.json'
+import firstCompetition from '../../fixtures/first-competition.json'
+import fullYear from '../../fixtures/year.json'
+import { WrappedResponse, type Wrapped } from '../wrapped/format.ts'
+import { WrappedPage } from './WrappedPage.tsx'
+
+beforeEach(() => {
+  // Nobody in the fixtures has a profile to take a photo from.
+  vi.stubGlobal('fetch', async () => new Response(null, { status: 404 }))
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+})
+
+/** Shows a fixture after `change` has made it another year. */
+function show(fixture: unknown, change: (wrapped: Wrapped) => void = () => {}): void {
+  const year = WrappedResponse.parse(structuredClone(fixture))
+  change(year.wrapped)
+  render(
+    <MemoryRouter>
+      <WrappedPage year={year} />
+    </MemoryRouter>,
+  )
+}
+
+function headings(level: number): string[] {
+  return screen.getAllByRole('heading', { level }).map(plainText)
+}
+
+/** Text with plain spaces in place of those that keep a number with its unit. */
+function plainText({ textContent }: Element): string {
+  return textContent.replaceAll('\u00a0', ' ')
+}
+
+/** The text of the page, its introductions included. */
+function text(): string {
+  return plainText(document.body)
+}
+
+it('tells a full year', () => {
+  show(fullYear)
+  const faces = [...document.querySelectorAll('.face h2:not(.subheading)')]
+  expect(faces.map(plainText)).toEqual([
+    '17 personal records in 5 events',
+    'Fastest of 20 on this scramble',
+    'Tomas Quill was at 9 of your 11',
+    '4th in Wrocław. The podium ends at 3rd.',
+    'Down 35 places in the world',
+    '2.19 came up 3 times',
+  ])
+  expect(text()).toContain('Single, Leipzig, 22 August. First under 6 seconds.')
+  expect(text()).toContain('In 160 3x3 solves. Last year: 7 in 90.')
+  expect(text()).toContain('It was the fastest of the five in 23 of 79 rounds.')
+})
+
+it('leaves out of a first competition what needs a past', () => {
+  show(firstCompetition)
+  expect(text()).not.toContain('when the year began')
+  expect(text()).not.toContain('for the first time')
+  expect(text()).not.toContain('end of last year')
+  expect(headings(2)).toContain('You met 12 people')
+  expect(headings(2)).toContain('8,241st in the world')
+  // A limit that every solve was under says nothing.
+  expect(text()).not.toContain('Under 30 seconds')
+})
+
+it('shows only the opening of a year without competing', () => {
+  show(delegateOnly)
+  expect(document.querySelectorAll('.face')).toHaveLength(1)
+  expect(text()).toContain('Results from the')
+})
+
+it('opens with another event when the main one has no faster single', () => {
+  show(fullYear, ({ records }) => {
+    records.events[0].single = null
+  })
+  expect(text()).toContain('Your 2x2 single when the year began')
+})
+
+it('marks a record that was only equalled', () => {
+  show(fullYear, ({ records }) => {
+    const single = records.events[0].single
+    if (single) single.now = single.before ?? 0
+  })
+  expect(text()).toContain('Single equalled, Leipzig, 22 August.')
+  expect(text()).not.toContain('6.01 → 6.01')
+})
+
+it('does not name the fastest on a scramble when the round had several', () => {
+  show(fullYear, ({ best }) => {
+    if (!best) return
+    best.field = null
+    best.scrambles = ["R U R'", "U R U'"]
+  })
+  expect(headings(2)).toContain('Best solve: Leipzig, 22 August')
+  expect(text()).toContain('The round had 2 scramble groups')
+  expect(headings(3)).not.toContain('Same scramble, everyone’s time')
+})
+
+it('says a tie on the average was decided by the best solve', () => {
+  show(fullYear, ({ misses }) => {
+    misses.closest[0].gap = 0
+    if (misses.win) misses.win.gap = 0
+  })
+  expect(text()).toContain('One podium got away on a tie')
+  expect(text()).toContain('3rd place had the same average with a faster best solve.')
+  expect(text()).toContain('Won on a tie')
+})
+
+it('gives a face to what went well when nothing was missed', () => {
+  show(fullYear, ({ misses }) => {
+    misses.closest = []
+  })
+  expect(headings(2)).toContain('These went your way')
+  expect(text()).not.toContain('got away')
+})
+
+it('leaves out near misses when a year had none and nothing close either', () => {
+  show(fullYear, ({ misses }) => {
+    Object.assign(misses, { closest: [], win: null, advance: null, climb: null })
+  })
+  expect(document.querySelector('.face--red')).toBeNull()
+})
+
+it('compares the best week with the country represented, wherever the solve was', () => {
+  show(delegate)
+  expect(headings(3)).toContain('Fastest from Czechia that week')
+  expect(text()).toContain('in Gdynia')
+  expect(text()).toContain('Nobody else from Czechia had a faster official single')
+})
+
+it('keeps a world record seen in a year without a rank', () => {
+  show(fullYear, ({ ranks }) => {
+    ranks.results = []
+    ranks.week = null
+  })
+  expect(headings(2)).toContain('There for a world record')
+  expect(headings(2)).not.toContain('Meanwhile, the rest of the world was practising too')
+})
+
+it('shows the first ranks, and the rest when asked', () => {
+  show(fullYear)
+  expect(screen.queryByText('4x4x4 average')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Show all 9' }))
+  expect(screen.getByText('4x4x4 average')).toBeTruthy()
+})
+
+it('draws no conclusion from best attempts that look like chance', () => {
+  show(fullYear, ({ oddities }) => {
+    oddities.best_attempts = [16, 17, 15, 16, 15]
+  })
+  expect(text()).not.toContain('best attempt')
+})

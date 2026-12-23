@@ -23,7 +23,10 @@ export interface FoundPerson {
   photo: string | null
 }
 
-/** Everybody with a WCA ID whose name matches, whether or not they have a WCA account. */
+/** The WCA never answers with more people than this, and does not say that there are more. */
+export const MOST_FOUND = 20
+
+/** People with a WCA ID whose name matches, whether or not they have a WCA account. */
 export async function searchPeople(name: string): Promise<FoundPerson[]> {
   const query = new URLSearchParams({ q: name, persons_table: 'true' })
   const response = await fetch(`${WCA_API}/search/users?${query}`)
@@ -38,4 +41,14 @@ export async function searchPeople(name: string): Promise<FoundPerson[]> {
           photo: person.avatar.is_default ? null : person.avatar.thumb_url,
         },
   )
+}
+
+const PersonResponse = z.object({ person: z.object({ avatar: Avatar }) })
+
+/** The photo of a person, or null when they have none. */
+export async function fetchPhoto(id: string): Promise<string | null> {
+  const response = await fetch(`${WCA_API}/persons/${id}`)
+  if (!response.ok) throw new Error(`The WCA answered ${response.status} for a person.`)
+  const { avatar } = PersonResponse.parse(await response.json()).person
+  return avatar.is_default ? null : avatar.thumb_url
 }

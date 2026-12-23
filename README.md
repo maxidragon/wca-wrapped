@@ -27,7 +27,7 @@ run. Everybody in them is invented:
 | `2012XMPD01` | a Delegate who did not compete |
 | `2026XMPN01` | somebody with a first competition |
 
-To read real years, point the app at a wca_db server: `VITE_WCA_DB_URL=http://localhost:3000 npm run dev`.
+To read real years, point the app at a wca_db server: `VITE_WCA_DB_URL=http://localhost:3001 npm run dev`.
 
 `npm test`, `npm run lint` and `npm run build` are what CI runs.
 

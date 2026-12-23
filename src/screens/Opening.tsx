@@ -6,7 +6,6 @@ import { duration } from '../text/duration.ts'
 import { nameLines, plural } from '../text/words.ts'
 import type { Beat } from '../timer/beat.ts'
 import type { Wrapped, WrappedYear } from '../wrapped/format.ts'
-import { Credits } from './Credits.tsx'
 import './opening.css'
 
 export function Opening({ year }: { year: WrappedYear }) {
@@ -26,7 +25,7 @@ export function Opening({ year }: { year: WrappedYear }) {
       )}
       {competitions.length > 0 && (
         <>
-          <h2>Competitions each month</h2>
+          <h2 className="subheading">Competitions each month</h2>
           <ol className="months">
             {perMonth.map(({ name, count }) => (
               <li key={name} aria-label={`${name}: ${count}`}>
@@ -37,17 +36,17 @@ export function Opening({ year }: { year: WrappedYear }) {
           </ol>
         </>
       )}
-      <Credits exportedAt={exported_at} />
     </Face>
   )
 }
 
 function openingBeat({ competitions, totals, delegated }: Wrapped): Beat {
   if (competitions.length === 0) {
-    return { value: String(delegated?.competitions.length ?? 0), label: 'competitions delegated' }
+    const count = delegated?.competitions.length ?? 0
+    return { value: String(count), label: count === 1 ? 'competition delegated' : 'competitions delegated' }
   }
   // Fewest Moves has no times, so a year of nothing else adds up to zero.
-  if (totals.time === 0) return { value: String(totals.solves), label: 'solves' }
+  if (totals.time === 0) return { value: String(totals.solves), label: totals.solves === 1 ? 'solve' : 'solves' }
   return { value: duration(totals.time), label: 'total time solving' }
 }
 

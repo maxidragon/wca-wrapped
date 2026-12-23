@@ -27,6 +27,13 @@ export function licenseFile(): Plugin {
 function licenseOf(name: string): string {
   const folder = new URL(`node_modules/${name}/`, ROOT)
   const file = readdirSync(folder).find((entry) => /^licen[sc]e/i.test(entry))
-  if (!file) throw new Error(`${name} has no licence file.`)
-  return `${name}\n\n${readFileSync(new URL(file, folder), 'utf8').trim()}`
+  if (file) return `${name}\n\n${readFileSync(new URL(file, folder), 'utf8').trim()}`
+
+  // Some packages only name their licence, so say which one it is and where the source is.
+  const { version, license, repository } = JSON.parse(
+    readFileSync(new URL('package.json', folder), 'utf8'),
+  )
+  const source = repository?.url ?? repository
+  if (!license || !source) throw new Error(`${name} does not say what its licence is.`)
+  return `${name} ${version}\n\nLicence: ${license}\nSource: ${source}`
 }

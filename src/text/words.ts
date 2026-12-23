@@ -7,6 +7,41 @@ export function plural(count: number, noun: string): string {
   return `${number(count)}\u00a0${noun}${count === 1 ? '' : 's'}`
 }
 
+const ORDINAL_RULES = new Intl.PluralRules('en', { type: 'ordinal' })
+const ORDINAL_ENDINGS: Record<string, string> = { one: 'st', two: 'nd', few: 'rd', other: 'th' }
+
+/** "1st", "22nd", "113th". */
+export function ordinal(place: number): string {
+  return `${number(place)}${ORDINAL_ENDINGS[ORDINAL_RULES.select(place)]}`
+}
+
+/** "once", "twice", "3 times". */
+export function times(count: number): string {
+  if (count === 1) return 'once'
+  if (count === 2) return 'twice'
+  return `${number(count)}\u00a0times`
+}
+
+/** "Brno, Ghent and Lyon". */
+export function list(items: string[]): string {
+  return LIST.format(items)
+}
+
+const LIST = new Intl.ListFormat('en-GB', { type: 'conjunction' })
+
+/** The name of a country inside a sentence: "Poland", "the Netherlands". */
+export function countryInText(name: string): string {
+  return NEEDS_ARTICLE.test(name) ? `the ${name}` : name
+}
+
+const NEEDS_ARTICLE =
+  /^(United |Netherlands|Philippines|Bahamas|Gambia|Maldives|Comoros)|Republic|Islands|Emirates/
+
+/** The WCA keeps a name in the person's own script after the Latin one, in brackets. */
+export function latinName(name: string): string {
+  return name.replace(/\s*\(.*\)$/, '')
+}
+
 /** The name in capitals-sized type: at most three lines, as even as its words allow. */
 export function nameLines(name: string): string[] {
   const words = name.split(/\s+/)

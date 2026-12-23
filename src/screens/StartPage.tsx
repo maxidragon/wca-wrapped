@@ -4,9 +4,9 @@ import { Avatar } from '../page/Avatar.tsx'
 import { Face } from '../page/Face.tsx'
 import { FittedHeading } from '../page/FittedHeading.tsx'
 import { useTitle } from '../page/title.ts'
-import { regionName } from '../text/words.ts'
+import { number, regionName } from '../text/words.ts'
 import { Timer } from '../timer/Timer.tsx'
-import { searchPeople, type FoundPerson } from '../wca/api.ts'
+import { MOST_FOUND, searchPeople, type FoundPerson } from '../wca/api.ts'
 import { readWcaId } from '../wca/id.ts'
 import { YEARS } from '../wrapped/api.ts'
 import './start.css'
@@ -27,6 +27,7 @@ export function StartPage() {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
+    if (search.state === 'searching') return
     const name = text.trim()
     const id = readWcaId(name)
     if (id !== null) return navigate(`/${id}/${YEAR}`)
@@ -57,13 +58,14 @@ export function StartPage() {
               enterKeyHint="go"
             />
           </label>
-          <button className="button" disabled={search.state === 'searching'}>
+          <button className="button" aria-disabled={search.state === 'searching'}>
             Open {YEAR}
           </button>
         </form>
-        <div role="status">
-          <SearchAnswer search={search} />
-        </div>
+        <p className="search-message" role="status">
+          {message(search)}
+        </p>
+        {search.state === 'done' && <FoundPeople people={search.people} />}
         <p className="start-note">
           For anyone who competed or delegated in {YEAR}. No account needed.
         </p>
@@ -73,20 +75,32 @@ export function StartPage() {
   )
 }
 
-const MESSAGES = {
-  searching: 'Searching.',
-  failed: 'The WCA search did not answer. Try again, or type the WCA ID.',
+function message(search: Search): string {
+  switch (search.state) {
+    case 'idle':
+      return ''
+    case 'searching':
+      return 'Searching.'
+    case 'failed':
+      return 'The WCA search did not answer. Try again, or type the WCA ID.'
+    case 'done':
+      return found(search.name, search.people.length)
+  }
 }
 
-function SearchAnswer({ search }: { search: Search }) {
-  if (search.state === 'idle') return null
-  if (search.state !== 'done') return <p className="search-message">{MESSAGES[search.state]}</p>
-  if (search.people.length === 0) {
-    return <p className="search-message">Nobody called “{search.name}” has a WCA ID.</p>
+function found(name: string, count: number): string {
+  if (count === 0) return `Nobody called “${name}” has a WCA ID.`
+  if (count >= MOST_FOUND) {
+    return `The first ${count} people the WCA search found. If yours is missing, type more of the name.`
   }
+  return `${count === 1 ? '1 person' : `${number(count)} people`} found.`
+}
+
+function FoundPeople({ people }: { people: FoundPerson[] }) {
+  if (people.length === 0) return null
   return (
     <ul className="found-people">
-      {search.people.map((person) => (
+      {people.map((person) => (
         <li key={person.id}>
           <Link to={`/${person.id}/${YEAR}`}>
             <Avatar name={person.name} photo={person.photo} />

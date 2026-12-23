@@ -17,6 +17,10 @@
   font-weight: 650;
 }
 
+.search-message:empty {
+  display: none;
+}
+
 .search-message,
 .start-note {
   margin-top: 20px;
@@ -24,7 +28,7 @@
 
 .found-people {
   list-style: none;
-  margin: 26px 0 0;
+  margin: 14px 0 0;
   padding: 0;
   border-top: 2px solid;
 }

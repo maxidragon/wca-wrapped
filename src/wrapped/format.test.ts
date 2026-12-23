@@ -14,6 +14,9 @@ it.each(Object.entries({ year, delegate, delegateOnly, firstCompetition }))(
 
 it('reads the time of the export in UTC', () => {
   expect(WrappedResponse.parse(year).exported_at).toBe('2026-12-22T00:00:15Z')
+  expect(WrappedResponse.parse({ ...year, exported_at: '2026-12-22T00:00:15Z' }).exported_at).toBe(
+    '2026-12-22T00:00:15Z',
+  )
   expect(WrappedResponse.safeParse({ ...year, exported_at: 'yesterday' }).success).toBe(false)
 })
 

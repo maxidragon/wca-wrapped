@@ -60,11 +60,11 @@
 .timer-label {
   max-width: 94%;
   font-size: 13px;
+  font-stretch: 88%;
   font-weight: 600;
-  line-height: 1.1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.05;
+  text-align: center;
+  text-wrap: balance;
 }
 
 @media (min-width: 900px) {

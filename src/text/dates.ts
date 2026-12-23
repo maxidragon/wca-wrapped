@@ -3,12 +3,18 @@ const format = (options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'UTC' })
 
 const FULL = format({ day: 'numeric', month: 'long', year: 'numeric' })
+const DAY = format({ day: 'numeric', month: 'long' })
 const MONTH_YEAR = format({ month: 'long', year: 'numeric' })
 const MONTH = format({ month: 'long' })
 
 /** "22 December 2026". */
 export function fullDate(date: string): string {
   return FULL.format(new Date(date))
+}
+
+/** "3 May", for a day of the year the page is about. */
+export function day(date: string): string {
+  return DAY.format(new Date(date))
 }
 
 /** "January 2025". */
