@@ -4,12 +4,20 @@ import type { Wrapped } from './format.ts'
 type BestSolve = NonNullable<Wrapped['best']>
 type Field = NonNullable<BestSolve['field']>
 
+/** The times of one group, as far as the competition says who was in it. */
+export interface OwnField extends Field {
+  /** People with a time on this attempt whose group is unknown, so they are not in `times`. */
+  ungrouped: number
+  /** Whether the place holds even if all of those were in the group. */
+  placeCertain: boolean
+}
+
 export interface OwnScramble {
   /** From 1, as the competition numbered its groups. */
   group: number
   scramble: string
   /** Null when the results do not have the solve where it should be. */
-  field: Field | null
+  field: OwnField | null
 }
 
 interface Group {
@@ -82,18 +90,23 @@ function fieldOf(
   own: Group,
   { attempt, value: ownValue }: BestSolve,
   personId: string,
-): Field | null {
+): OwnField | null {
   const round = wcif.events.flatMap(({ rounds }) => rounds).find(({ id }) => id === roundId)
   if (!round) return null
   const people = new Map(wcif.persons.map((person) => [person.registrantId, person]))
-  const times = round.results.flatMap(({ personId: registrant, attempts }) => {
-    const person = people.get(registrant)
+  const entries = round.results.flatMap(({ personId: registrant, attempts }) => {
     const value = attempts[attempt - 1]?.value ?? 0
-    // Not in the group, or no time on this attempt.
-    if (!person || value <= 0 || groupOf(person, groups)?.scramble !== own.scramble) return []
-    // Somebody at a first competition had no WCA ID yet when the WCIF was made.
-    return [{ id: person.wcaId ?? `registrant-${registrant}`, name: person.name, value }]
+    if (value <= 0) return []
+    const person = people.get(registrant)
+    return [{ registrant, person, value, group: person ? groupOf(person, groups) : null }]
   })
+  const ungrouped = entries.filter(({ group }) => group === null)
+  const times = entries.flatMap(({ registrant, person, value, group }) =>
+    person && group?.scramble === own.scramble
+      ? // Somebody at a first competition had no WCA ID yet when the WCIF was made.
+        [{ id: person.wcaId ?? `registrant-${registrant}`, name: person.name, value }]
+      : [],
+  )
   // Of equal times the person's own goes first, as in the fields that come from wca_db.
   times.sort((a, b) => a.value - b.value || Number(b.id === personId) - Number(a.id === personId))
   const at = times.findIndex(({ id }) => id === personId)
@@ -104,6 +117,8 @@ function fieldOf(
   return {
     place: placeOf(ownValue),
     of: times.length,
+    ungrouped: ungrouped.length,
+    placeCertain: ungrouped.every(({ value }) => value >= ownValue),
     times: times.flatMap((time, index) =>
       shown.has(index) ? [{ ...time, place: placeOf(time.value) }] : [],
     ),

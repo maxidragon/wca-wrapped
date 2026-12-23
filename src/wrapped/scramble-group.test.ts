@@ -104,6 +104,8 @@ it('takes the scramble of the assigned group, and the times of that group alone'
     field: {
       place: 2,
       of: 3,
+      ungrouped: 0,
+      placeCertain: true,
       times: [
         { id: '2015XMPA01', name: 'Person 1', place: 1, value: 550 },
         { id: ME, name: 'Person 2', place: 2, value: 600 },
@@ -124,6 +126,44 @@ it('puts groups that start together on one scramble when there are more groups t
   )
   const own = ownScramble(best, ME, wcif)
   expect(own).toMatchObject({ group: 3, scramble: 'F D', field: { place: 1, of: 2 } })
+})
+
+it.each([
+  ['faster', 590, false],
+  ['slower', 610, true],
+])('counts a %s person without a group, who could have had the scramble', (_, second, certain) => {
+  const wcif = competition(
+    ['09:00', '09:20'],
+    [
+      { id: ME, groups: [1], second: 600 },
+      { id: '2015XMPA01', groups: [1], second: 650 },
+      { id: '2015XMPB01', groups: [2], second: 500 },
+      { id: '2015XMPD01', groups: [], second },
+      { id: '2015XMPE01', groups: [], second: -1 },
+    ],
+  )
+  expect(ownScramble(best, ME, wcif)?.field).toMatchObject({
+    place: 1,
+    of: 2,
+    ungrouped: 1,
+    placeCertain: certain,
+  })
+})
+
+it('counts a result of somebody the competition does not list', () => {
+  const wcif = competition(
+    ['09:00', '09:20'],
+    [
+      { id: ME, groups: [1], second: 600 },
+      { id: '2015XMPA01', groups: [1], second: 500 },
+    ],
+  )
+  wcif.persons.pop()
+  expect(ownScramble(best, ME, wcif)?.field).toMatchObject({
+    of: 1,
+    ungrouped: 1,
+    placeCertain: false,
+  })
 })
 
 it('keeps the own time first of equal ones', () => {
