@@ -1,0 +1,40 @@
+.podiums {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 6px;
+}
+
+.podiums th {
+  font-size: 18px;
+  font-weight: 450;
+  text-align: left;
+}
+
+.podiums thead th {
+  font-size: 15px;
+  text-align: center;
+  /* Over the square, which stands to the right in its cell. */
+  padding-left: 6px;
+}
+
+.podiums td {
+  width: 58px;
+  padding: 0 0 0 6px;
+}
+
+.podium {
+  display: grid;
+  place-items: center;
+  height: 46px;
+  border-radius: 7px;
+  background: var(--black);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 750;
+}
+
+.podium--none {
+  background: #e6e8e7;
+  color: #5d6361;
+  font-weight: 450;
+}

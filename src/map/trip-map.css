@@ -1,0 +1,89 @@
+/* As wide as the window, whatever the width of the column. */
+.trip {
+  height: 100%;
+  margin-inline: calc(50% - 50vw);
+}
+
+.trip svg {
+  display: block;
+}
+
+.trip-land {
+  fill: #dfe3e1;
+  stroke: #fff;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  transition: fill 0.4s;
+}
+
+.trip-route {
+  fill: none;
+  stroke: var(--black);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.trip rect {
+  fill: var(--black);
+  stroke: #fff;
+  stroke-width: 2;
+  transform: scale(0);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.trip text {
+  font-size: 17px;
+  font-weight: 750;
+  text-anchor: middle;
+  fill: var(--black);
+  stroke: #fff;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  opacity: 0;
+}
+
+.trip--route .trip-route {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 2.2s ease-in-out 0.4s;
+}
+
+.trip--route rect {
+  transform: none;
+  transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) calc(0.4s + var(--along) * 2.1s);
+}
+
+.trip--places .trip-route {
+  stroke-dashoffset: 0;
+  opacity: 0.18;
+  transition: opacity 0.4s;
+}
+
+.trip--places rect {
+  transform: scale(0.6);
+  transition:
+    transform 0.4s,
+    fill 0.3s;
+}
+
+.trip--places .trip-new {
+  --wait: calc(0.3s + var(--along) * 0.9s);
+  fill: #0046ad;
+  transform: scale(1.35);
+  transition:
+    transform 0.5s cubic-bezier(0.3, 1.7, 0.5, 1) var(--wait),
+    fill 0.2s var(--wait);
+}
+
+.trip--places text {
+  opacity: 1;
+  transition: opacity 0.3s calc(0.5s + var(--along) * 0.9s);
+}
+
+.trip--places .trip-land--new {
+  fill: #ffd500;
+  transition: fill 0.5s 1.3s;
+}

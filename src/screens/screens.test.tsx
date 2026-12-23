@@ -49,6 +49,7 @@ it('tells a full year', () => {
     '4th in Wrocław. The podium ends at 3rd.',
     'Down 35 places in the world',
     '2.19 came up 3 times',
+    '11 stops, 4,993 km',
   ])
   expect(text()).toContain('Single, Leipzig, 22 August. First under 6 seconds.')
   expect(text()).toContain('In 160 3x3 solves. Last year: 7 in 90.')
@@ -152,4 +153,38 @@ it('draws no conclusion from best attempts that look like chance', () => {
     oddities.best_attempts = [16, 17, 15, 16, 15]
   })
   expect(text()).not.toContain('best attempt')
+})
+
+it('takes a season through its new places', () => {
+  show(fullYear)
+  expect(text()).toContain('4 of these places were new to you')
+  expect(text()).toContain('And so were Lithuania and Germany.')
+  expect(text()).toContain('4 countries: Poland, Czechia, Lithuania and Germany.')
+  expect(text()).toContain('The longest break was 7 weeks, between Olsztyn and Leipzig.')
+  expect(headings(3)).toContain('New places')
+  expect(headings(3)).toContain('18 podiums')
+})
+
+it('does not call the places of a first year new', () => {
+  show(fullYear, (wrapped) => {
+    wrapped.first_year = true
+  })
+  expect(headings(2)).toContain('11 stops, 4,993 km')
+  expect(text()).not.toContain('new to you')
+  expect(headings(3)).not.toContain('New places')
+})
+
+it('has no journey in a year of one competition', () => {
+  show(firstCompetition)
+  expect(headings(2)).toContain('Rzeszów, 7 February')
+  expect(text()).not.toContain('how far it took you')
+  expect(text()).not.toContain('longest break')
+  expect(document.querySelector('[data-label="competition day"]')).not.toBeNull()
+})
+
+it('leaves a competition without one country out of the countries', () => {
+  show(fullYear, ({ competitions }) => {
+    Object.assign(competitions[1], { lat: null, lon: null, country: 'Multiple Countries (Europe)' })
+  })
+  expect(text()).toContain('3 countries: Poland, Lithuania and Germany.')
 })
