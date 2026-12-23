@@ -513,6 +513,19 @@ it.each([
   expect(text()).toContain(`Lotte Jarnow gets ${words} 4x4 average.`)
 })
 
+it.each([
+  [0, null],
+  [1, 'You witnessed one other WR this year as well.'],
+  [4, 'You witnessed 4 other WRs this year as well.'],
+])('counts %i other world records seen in the year', (others, words) => {
+  show(fullYear, ({ ranks }) => {
+    const [record] = ranks.world_records
+    ranks.world_records = [record, ...Array.from({ length: others }, () => ({ ...record }))]
+  })
+  if (words === null) expect(text()).not.toContain('You witnessed')
+  else expect(text()).toContain(words)
+})
+
 it('says how many of the attempts were left before the best one', () => {
   show(fullYear, ({ best }) => {
     if (!best) return

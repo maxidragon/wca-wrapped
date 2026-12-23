@@ -8,7 +8,7 @@ import { day, month } from '../text/dates.ts'
 import { shortEventName } from '../text/events.ts'
 import { placeOf } from '../text/place.ts'
 import { formatResult, resultName } from '../text/result.ts'
-import { countryInText, list, number, ordinal } from '../text/words.ts'
+import { countryInText, number, ordinal } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
 
 type Result = Wrapped['ranks']['results'][number]
@@ -16,8 +16,6 @@ type WorldRecord = Wrapped['ranks']['world_records'][number]
 
 /** People in the picture of a hall, of whom the reader is one. */
 const AUDIENCE = 48
-/** More world records than this are a list. */
-const MOST_RECORDS = 3
 /** Fewer climbs than this are no top. */
 const FEWEST_CLIMBS = 3
 
@@ -156,13 +154,9 @@ interface WorldRecordsProps {
 }
 
 function WorldRecords({ records, competitions }: WorldRecordsProps) {
-  const [first, ...others] = records.slice(0, MOST_RECORDS)
+  const [first, ...others] = records
   const value = formatResult(first.event, first.type, first.value)
   const name = resultName(first.event, first.type)
-  const seen = others.map(
-    ({ event, type, value: other, name: holder }) =>
-      `${holder}’s ${formatResult(event, type, other)} ${resultName(event, type)}`,
-  )
   const stop = competitions[first.competition]
   return (
     <Story
@@ -178,7 +172,7 @@ function WorldRecords({ records, competitions }: WorldRecordsProps) {
             },
             {
               text: 'World record. And you were there.',
-              note: `${stop.name}.${seen.length > 0 ? ` You were also there for ${list(seen)}.` : ''}`,
+              note: [`${stop.name}.`, ...otherRecords(others.length)].join(' '),
               value,
               label: `${name} world record`,
             },
@@ -188,6 +182,11 @@ function WorldRecords({ records, competitions }: WorldRecordsProps) {
       ]}
     />
   )
+}
+
+function otherRecords(count: number): string[] {
+  if (count === 0) return []
+  return [`You witnessed ${count === 1 ? 'one other WR' : `${count} other WRs`} this year as well.`]
 }
 
 /** "an 8.21", "an 11.03" and "an 18.40", but "a 28.96". */
