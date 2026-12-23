@@ -16,6 +16,8 @@ const SHORTEST_JOURNEY_KM = 50
 const SHORTEST_BREAK_WEEKS = 4
 const DAY_MS = 24 * 60 * 60 * 1000
 const PODIUM_PLACES = [1, 2, 3]
+/** The WCA's codes for a competition in several countries, such as XE. XK is Kosovo. */
+const SEVERAL_COUNTRIES = /^X[^K]$/
 
 export function Season({ wrapped }: { wrapped: Wrapped }) {
   const { competitions, season, events, totals } = wrapped
@@ -111,18 +113,20 @@ function daysBeat(competitions: Competition[]): Beat {
 }
 
 function journey({ competitions, season }: Wrapped): string {
-  // A competition in several countries at once is in none of them.
   const countries = [
-    ...new Set(competitions.flatMap(({ lat, country }) => (lat === null ? [] : [country]))),
-  ].map(countryInText)
+    ...new Set(
+      competitions
+        .filter(({ iso2 }) => !SEVERAL_COUNTRIES.test(iso2))
+        .map(({ country }) => countryInText(country)),
+    ),
+  ]
   const sentences = ['Straight lines from each competition to the next.']
   if (countries.length > 1) sentences.push(`${countries.length} countries: ${list(countries)}.`)
   const pause = season.longest_break
   if (pause && pause.weeks >= SHORTEST_BREAK_WEEKS) {
     const [after, before] = [competitions[pause.after].city, competitions[pause.before].city]
-    sentences.push(
-      `The longest break was ${plural(pause.weeks, 'week')}, between ${after} and ${before}.`,
-    )
+    const where = after === before ? `two competitions in ${after}` : `${after} and ${before}`
+    sentences.push(`The longest break was ${plural(pause.weeks, 'week')}, between ${where}.`)
   }
   return sentences.join(' ')
 }

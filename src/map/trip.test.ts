@@ -59,6 +59,11 @@ test('leaves out a competition held in many places', () => {
   expect(planTrip(visits([null, null]), SIZE)).toBeNull()
 })
 
+test('draws nothing when the sentences leave no height for a map', () => {
+  expect(planTrip(competitions, { width: 667, height: 64 })).toBeNull()
+  expect(planTrip(competitions, { width: 667, height: 110 })!.scale.y).toBeGreaterThan(0)
+})
+
 function stop(city: string, x: number, y: number, isNew = true): Stop {
   return { city, x, y, isNew, along: 0 }
 }

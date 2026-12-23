@@ -7,6 +7,8 @@ type Competition = Wrapped['competitions'][number]
 const MARGIN = { side: 34, top: 20, bottom: 46 }
 /** A map of less than this many degrees could be without a single border or coast. */
 const LEAST_DEGREES = 4
+/** With less height than this between the margins, as on a phone on its side, nothing can be read. */
+const LEAST_ROOM = 40
 const LABEL = { letter: 9.5, height: 21, below: 13, edge: 8 }
 
 export interface Stop {
@@ -26,8 +28,11 @@ export interface Trip {
   origin: { x: number; y: number }
 }
 
-/** Fits the stops of a year into a map of this size. Null when no competition has a place. */
+/** Fits the stops of a year into a map of this size. Null when it has no room or no stops. */
 export function planTrip(competitions: Competition[], { width, height }: Size): Trip | null {
+  const room = height - MARGIN.top - MARGIN.bottom
+  if (room < LEAST_ROOM) return null
+
   const places = competitions.flatMap(({ city, lat, lon, new_place }) =>
     lat === null || lon === null ? [] : [{ city, lat, lon, isNew: new_place }],
   )
@@ -43,7 +48,7 @@ export function planTrip(competitions: Competition[], { width, height }: Size): 
   const shrink = Math.cos((((south + north) / 2) * Math.PI) / 180)
   const degree = Math.min(
     (width - 2 * MARGIN.side) / ((right - left) * shrink),
-    (height - MARGIN.top - MARGIN.bottom) / (north - south),
+    room / (north - south),
     Math.min(width, height) / LEAST_DEGREES,
   )
   const scale = { x: degree * shrink, y: degree }

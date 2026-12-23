@@ -184,7 +184,27 @@ it('has no journey in a year of one competition', () => {
 
 it('leaves a competition without one country out of the countries', () => {
   show(fullYear, ({ competitions }) => {
-    Object.assign(competitions[1], { lat: null, lon: null, country: 'Multiple Countries (Europe)' })
+    Object.assign(competitions[1], {
+      lat: null,
+      lon: null,
+      country: 'Multiple Countries (Asia)',
+      iso2: 'XA',
+    })
   })
   expect(text()).toContain('3 countries: Poland, Lithuania and Germany.')
+})
+
+it('counts the country of a competition held in many of its cities', () => {
+  show(fullYear, ({ competitions }) => {
+    Object.assign(competitions[1], { lat: null, lon: null, country: 'Kosovo', iso2: 'XK' })
+  })
+  expect(text()).toContain('4 countries: Poland, Kosovo, Lithuania and Germany.')
+})
+
+it('names a city once when the longest break was between two competitions in it', () => {
+  show(fullYear, ({ competitions, season }) => {
+    const { after, before } = season.longest_break!
+    competitions[before].city = competitions[after].city
+  })
+  expect(text()).toContain('The longest break was 7 weeks, between two competitions in Olsztyn.')
 })
