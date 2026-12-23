@@ -1,15 +1,16 @@
 # WCA Wrapped
 
 One competitor's year at World Cube Association competitions, on one page made for a phone.
-Sign in with a WCA account, type a name or a WCA ID, and read it from top to bottom.
+Sign in with a WCA account, open your year, and read it from top to bottom. The address of a year
+opens it for anybody else who signs in.
 
 A static React app. It has no server of its own:
 
 - the year comes from the `GET /api/wrapped/:personId/:year` endpoint of a
   [wca_db](https://github.com/maxidragon/wca_db) server, which computes everybody's year ahead of
   time from the WCA results export, and answers only to somebody who is signed in;
-- the search by name and the photos come from the public WCA API, and so does the group somebody
-  was in when the round of their best solve had several scrambles;
+- the photos come from the public WCA API, and so does the group somebody was in
+  when the round of their best solve had several scrambles;
 - signing in goes through the WCA. The wca_db server trades the code the WCA sends back for a
   session of its own, which the page keeps in `localStorage` and which opens nothing but years.
 

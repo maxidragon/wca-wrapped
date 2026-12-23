@@ -50,15 +50,14 @@ export function SignInPage({ login, expired }: SignInPageProps) {
           {expired && 'Your session has run out. '}
           {personId
             ? `Sign in with your WCA account to open the year of ${personId}.`
-            : 'Sign in with your WCA account to open anybody’s year at competitions.'}
+            : 'Sign in with your WCA account to see your year at competitions.'}
         </p>
         <button type="button" className="button" aria-disabled={waiting} onClick={signIn}>
           Sign in with WCA
         </button>
-        <p className="search-message" role="status">
+        <p className="sign-in-message" role="status">
           {message(state)}
         </p>
-        <p className="start-note">This page only gets to see your public WCA profile.</p>
       </Face>
       <Timer />
     </main>

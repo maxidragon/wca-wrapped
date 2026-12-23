@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countryInText, nameLines, ordinal, plural, regionName, times } from './words.ts'
+import { countryInText, nameLines, ordinal, plural, times } from './words.ts'
 
 it('counts in the singular only for one', () => {
   expect([0, 1, 2, 1200].map((count) => plural(count, 'solve'))).toEqual([
@@ -19,11 +19,6 @@ describe('nameLines', () => {
   it('shares out a longer name so that the longest line is as short as it can be', () => {
     expect(nameLines('Ida de la Torre Norvell')).toEqual(['Ida de', 'la Torre', 'Norvell'])
   })
-})
-
-it('does not name the codes the WCA made up for several countries', () => {
-  expect(regionName('CZ')).toBe('Czechia')
-  expect(regionName('XE')).toBeNull()
 })
 
 it('counts and orders in words', () => {

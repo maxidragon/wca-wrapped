@@ -70,10 +70,3 @@ export function nameLines(name: string): string[] {
 function longest(lines: string[]): number {
   return Math.max(...lines.map((line) => line.length))
 }
-
-const REGIONS = new Intl.DisplayNames(['en'], { type: 'region', fallback: 'none' })
-
-/** Null for the WCA's own codes, such as the one for competitions in several countries. */
-export function regionName(iso2: string): string | null {
-  return REGIONS.of(iso2) ?? null
-}

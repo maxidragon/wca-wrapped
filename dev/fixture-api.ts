@@ -13,8 +13,8 @@ const LOGIN = JSON.stringify({
 
 /**
  * Stands in for the wca_db endpoint, and for signing in at the WCA, in `npm run dev` and
- * `npm run preview`, so the app runs without a wca_db server. The search, the photos and the
- * WCIFs still come from the WCA. Everybody in `fixtures/` is invented. Nothing of this is part of a build.
+ * `npm run preview`, so the app runs without a wca_db server. The photos and the WCIFs
+ * still come from the WCA. Everybody in `fixtures/` is invented. Nothing of this is part of a build.
  */
 export function fixtureApi(): Plugin {
   return {
