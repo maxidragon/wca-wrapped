@@ -93,7 +93,6 @@ function Part({ role, color, work, person, opening }: PartProps) {
               work.with.length > TOP
                 ? `The ${TOP} people you ${role} with the most.`
                 : `Everyone you ${role} with.`,
-            note: 'By the comps you did together.',
             ...beat,
           },
         ],

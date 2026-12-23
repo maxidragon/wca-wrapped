@@ -122,7 +122,6 @@ function companionsTop(together: Companion[]): Scene[] {
       beats: [
         {
           text: `The ${together.length} people you saw the most.`,
-          note: 'By the comps you were both at.',
           value: String(competitions),
           label: `comps with ${name}`,
         },
@@ -203,7 +202,6 @@ function rivalsTop(rivals: Rival[]): Scene[] {
       beats: [
         {
           text: `The ${rivals.length} people who were hardest to beat.`,
-          note: 'Rounds they beat you in, out of all you had together.',
           value: String(behind),
           label: `rounds lost to ${name}`,
         },

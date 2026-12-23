@@ -87,8 +87,7 @@ function climbsScene(climbs: Climb[]): Scene {
   return {
     beats: [
       {
-        text: `Your ${top.length} best climbs of the year.`,
-        note: 'World ranks, then and now.',
+        text: `Your ${top.length} best climbs in the world ranking.`,
         value: String(result.world.now),
         label: `world rank, ${resultName(result.event, result.type)}`,
       },

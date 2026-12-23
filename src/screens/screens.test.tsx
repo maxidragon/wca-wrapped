@@ -571,12 +571,12 @@ it('makes no top of one person', () => {
 
 it('lists the largest climbs, each event once', () => {
   show(fullYear)
-  const top = topOf('Your 5 best climbs of the year.')
+  const top = topOf('Your 5 best climbs in the world ranking.')
   expect(top).toHaveLength(5)
   expect(top[0]).toBe('1 OH singlewas 345th 107th')
   const events = top.map((row) => row.split(' ')[1])
   expect(new Set(events).size).toBe(5)
-  const [icon] = pictureOf('Your 5 best climbs of the year.').querySelectorAll('.cubing-icon')
+  const [icon] = pictureOf('Your 5 best climbs in the world ranking.').querySelectorAll('.cubing-icon')
   expect(icon.classList).toContain('event-333oh')
 })
 
