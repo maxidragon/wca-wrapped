@@ -23,8 +23,9 @@ const LEFT = 64
 const WIDTH = PICTURE.width - 2 * LEFT
 const MIDDLE = PICTURE.width / 2
 const MONTHS_IN_ROW = 6
-// A line leaves room for the tail of a "g" above it or for the dot on its own "Ż".
-const HEADING = { top: 110, bottom: 950, largest: 330, line: 0.96 }
+// `first`, `line` and `gap` are shares of the font size: how far down the first line stands,
+// the least distance between two lines, and what stays free between their letters.
+const HEADING = { top: 110, bottom: 950, largest: 330, first: 0.72, line: 0.82, gap: 0.05 }
 const MONTHS = { bottom: 1370, largest: 145, name: 60 }
 const TIMER = { top: 1480, height: 300 }
 
@@ -65,17 +66,26 @@ function summary({ competitions, totals, records }: Wrapped): string {
 function drawHeading(context: Context, lines: string[]): number {
   context.textAlign = 'left'
   context.font = font(850, 100, 'ultra-condensed')
-  const widest = Math.max(...lines.map((line) => context.measureText(line).width))
+  const measured = lines.map((line) => context.measureText(line))
+  const widest = Math.max(...measured.map(({ width }) => width))
+  const baselines = [HEADING.first]
+  for (let index = 1; index < lines.length; index++) {
+    // The tail of a "g" may stand right above the dot of a "Ż".
+    const letters =
+      measured[index - 1].actualBoundingBoxDescent + measured[index].actualBoundingBoxAscent
+    baselines.push(baselines[index - 1] + Math.max(HEADING.line, letters / 100 + HEADING.gap))
+  }
+  const height = baselines[baselines.length - 1] + HEADING.line - HEADING.first
   const size = Math.min(
     HEADING.largest,
     (100 * WIDTH) / widest,
-    (HEADING.bottom - HEADING.top) / (lines.length * HEADING.line),
+    (HEADING.bottom - HEADING.top) / height,
   )
   context.font = font(850, size, 'ultra-condensed')
   lines.forEach((line, index) =>
-    context.fillText(line, LEFT, HEADING.top + size * (0.72 + index * HEADING.line)),
+    context.fillText(line, LEFT, HEADING.top + size * baselines[index]),
   )
-  return HEADING.top + size * lines.length * HEADING.line
+  return HEADING.top + size * height
 }
 
 function drawMonths(

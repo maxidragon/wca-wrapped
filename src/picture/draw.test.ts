@@ -11,6 +11,11 @@ interface Written {
   size: number
 }
 
+/** How far the letters of the heading reach up and down, as shares of the font size. */
+const PLAIN = 0.7
+const DOTTED = 0.88
+const TAIL = 0.21
+
 /** Draws a year on a canvas where every character is half as wide as it is tall. */
 function draw(change: (wrapped: Wrapped) => void = () => {}): Written[] {
   const { wrapped } = WrappedResponse.parse(structuredClone(fullYear))
@@ -18,7 +23,11 @@ function draw(change: (wrapped: Wrapped) => void = () => {}): Written[] {
   const written: Written[] = []
   const known = {
     font: '',
-    measureText: (text: string) => ({ width: (text.length * fontSize(known.font)) / 2 }),
+    measureText: (text: string) => ({
+      width: (text.length * fontSize(known.font)) / 2,
+      actualBoundingBoxAscent: (text.includes('Ż') ? DOTTED : PLAIN) * fontSize(known.font),
+      actualBoundingBoxDescent: (text.includes('g') ? TAIL : 0) * fontSize(known.font),
+    }),
     fillText: (text: string, x: number, y: number) =>
       written.push({
         // A number and its unit are kept together by a no-break space.
@@ -58,11 +67,10 @@ it('makes a long name fit', () => {
 
 it('keeps the tails of one line of the heading off the next', () => {
   const [first, second, year] = draw(({ person }) => {
-    person.name = 'Jędrzej Żyg'
+    person.name = 'Igor Żyg'
   })
-  // In this font a tail reaches 0.21 of the size down, a digit 0.69 up and a "Ż" 0.9 up.
-  expect(second.y - first.y).toBeGreaterThan(0.9 * first.size)
-  expect(year.y - second.y).toBeGreaterThan(0.9 * second.size)
+  expect(second.y - first.y).toBeGreaterThan((TAIL + DOTTED) * first.size)
+  expect(year.y - second.y).toBeGreaterThan((TAIL + PLAIN) * second.size)
 })
 
 it('counts competitions where no attempt has a time', () => {
