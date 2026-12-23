@@ -1,159 +1,139 @@
-import { useEffect, useRef, useState } from 'react'
-import { Face } from '../page/Face.tsx'
+import { Face, Reveal } from '../page/Face.tsx'
+import { Figure } from '../page/Figure.tsx'
 import { Intro } from '../page/Intro.tsx'
-import { Row, Rows } from '../page/Rows.tsx'
 import { Swap } from '../page/Swap.tsx'
-import { fullDate } from '../text/dates.ts'
-import { averageName, eventName, shortEventName } from '../text/events.ts'
-import { formatResult } from '../text/result.ts'
+import { day } from '../text/dates.ts'
+import { shortEventName } from '../text/events.ts'
+import { formatResult, resultName } from '../text/result.ts'
 import { countryInText, number, ordinal, plural } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
 
 type Result = Wrapped['ranks']['results'][number]
-type Rank = Result['world']
-type Competitions = Wrapped['competitions']
 
-const ROWS_AT_FIRST = 6
+/** More world records than this are a list. */
+const MOST_RECORDS = 3
 
 export function Ranks({ wrapped }: { wrapped: Wrapped }) {
   const { ranks, competitions, person } = wrapped
-  const { results, week, world_records: records } = ranks
-  if (results.length === 0) return <OnlyWorldRecords wrapped={wrapped} />
-
-  // Somebody ranked for the first time has nothing to compare with.
-  const headline = results.find(({ world }) => world.before !== null) ?? results[0]
-  const { before, now } = headline.world
-  const result = resultName(headline, shortEventName)
-  const someFell = results.some(({ world }) => world.before !== null && world.now > world.before)
+  const { week, world_records: records } = ranks
+  const result = headline(ranks.results)
+  const country = countryInText(person.country)
   return (
     <>
-      {before !== null && (
-        <Intro
+      {result && <RankIntro result={result} country={country} year={wrapped.year} />}
+      {week && (
+        <Face
           color="yellow"
-          beats={[
-            {
-              text: 'Meanwhile, the rest of the world was practising too',
-              value: String(before),
-              label: 'world rank when the year began',
-            },
-          ]}
+          beat={{
+            value: formatResult(week.event, 'single', week.value),
+            label: `${shortEventName(week.event)} single, ${competitions[week.competition].city}`,
+          }}
         >
-          <Swap before={number(before)} />
-        </Intro>
+          <Reveal>
+            <Figure value={formatResult(week.event, 'single', week.value)}>
+              the fastest {shortEventName(week.event)} single from {country} that week
+            </Figure>
+          </Reveal>
+          <p className="lead">
+            {competitions[week.competition].name}, {day(competitions[week.competition].start)}.
+          </p>
+          {records.length > 0 && (
+            <Reveal end>
+              <h3>{recordsHeading(records.length)}</h3>
+              <WorldRecords wrapped={wrapped} />
+            </Reveal>
+          )}
+        </Face>
       )}
-      <Face color="yellow" beat={{ value: String(now), label: `world rank, ${result}` }}>
-        <h2>
-          {rankHeading(headline.world)} in {result}
-        </h2>
-        <p>
-          World rank, {before === null ? 'now' : 'end of last year and now'}.
-          {someFell && ' A rank can fall without a slower time: others got faster.'}
-        </p>
-        <RankRows results={results} country={person.country} />
-        {week && (
-          <>
-            <h3>{weekHeading(person.country)}</h3>
-            <p>{weekText(week, competitions, person.country)}</p>
-          </>
-        )}
-        {records.length > 0 && (
-          <>
-            <h3>{recordsHeading(records.length)}</h3>
-            <WorldRecords wrapped={wrapped} />
-          </>
-        )}
-      </Face>
+      {!week && records.length > 0 && (
+        <Face
+          color="yellow"
+          beat={{
+            value: String(records.length),
+            label: records.length === 1 ? 'world record seen' : 'world records seen',
+          }}
+        >
+          <h2>{recordsHeading(records.length)}</h2>
+          <WorldRecords wrapped={wrapped} />
+        </Face>
+      )}
     </>
   )
 }
 
-/** Without one successful solve there is no rank, but there can still be a record seen. */
-function OnlyWorldRecords({ wrapped }: { wrapped: Wrapped }) {
-  const count = wrapped.ranks.world_records.length
-  if (count === 0) return null
+/** The largest climb, as a share of the old rank. In a year without one, the best rank there is. */
+function headline(results: Result[]): Result | null {
+  const share = ({ world: { before, now } }: Result) => (before === null ? 1 : now / before)
+  const [climbed] = results.filter((result) => share(result) < 1).sort((a, b) => share(a) - share(b))
+  return climbed ?? [...results].sort((a, b) => a.world.now - b.world.now).at(0) ?? null
+}
+
+interface RankIntroProps {
+  result: Result
+  /** As a sentence names it. */
+  country: string
+  year: number
+}
+
+function RankIntro({ result, country, year }: RankIntroProps) {
+  const name = resultName(result.event, result.type)
+  const { before, now } = result.world
+  const label = `world rank, ${name}`
+  if (before === null || before <= now) {
+    return (
+      <Intro
+        color="yellow"
+        beats={[
+          {
+            text: `Your world rank in ${name}`,
+            note: `In ${country} you’re ${ordinal(result.country.now)}.`,
+            value: String(now),
+            label,
+          },
+        ]}
+      >
+        <Swap before={number(now)} />
+      </Intro>
+    )
+  }
   return (
-    <Face
+    <Intro
       color="yellow"
-      beat={{ value: String(count), label: count === 1 ? 'world record seen' : 'world records seen' }}
+      beats={[
+        {
+          text: `Your world rank in ${name} at the end of ${year - 1}`,
+          value: String(before),
+          label: `world rank in ${year - 1}`,
+        },
+        {
+          text: `You’ve moved up ${plural(before - now, 'place')}`,
+          note: inCountry(result.country, country),
+          value: String(now),
+          label,
+        },
+      ]}
     >
-      <h2>{recordsHeading(count)}</h2>
-      <WorldRecords wrapped={wrapped} />
-    </Face>
+      <Swap before={number(before)} after={number(now)} />
+    </Intro>
   )
 }
 
-function rankHeading({ before, now }: Rank): string {
-  if (before === null) return `${ordinal(now)} in the world`
-  if (before === now) return `Still ${ordinal(now)} in the world`
-  return `${now < before ? 'Up' : 'Down'} ${plural(Math.abs(before - now), 'place')} in the world`
-}
-
-function RankRows({ results, country }: { results: Result[]; country: string }) {
-  const [all, setAll] = useState(false)
-  const firstAdded = useRef<HTMLLIElement>(null)
-  useEffect(() => {
-    // The button that had the focus is gone.
-    if (all) firstAdded.current?.focus({ preventScroll: true })
-  }, [all])
-  const shown = all ? results : results.slice(0, ROWS_AT_FIRST)
-  return (
-    <>
-      <Rows>
-        {shown.map((result, index) => (
-          <Row
-            key={`${result.event} ${result.type}`}
-            label={resultName(result, eventName)}
-            value={change(result.world)}
-            ref={index === ROWS_AT_FIRST ? firstAdded : undefined}
-          >
-            {result.world.before === null && 'First result. '}
-            {country} {change(result.country)}
-          </Row>
-        ))}
-      </Rows>
-      {!all && results.length > ROWS_AT_FIRST && (
-        <button type="button" className="show-all" onClick={() => setAll(true)}>
-          Show all {results.length}
-        </button>
-      )}
-    </>
-  )
-}
-
-function resultName({ event, type }: Result, name: (event: string) => string): string {
-  return `${name(event)} ${type === 'single' ? 'single' : averageName(event).toLowerCase()}`
-}
-
-function change({ before, now }: Rank): string {
-  return before === null || before === now ? number(now) : `${number(before)} → ${number(now)}`
-}
-
-function weekHeading(country: string): string {
-  return `Fastest from ${countryInText(country)} that week`
-}
-
-function weekText(
-  { competition, event, value }: NonNullable<Wrapped['ranks']['week']>,
-  competitions: Competitions,
-  country: string,
-): string {
-  const { city, start } = competitions[competition]
-  return `${eventName(event)}, ${formatResult(event, 'single', value)} in ${city}, ${fullDate(start)}. Nobody else from ${countryInText(country)} had a faster official single from Monday to Sunday.`
+function inCountry({ before, now }: Result['country'], country: string): string {
+  const rank = `In ${country} you’re ${ordinal(now)}`
+  return before !== null && now < before ? `${rank}, up from ${ordinal(before)}.` : `${rank}.`
 }
 
 function recordsHeading(count: number): string {
-  return count === 1 ? 'There for a world record' : `There for ${count} world records`
+  return count === 1 ? 'You saw a world record' : `You saw ${count} world records`
 }
 
 function WorldRecords({ wrapped: { ranks, competitions } }: { wrapped: Wrapped }) {
-  return ranks.world_records.map(({ competition, event, type, value, name }) => {
-    const { name: at, start } = competitions[competition]
-    const kind = type === 'single' ? 'single' : averageName(event).toLowerCase()
-    return (
-      <p key={`${competition} ${event} ${type} ${value} ${name}`}>
-        {eventName(event)} {kind}, {formatResult(event, type, value)} by {name}, {at},{' '}
-        {fullDate(start)}.
+  return ranks.world_records
+    .slice(0, MOST_RECORDS)
+    .map(({ competition, event, type, value, name }) => (
+      <p className="lead" key={`${competition} ${event} ${type} ${value} ${name}`}>
+        {name} set the {resultName(event, type)} record of {formatResult(event, type, value)} at{' '}
+        {competitions[competition].name}.
       </p>
-    )
-  })
+    ))
 }

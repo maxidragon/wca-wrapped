@@ -4,7 +4,6 @@
   overflow-wrap: anywhere;
   gap: 12px;
   max-width: 420px;
-  margin: 0 0 18px;
 }
 
 .pair figure {
@@ -19,8 +18,20 @@
 }
 
 .pair figcaption {
-  margin-top: 7px;
+  margin-top: 8px;
+  font-size: 18px;
   font-weight: 650;
+  line-height: 1.2;
+}
+
+.pair figcaption b {
+  display: block;
+  margin-top: 4px;
+  font-size: clamp(84px, 27vw, 130px);
+  font-stretch: 62%;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  line-height: 0.88;
 }
 
 .pair.unseen figure {
@@ -30,4 +41,10 @@
 
 .pair.unseen figure + figure {
   transform: translateX(40%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pair figure {
+    transition: none;
+  }
 }

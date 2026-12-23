@@ -1,66 +1,45 @@
 import { Face } from '../page/Face.tsx'
-import { Intro } from '../page/Intro.tsx'
-import { Row, Rows } from '../page/Rows.tsx'
-import { day } from '../text/dates.ts'
-import { list, times } from '../text/words.ts'
-import type { Beat } from '../timer/beat.ts'
+import { Figure } from '../page/Figure.tsx'
+import { list, noun, number, plural } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
 import { Pair } from './Pair.tsx'
 
 type Delegations = NonNullable<Wrapped['delegated']>
 
+/** More names than this are a list. */
+const MOST_NAMES = 3
+
 /** The competitions the person was a Delegate of, and with whom. */
 export function Delegated({ wrapped }: { wrapped: Wrapped }) {
   const { delegated, person } = wrapped
   if (!delegated) return null
-  const { competitions, with: others } = delegated
-  const count = competitions.length
-  const beat: Beat = {
-    value: String(count),
-    label: count === 1 ? 'competition delegated' : 'competitions delegated',
-  }
-  const text =
-    wrapped.competitions.length > 0
-      ? `And ${times(count)} you were there as the Delegate`
-      : `You were there as the Delegate ${times(count)}`
-  const [closest, ...rest] = others
+  const count = delegated.competitions.length
+  const label = noun(count, 'competition')
+  const [closest, ...others] = delegated.with
   return (
-    <>
-      <Intro
-        color="green"
-        beats={[{ text, ...beat }]}
-      />
-      <Face color="green" beat={beat}>
-        <h2>{heading(delegated)}</h2>
-        {closest && <Pair people={[person, closest]} />}
-        {rest.length > 0 && (
-          <>
-            <h3>Other co-Delegates</h3>
-            <Rows>
-              {rest.map(({ id, name, competitions }) => (
-                <Row key={id} label={name} value={competitions} />
-              ))}
-            </Rows>
-          </>
-        )}
-        <h3>Where</h3>
-        <Rows>
-          {competitions.map(({ id, name, city, start, with: names }) => (
-            <Row key={id} label={city} value={day(start)}>
-              {name}.{names.length > 0 && ` With ${list(names)}.`}
-            </Row>
-          ))}
-        </Rows>
-      </Face>
-    </>
+    <Face color="green" beat={{ value: String(count), label: `${label} delegated` }}>
+      <Figure value={number(count)}>{label} you delegated</Figure>
+      {closest && (
+        <>
+          <Pair people={[person, closest]} />
+          <p className="lead">
+            {withClosest(delegated)}
+            {others.length > 0 && ` You also worked with ${names(others.map(({ name }) => name))}.`}
+          </p>
+        </>
+      )}
+    </Face>
   )
 }
 
-function heading({ competitions, with: [closest] }: Delegations): string {
-  const count = competitions.length
-  if (!closest) return `Delegated ${times(count)}`
-  if (count === 1) return `Delegated once, with ${closest.name}`
-  const all = count === 2 ? 'both' : 'all'
-  const shared = closest.competitions === count ? all : closest.competitions
-  return `${count} delegated, ${shared} with ${closest.name}`
+function withClosest({ competitions, with: [{ name, competitions: shared }] }: Delegations): string {
+  if (competitions.length === 1) return `${name} was there with you.`
+  if (shared === competitions.length) return `${name} was there every time.`
+  return `${name} was there for ${number(shared)} of them.`
+}
+
+function names(all: string[]): string {
+  // One more name takes no more room than "1 other".
+  if (all.length <= MOST_NAMES + 1) return list(all)
+  return list([...all.slice(0, MOST_NAMES), plural(all.length - MOST_NAMES, 'other')])
 }

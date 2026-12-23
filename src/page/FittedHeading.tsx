@@ -2,6 +2,8 @@ import { Fragment, useLayoutEffect, useRef } from 'react'
 
 const MEASURED_AT = 100
 const LARGEST = 210
+/** The most of the window's height that the heading takes. */
+const HEIGHT = 0.5
 const FONT = `850 ${MEASURED_AT}px "Archivo Variable"`
 
 interface FittedHeadingProps {
@@ -10,7 +12,7 @@ interface FittedHeadingProps {
   maxWidth?: number
 }
 
-/** A heading in the size at which its longest line fills the column. */
+/** A heading in the size at which its longest line fills the column, unless it gets too high. */
 export function FittedHeading({ lines, maxWidth = Infinity }: FittedHeadingProps) {
   const ref = useRef<HTMLHeadingElement>(null)
   const text = lines.join('\n')
@@ -52,8 +54,13 @@ export function FittedHeading({ lines, maxWidth = Infinity }: FittedHeadingProps
 function fit(heading: HTMLHeadingElement, width: number): void {
   heading.style.width = 'max-content'
   heading.style.fontSize = `${MEASURED_AT}px`
-  const measured = heading.getBoundingClientRect().width
+  const measured = heading.getBoundingClientRect()
   heading.style.width = ''
-  if (measured === 0) return
-  heading.style.fontSize = `${Math.min(LARGEST, (MEASURED_AT * width) / measured)}px`
+  if (measured.width === 0) return
+  const size = Math.min(
+    LARGEST,
+    (MEASURED_AT * width) / measured.width,
+    (MEASURED_AT * HEIGHT * window.innerHeight) / measured.height,
+  )
+  heading.style.fontSize = `${size}px`
 }

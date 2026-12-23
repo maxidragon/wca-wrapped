@@ -9,8 +9,8 @@
 }
 
 .trip-land {
-  fill: #dfe3e1;
-  stroke: #fff;
+  fill: var(--land);
+  stroke: var(--white);
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
   transition: fill 0.4s;
@@ -19,7 +19,7 @@
 .trip-route {
   fill: none;
   stroke: var(--black);
-  stroke-width: 3;
+  stroke-width: 1.75;
   stroke-linejoin: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
@@ -27,7 +27,7 @@
 
 .trip rect {
   fill: var(--black);
-  stroke: #fff;
+  stroke: var(--white);
   stroke-width: 2;
   transform: scale(0);
   transform-box: fill-box;
@@ -39,7 +39,7 @@
   font-weight: 750;
   text-anchor: middle;
   fill: var(--black);
-  stroke: #fff;
+  stroke: var(--white);
   stroke-width: 4px;
   stroke-linejoin: round;
   paint-order: stroke;
@@ -56,6 +56,11 @@
   transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) calc(0.4s + var(--along) * 2.1s);
 }
 
+.trip--route text {
+  opacity: 1;
+  transition: opacity 0.3s calc(0.5s + var(--along) * 2.1s);
+}
+
 .trip--places .trip-route {
   stroke-dashoffset: 0;
   opacity: 0.18;
@@ -63,15 +68,18 @@
 }
 
 .trip--places rect {
-  transform: scale(0.6);
+  opacity: 0.3;
+  transform: scale(0.7);
   transition:
+    opacity 0.4s,
     transform 0.4s,
     fill 0.3s;
 }
 
-.trip--places .trip-new {
+.trip--places rect.trip-new {
   --wait: calc(0.3s + var(--along) * 0.9s);
-  fill: #0046ad;
+  fill: var(--blue);
+  opacity: 1;
   transform: scale(1.35);
   transition:
     transform 0.5s cubic-bezier(0.3, 1.7, 0.5, 1) var(--wait),
@@ -79,11 +87,14 @@
 }
 
 .trip--places text {
+  transition: opacity 0.3s;
+}
+
+.trip--places text.trip-new {
   opacity: 1;
-  transition: opacity 0.3s calc(0.5s + var(--along) * 0.9s);
 }
 
 .trip--places .trip-land--new {
-  fill: #ffd500;
+  fill: var(--yellow);
   transition: fill 0.5s 1.3s;
 }

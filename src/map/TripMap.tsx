@@ -9,6 +9,8 @@ import './trip-map.css'
 /** The outlines are written in hundredths of a degree. */
 const PATH_UNIT = 100
 const SQUARE = 16
+/** How far the way between two stops is from a straight line, as a share of its length. */
+const BEND = 0.16
 const PHASES = ['route', 'places']
 
 interface TripMapProps {
@@ -17,21 +19,21 @@ interface TripMapProps {
   newCountries: string[]
 }
 
-/** The way from each competition to the next, and then the names of the new places. */
+/** The way from each competition to the next, and then the places that were new. */
 export function TripMap({ competitions, newCountries }: TripMapProps) {
   const [ref, size] = useSize<HTMLDivElement>()
   const phase = PHASES[useStageStep()] ?? 'empty'
   const land = useLand()
   const trip = size.width > 0 && size.height > 0 ? planTrip(competitions, size) : null
   return (
-    <div ref={ref} className={`trip trip--${phase}`}>
+    <div ref={ref} className={`trip trip--${phase}`} aria-hidden="true">
       {trip && (
         <svg width={size.width} height={size.height}>
           <Countries land={land} trip={trip} size={size} newCountries={newCountries} />
           <path
             className="trip-route"
             pathLength={1}
-            d={`M${trip.stops.map(({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}`}
+            d={route(trip.stops)}
           />
           {newLast(trip.stops).map(({ x, y, isNew, along }, index) => (
             <rect
@@ -45,8 +47,14 @@ export function TripMap({ competitions, newCountries }: TripMapProps) {
               style={{ '--along': along } as CSSProperties}
             />
           ))}
-          {placeLabels(trip.stops, size.width).map(({ text, x, y, along }, index) => (
-            <text key={index} x={x} y={y} style={{ '--along': along } as CSSProperties}>
+          {placeLabels(trip.stops, size.width).map(({ text, x, y, along, isNew }, index) => (
+            <text
+              key={index}
+              className={isNew ? 'trip-new' : undefined}
+              x={x}
+              y={y}
+              style={{ '--along': along } as CSSProperties}
+            >
               {text}
             </text>
           ))}
@@ -54,6 +62,21 @@ export function TripMap({ competitions, newCountries }: TripMapProps) {
       )}
     </div>
   )
+}
+
+/** Bent a little, so that the way there and the way back are two lines. */
+function route(stops: Stop[]): string {
+  const [first, ...others] = stops
+  const point = (x: number, y: number) => `${x.toFixed(1)} ${y.toFixed(1)}`
+  const bends = others.map(({ x, y }, index) => {
+    const from = stops[index]
+    const middle = point(
+      (from.x + x) / 2 + (y - from.y) * BEND,
+      (from.y + y) / 2 - (x - from.x) * BEND,
+    )
+    return `Q${middle} ${point(x, y)}`
+  })
+  return `M${point(first.x, first.y)}${bends.join('')}`
 }
 
 /** What comes later covers what is under it, and a later visit must not cover a new place. */

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { FaceColor } from '../page/Face.tsx'
+import { Face, type FaceColor } from '../page/Face.tsx'
 import type { Wrapped } from '../wrapped/format.ts'
 import { drawPicture, PICTURE } from './draw.ts'
 import { sharePicture, sharesPictures } from './share.ts'
@@ -39,8 +39,8 @@ export function TakeWithYou({ wrapped }: { wrapped: Wrapped }) {
   }
 
   return (
-    <>
-      <h3>Take it with you</h3>
+    <Face color="white" beat={{ value: String(wrapped.year), label: 'your year in one picture' }}>
+      <h2>Share your {wrapped.year}</h2>
       <canvas
         ref={canvas}
         className="picture"
@@ -64,6 +64,6 @@ export function TakeWithYou({ wrapped }: { wrapped: Wrapped }) {
       <button type="button" className="button" onClick={share}>
         {sharesPictures() ? 'Share picture' : 'Save picture'}
       </button>
-    </>
+    </Face>
   )
 }

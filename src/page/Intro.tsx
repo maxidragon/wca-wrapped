@@ -13,7 +13,8 @@ export interface IntroBeat extends Beat {
 interface IntroProps {
   color: FaceColor
   beats: IntroBeat[]
-  /** What moves to show the sentences. Its styles follow `data-step` of the stage. */
+  /** What moves to show the sentences. Its styles follow `data-step` of the stage. A picture hides
+   * itself from screen readers. */
   children?: ReactNode
 }
 
@@ -43,7 +44,7 @@ export function Intro({ color, beats, children }: IntroProps) {
             ))}
           </div>
           {children && (
-            <div className="prop" aria-hidden="true">
+            <div className="prop">
               <StageStep value={step}>{children}</StageStep>
             </div>
           )}

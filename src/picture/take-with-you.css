@@ -1,9 +1,9 @@
 .picture {
   display: block;
-  width: min(100%, 300px);
+  width: min(100%, min(260px, 46svh * 0.5625));
   height: auto;
   border-radius: 6px;
-  outline: 1px solid #cfd4d3;
+  outline: 1px solid var(--edge);
 }
 
 .picture-colors {
@@ -17,7 +17,7 @@
   flex: 1;
   height: 48px;
   padding: 0;
-  border: 1px solid #8a918f;
+  border: 1px solid var(--edge-strong);
   border-radius: 8px;
   background: var(--face);
 }

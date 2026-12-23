@@ -32,27 +32,27 @@
 }
 
 .sticker--U {
-  background: #fff;
+  background: var(--white);
 }
 
 .sticker--D {
-  background: #ffd500;
+  background: var(--yellow);
 }
 
 .sticker--F {
-  background: #009b48;
+  background: var(--green);
 }
 
 .sticker--B {
-  background: #0046ad;
+  background: var(--blue);
 }
 
 .sticker--R {
-  background: #b71234;
+  background: var(--red);
 }
 
 .sticker--L {
-  background: #ff5800;
+  background: var(--orange);
 }
 
 .twisty-scene {

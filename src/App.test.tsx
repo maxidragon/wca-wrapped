@@ -36,13 +36,17 @@ it('greets the person who is signed in by their first name, and opens their year
 
   expect(await screen.findByRole('heading', { name: 'Ida Norvell 2026' })).toBeTruthy()
   expect(fetchMock.mock.calls[0][0]).toBe('/api/wrapped/2017XMPL01/2026')
-  expect(screen.getByText(/^11 competitions, 84 rounds, 420 solves\. 38 finals/)).toBeTruthy()
-  expect(screen.getByText('As of 22 December 2026.')).toBeTruthy()
+  expect(screen.getAllByRole('listitem').slice(0, 3).map(({ textContent }) => textContent)).toEqual([
+    '11 competitions',
+    '420 solves',
+    '18 podiums',
+  ])
+  expect(screen.getByText('Results up to 22 December 2026.')).toBeTruthy()
   expect(document.title).toBe('Ida Norvell 2026 · WCA Wrapped')
   // Without a layout every part is at the top, so the timer is at the last one.
   expect(document.querySelector('[data-beat]')?.getAttribute('data-beat')).toBe('1:29:04')
   const timer = within(screen.getByRole('group', { name: 'Move through the page' }))
-  expect(timer.getByText('4993')).toBeTruthy()
+  expect(timer.getByText('2026')).toBeTruthy()
 })
 
 it('offers no year to somebody without a WCA ID', () => {
@@ -63,8 +67,10 @@ it('counts delegated competitions for a Delegate who did not compete', async () 
   answer(delegateOnly)
   open('/2012XMPD01/2026')
 
-  expect(await screen.findByText('Delegated 13 competitions.')).toBeTruthy()
-  expect(screen.queryByText('Competitions each month')).toBeNull()
+  await screen.findByRole('heading', { name: 'Nils Harrow 2026' })
+  expect(screen.getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual([
+    '13 competitions delegated',
+  ])
 })
 
 it('names the last competition of somebody without a year', async () => {
@@ -136,7 +142,7 @@ it('leaves out the date of the export once the year is over', async () => {
   answer({ ...year, exported_at: '2027-01-10 00:00:15' })
   open('/2017XMPL01/2026')
   await screen.findByRole('heading', { name: 'Ida Norvell 2026' })
-  expect(screen.queryByText(/^As of/)).toBeNull()
+  expect(screen.queryByText(/^Results up to/)).toBeNull()
 })
 
 it('asks for the year with the session of the person who is signed in', async () => {

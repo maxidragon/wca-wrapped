@@ -1,7 +1,7 @@
 .credits {
   /* The bottom leaves room for the timer. */
-  padding: 26px 20px 150px;
-  background: #fff;
+  padding: 24px 20px 140px;
+  background: var(--white);
   font-size: 14px;
 }
 

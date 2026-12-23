@@ -41,6 +41,7 @@ export function TimesWall({ event, values, marked, mode }: TimesWallProps) {
     <div
       ref={ref}
       className={`times-wall times-wall--${mode}`}
+      aria-hidden="true"
       style={{
         gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
         lineHeight: `${line}px`,

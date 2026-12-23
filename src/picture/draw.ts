@@ -1,10 +1,9 @@
 import type { FaceColor } from '../page/Face.tsx'
 import { shortEventName } from '../text/events.ts'
 import { formatTime } from '../text/result.ts'
-import { nameLines, plural } from '../text/words.ts'
+import { nameLines, noun, number } from '../text/words.ts'
 import { layOut } from '../timer/segments.ts'
 import type { Wrapped } from '../wrapped/format.ts'
-import { competitionsPerMonth } from '../wrapped/months.ts'
 
 /** The size of a story on a phone. */
 export const PICTURE = { width: 1080, height: 1920 }
@@ -22,11 +21,11 @@ const FACES: Record<FaceColor, { face: string; ink: string }> = {
 const LEFT = 64
 const WIDTH = PICTURE.width - 2 * LEFT
 const MIDDLE = PICTURE.width / 2
-const MONTHS_IN_ROW = 6
 // `first`, `line` and `gap` are shares of the font size: how far down the first line stands,
 // the least distance between two lines, and what stays free between their letters.
 const HEADING = { top: 110, bottom: 950, largest: 330, first: 0.72, line: 0.82, gap: 0.05 }
-const MONTHS = { bottom: 1370, largest: 145, name: 60 }
+// `digit` is how high a digit is as a share of the font size, `label` what a row needs besides it.
+const STATS = { above: 60, bottom: 1440, largest: 230, digit: 0.7, label: 84 }
 const TIMER = { top: 1480, height: 300 }
 
 type Context = CanvasRenderingContext2D
@@ -45,21 +44,12 @@ export function drawPicture(context: Context, wrapped: Wrapped, color: FaceColor
     ...nameLines(wrapped.person.name),
     String(wrapped.year),
   ])
-  drawMonths(context, wrapped, headingBottom, FACES[color])
-  context.textAlign = 'left'
-  context.fillStyle = ink
-  drawFitted(context, summary(wrapped), { x: LEFT, y: 1440, size: 38, weight: 550, width: WIDTH })
+  drawStats(context, wrapped, headingBottom)
   drawTimer(context, wrapped, color)
   context.textAlign = 'left'
   context.fillStyle = ink
   context.font = font(450, 28)
   context.fillText(`${wrapped.person.id}. Data: World Cube Association`, LEFT, 1850)
-}
-
-function summary({ competitions, totals, records }: Wrapped): string {
-  const parts = [plural(competitions.length, 'competition'), plural(totals.solves, 'solve')]
-  if (records.count > 0) parts.push(plural(records.count, 'personal record'))
-  return parts.join(', ')
 }
 
 /** Returns where the heading ends. */
@@ -90,28 +80,25 @@ function drawHeading(context: Context, lines: string[]): number {
   return HEADING.top + size * height
 }
 
-function drawMonths(
-  context: Context,
-  { competitions }: Wrapped,
-  headingBottom: number,
-  { face, ink }: { face: string; ink: string },
-): void {
-  const top = headingBottom + 50
-  const square = Math.min(MONTHS.largest, (MONTHS.bottom - top) / 2 - MONTHS.name)
-  context.textAlign = 'center'
-  competitionsPerMonth(competitions).forEach(({ name, count }, month) => {
-    const x = LEFT + ((month % MONTHS_IN_ROW) * (WIDTH - square)) / (MONTHS_IN_ROW - 1)
-    const y = top + Math.floor(month / MONTHS_IN_ROW) * (square + MONTHS.name)
-    context.fillStyle = ink
-    context.font = font(550, 30)
-    context.fillText(name.slice(0, 3), x + square / 2, y)
-    context.globalAlpha = count > 0 ? 1 : 0.16
-    fillBox(context, { x, y: y + 12, width: square, height: square, radius: square * 0.18 })
-    context.globalAlpha = 1
-    if (count === 0) return
-    context.fillStyle = face
-    context.font = font(800, square * 0.55, 'condensed')
-    context.fillText(String(count), x + square / 2, y + 12 + square * 0.7)
+/** What there was most of, two numbers in a row. */
+function drawStats(context: Context, wrapped: Wrapped, headingBottom: number): void {
+  const { competitions, totals, records } = wrapped
+  const shown = [
+    { count: competitions.length, name: 'competition' },
+    { count: totals.solves, name: 'solve' },
+    { count: records.count, name: 'personal record' },
+    { count: totals.podiums, name: 'podium' },
+  ].filter(({ count }) => count > 0)
+  const top = headingBottom + STATS.above
+  const row = (STATS.bottom - top) / Math.ceil(shown.length / 2)
+  const size = Math.min(STATS.largest, (row - STATS.label) / STATS.digit)
+  shown.forEach(({ count, name }, index) => {
+    const x = LEFT + (index % 2) * (WIDTH / 2)
+    const y = top + Math.floor(index / 2) * row + size * STATS.digit
+    const width = WIDTH / 2 - 30
+    context.font = font(850, size, 'ultra-condensed')
+    context.fillText(number(count), x, y)
+    drawFitted(context, noun(count, name), { x, y: y + 46, size: 38, weight: 600, width })
   })
 }
 
@@ -142,7 +129,7 @@ function headline({ best, competitions }: Wrapped): { value: string; label: stri
   // A year of failed attempts, or of Fewest Moves alone, has no time to show.
   if (!best) {
     const count = competitions.length
-    return { value: String(count), label: count === 1 ? 'competition' : 'competitions' }
+    return { value: String(count), label: noun(count, 'competition') }
   }
   const { city } = competitions[best.competition]
   return { value: formatTime(best.value), label: `best ${shortEventName(best.event)} single, ${city}` }

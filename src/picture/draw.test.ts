@@ -51,8 +51,8 @@ function fontSize(font: string): number {
 
 it('writes whose year it is, what was in it and the best single', () => {
   const texts = draw().map(({ text }) => text)
-  expect(texts).toEqual(expect.arrayContaining(['Ida', 'Norvell', '2026', 'Jan', 'Dec']))
-  expect(texts).toContain('11 competitions, 420 solves, 17 personal records')
+  expect(texts).toEqual(expect.arrayContaining(['Ida', 'Norvell', '2026']))
+  expect(texts.join(' ')).toContain('11 competitions 420 solves 17 personal records 18 podiums')
   expect(texts).toContain('best 3x3 single, Leipzig')
   expect(texts).toContain('2017XMPL01. Data: World Cube Association')
 })
@@ -71,6 +71,15 @@ it('keeps the tails of one line of the heading off the next', () => {
   })
   expect(second.y - first.y).toBeGreaterThan((TAIL + DOTTED) * first.size)
   expect(year.y - second.y).toBeGreaterThan((TAIL + PLAIN) * second.size)
+})
+
+it('leaves out what there was none of', () => {
+  const texts = draw((wrapped) => {
+    wrapped.records.count = 0
+    wrapped.totals.podiums = 1
+  }).map(({ text }) => text)
+  expect(texts.some((text) => text.startsWith('personal record'))).toBe(false)
+  expect(texts.join(' ')).toContain('420 solves 1 podium ')
 })
 
 it('counts competitions where no attempt has a time', () => {

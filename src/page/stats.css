@@ -1,0 +1,28 @@
+.stats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 20px;
+  font-size: 18px;
+  font-weight: 550;
+  line-height: 1.2;
+}
+
+.stats b {
+  display: block;
+  font-size: clamp(56px, 18vw, 96px);
+  font-stretch: 62%;
+  font-weight: 850;
+  letter-spacing: -0.015em;
+  line-height: 0.95;
+}
+
+@media (min-width: 700px) {
+  .stats {
+    justify-content: flex-start;
+    column-gap: 72px;
+  }
+}

@@ -1,4 +1,5 @@
 import { useTitle } from '../page/title.ts'
+import { TakeWithYou } from '../picture/TakeWithYou.tsx'
 import { Timer } from '../timer/Timer.tsx'
 import type { WrappedYear } from '../wrapped/format.ts'
 import { Best } from './Best.tsx'
@@ -31,7 +32,12 @@ export function WrappedPage({ year }: { year: WrappedYear }) {
         </>
       )}
       <Delegated wrapped={wrapped} />
-      {competed && <Season wrapped={wrapped} />}
+      {competed && (
+        <>
+          <Season wrapped={wrapped} />
+          <TakeWithYou wrapped={wrapped} />
+        </>
+      )}
       <Credits exportedAt={exported_at} />
       <Timer />
     </main>

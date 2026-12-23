@@ -46,7 +46,7 @@
 
 [data-step='0'] .times-wall--find .marked {
   background: var(--black);
-  color: #fff;
+  color: var(--white);
   transform: scale(1.25);
 }
 
