@@ -1,0 +1,60 @@
+import { useEffect, useState } from 'react'
+import { Navigate, useParams } from 'react-router-dom'
+import { readWcaId } from '../wca/id.ts'
+import { fetchWrapped, YEARS, type WrappedAnswer } from '../wrapped/api.ts'
+import { FailedPage } from './FailedPage.tsx'
+import { LoadingPage } from './LoadingPage.tsx'
+import { NothingPage } from './NothingPage.tsx'
+import { WrappedPage } from './WrappedPage.tsx'
+
+export function YearPage() {
+  const params = useParams()
+  const [attempt, setAttempt] = useState(0)
+  const id = readWcaId(params.personId ?? '')
+  const year = Number(params.year ?? YEARS[0])
+
+  if (id === null) return <Navigate to="/" replace />
+  if (!YEARS.includes(year)) return <Navigate to={`/${id}/${YEARS[0]}`} replace />
+  return (
+    <LoadedYear
+      key={`${id}/${year}/${attempt}`}
+      personId={id}
+      year={year}
+      onRetry={() => setAttempt(attempt + 1)}
+    />
+  )
+}
+
+interface LoadedYearProps {
+  personId: string
+  year: number
+  onRetry: () => void
+}
+
+function LoadedYear({ personId, year, onRetry }: LoadedYearProps) {
+  const [answer, setAnswer] = useState<WrappedAnswer | { kind: 'loading' | 'failed' }>({
+    kind: 'loading',
+  })
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetchWrapped(personId, year, controller.signal).then(setAnswer, (error: unknown) => {
+      if (controller.signal.aborted) return
+      console.error(error)
+      setAnswer({ kind: 'failed' })
+    })
+    return () => controller.abort()
+  }, [personId, year])
+
+  switch (answer.kind) {
+    case 'loading':
+      return <LoadingPage personId={personId} year={year} />
+    case 'busy':
+    case 'failed':
+      return <FailedPage personId={personId} busy={answer.kind === 'busy'} onRetry={onRetry} />
+    case 'nothing':
+      return <NothingPage personId={personId} year={year} person={answer.person} />
+    case 'found':
+      return <WrappedPage year={answer.year} />
+  }
+}

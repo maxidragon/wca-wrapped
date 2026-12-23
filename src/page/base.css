@@ -1,0 +1,111 @@
+:root {
+  color-scheme: light;
+  --black: #111314;
+  --lcd: #b4bfa9;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--black);
+  font:
+    450 17px/1.4 'Archivo Variable',
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+  border-radius: 0;
+}
+
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+h1 {
+  margin: 20px 0 22px -2px;
+  font-stretch: 62%;
+  font-weight: 850;
+  letter-spacing: -0.012em;
+  line-height: 0.82;
+  white-space: nowrap;
+}
+
+.heading-line {
+  display: block;
+}
+
+h2 {
+  margin: 38px 0 8px;
+  font-size: 25px;
+  font-stretch: 80%;
+  font-weight: 750;
+  line-height: 1.1;
+}
+
+p {
+  max-width: 46ch;
+  margin: 0 0 14px;
+}
+
+.lead {
+  font-size: 20px;
+  line-height: 1.35;
+}
+
+.button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 300px;
+  min-height: 54px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--black);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

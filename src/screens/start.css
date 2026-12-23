@@ -1,0 +1,53 @@
+.search-field {
+  display: block;
+  margin: 40px 0 18px;
+  font-size: 15px;
+}
+
+.search-field input {
+  display: block;
+  width: 100%;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-bottom: 3px solid;
+  background: none;
+  font-size: 27px;
+  font-stretch: 80%;
+  font-weight: 650;
+}
+
+.search-message,
+.start-note {
+  margin-top: 20px;
+}
+
+.found-people {
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 0;
+  border-top: 2px solid;
+}
+
+.found-people li {
+  border-bottom: 1px solid;
+}
+
+.found-people a {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.found-people small {
+  display: block;
+  margin-top: 3px;
+  font-size: 15px;
+  font-weight: 450;
+}

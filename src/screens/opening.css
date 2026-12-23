@@ -1,0 +1,38 @@
+.months {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px 6px;
+  text-align: center;
+}
+
+.months li {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.month {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 18%;
+  background: var(--black);
+  color: #fff;
+  font-size: 22px;
+  font-stretch: 75%;
+}
+
+.month--empty {
+  background: #dfe3e2;
+  color: #5d6563;
+  font-weight: 450;
+}
+
+@media (min-width: 900px) {
+  .months {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
