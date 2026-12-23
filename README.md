@@ -46,8 +46,9 @@ development server has to run on port 5173.
 
 ## Deployment
 
-Every push to `main` is built and published to the `gh-pages` branch, once two
-repository variables are set. Until then the deployment is skipped.
+Every push to `main` is built and published to GitHub Pages, once two repository
+variables are set. Until then the deployment is skipped. In the repository's settings,
+under Pages, the source has to be "GitHub Actions".
 
 - `WCA_DB_URL`: the public address of the wca_db server, without a slash at the end.
 - `WCA_CLIENT_ID`: the client ID of the WCA application that server uses. It is public. The
