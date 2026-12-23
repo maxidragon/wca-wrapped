@@ -22,7 +22,8 @@ export function TakeWithYou({ wrapped }: { wrapped: Wrapped }) {
     }
     // The letters decide which files of the font are needed.
     const letters = `${wrapped.person.name}${wrapped.competitions.map(({ city }) => city).join('')}`
-    // Without the font the picture is drawn with the fallback.
+    // The button works before the font is there, so the picture is drawn with the fallback first.
+    draw()
     document.fonts.load(FONT, letters).then(draw, draw)
     return () => {
       current = false

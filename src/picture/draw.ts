@@ -23,7 +23,8 @@ const LEFT = 64
 const WIDTH = PICTURE.width - 2 * LEFT
 const MIDDLE = PICTURE.width / 2
 const MONTHS_IN_ROW = 6
-const HEADING = { top: 110, bottom: 1060, largest: 330, line: 0.82 }
+// A line leaves room for the tail of a "g" above it or for the dot on its own "Ż".
+const HEADING = { top: 110, bottom: 950, largest: 330, line: 0.96 }
 const MONTHS = { bottom: 1370, largest: 145, name: 60 }
 const TIMER = { top: 1480, height: 300 }
 
@@ -33,7 +34,7 @@ type Stretch = 'normal' | 'condensed' | 'ultra-condensed'
 const font = (weight: number, size: number, stretch: Stretch = 'normal') =>
   `${stretch} ${weight} ${size}px "Archivo Variable", Arial, sans-serif`
 
-/** The year on one picture. The font has to be loaded before. */
+/** The year on one picture, in the fallback font until the page's own is loaded. */
 export function drawPicture(context: Context, wrapped: Wrapped, color: FaceColor): void {
   const { face, ink } = FACES[color]
   context.fillStyle = face
