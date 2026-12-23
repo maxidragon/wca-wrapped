@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { beatAttributes, type Beat } from '../timer/beat.ts'
+import { useReveal } from './reveal.ts'
 import './face.css'
 
 /** The six colours of a cube. */
@@ -12,11 +13,21 @@ interface FaceProps {
   children: ReactNode
 }
 
-/** One part of a page, at least as tall as the window. */
+/** One part of a page, at least as tall as the window. What `.face-end` marks stands at its foot. */
 export function Face({ color, beat, children }: FaceProps) {
   return (
     <section className={`face face--${color}`} {...(beat && beatAttributes(beat))}>
       <div className="face-column">{children}</div>
     </section>
+  )
+}
+
+/** What comes up when the reader gets to it. */
+export function Reveal({ children }: { children: ReactNode }) {
+  const [ref, unseen] = useReveal<HTMLDivElement>()
+  return (
+    <div ref={ref} className={`reveal ${unseen}`}>
+      {children}
+    </div>
   )
 }

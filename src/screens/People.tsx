@@ -1,19 +1,18 @@
-import type { CSSProperties } from 'react'
 import { Crowd } from '../page/Crowd.tsx'
-import { Face } from '../page/Face.tsx'
-import { Intro, type IntroBeat } from '../page/Intro.tsx'
-import { PersonPhoto } from '../page/PersonPhoto.tsx'
-import { useReveal } from '../page/reveal.ts'
-import { number, peopleCount, plural, times } from '../text/words.ts'
+import { Story, type Scene, type StoryBeat } from '../page/Story.tsx'
+import { TopList } from '../page/TopList.tsx'
+import { shortEventName } from '../text/events.ts'
+import { noun, number, plural, times } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
 import { Pair } from './Pair.tsx'
-import './people.css'
+import { Podium } from './Podium.tsx'
+import { RoundTiles } from './RoundTiles.tsx'
 
 type Met = NonNullable<Wrapped['people']>
 type Companion = Met['together'][number]
-
-/** Fewer people than this are not a lot of them. */
-const FEWEST_FOR_A_LOT = 50
+type Rival = NonNullable<Met['hardest']>
+type SharedPodium = NonNullable<Met['podium']>
+type Person = Wrapped['person']
 
 /** Fewer rounds than this say nothing about who is ahead. */
 const FEWEST_ROUNDS = 10
@@ -21,149 +20,203 @@ const FEWEST_ROUNDS = 10
 export function People({ wrapped }: { wrapped: Wrapped }) {
   const { people, person, competitions } = wrapped
   if (!people) return null
-  const top = people.together.at(0)
-  const metLabel = people.met === 1 ? 'person met' : 'people met'
-  // Somebody met once is no more than everybody else.
-  const keptMeeting = top !== undefined && top.competitions > 1
-  const beats: IntroBeat[] = [
-    {
-      text:
-        people.met >= FEWEST_FOR_A_LOT
-          ? 'You met a lot of people at competitions this year'
-          : `You met ${peopleCount(people.met)} at competitions this year`,
-      note: 'Everyone with a result at the same competition.',
-      value: String(people.met),
-      label: metLabel,
-    },
-  ]
   // In a first year everybody is new, which says nothing.
   const newPeople = wrapped.first_year ? 0 : people.new
-  if (newPeople > 0) {
-    beats.push({
-      text: `${number(newPeople)} of them for the first time`,
+  // Somebody met once is no more than everybody else.
+  const companion = people.together.find((other) => other.competitions > 1) ?? null
+  const { hardest } = people
+  const scenes: Scene[] = [
+    {
+      beats: crowdBeats(people.met, newPeople, competitions.length),
+      picture: <Crowd count={people.met} marked={newPeople} />,
+    },
+  ]
+  if (companion) {
+    scenes.push(...companionScenes(companion, wrapped, people))
+  }
+  if (hardest && hardest.id !== companion?.id) {
+    scenes.push(...rivalScenes(hardest, person), ...rivalsTop(people.rivals))
+  }
+  return <Story color="blue" scenes={scenes} />
+}
+
+function crowdBeats(met: number, newPeople: number, competitions: number): StoryBeat[] {
+  const people = met === 1 ? 'person' : 'people'
+  const everybody = {
+    text: `You shared your ${noun(competitions, 'comp')} with ${number(met)} ${people}.`,
+    value: String(met),
+    label: `${people} at your ${noun(competitions, 'comp')}`,
+  }
+  if (newPeople === 0) return [everybody]
+  return [
+    everybody,
+    {
+      text: newPeople === 1 ? 'One of them was a new face.' : `${number(newPeople)} were new faces.`,
       value: String(newPeople),
-      label: newPeople === 1 ? 'new person' : 'new people',
+      label: newPeople === 1 ? 'new face' : 'new faces',
+    },
+  ]
+}
+
+/** Says how often before it says who, and then who else there was. */
+function companionScenes(
+  companion: Companion,
+  { person, competitions }: Wrapped,
+  { together, podium }: Met,
+): Scene[] {
+  const { name, rounds, ahead, behind, podiums } = companion
+  const shared = companion.competitions
+  const onPodium = `on the podium together ${times(podiums)}`
+  // Without knowing which podium it was there is nothing to draw, so it stays a remark.
+  const remark = podiums > 0 && podium === null
+  const scenes: Scene[] = [
+    {
+      beats: [
+        {
+          text:
+            shared === competitions.length
+              ? 'And one of them was at every single one.'
+              : `And one of them just kept showing up. ${shared} of your ${competitions.length} comps.`,
+          value: String(shared),
+          label: 'comps with the same person',
+        },
+      ],
+    },
+    {
+      beats: [
+        {
+          text: `${name}, of course.`,
+          ...(rounds < FEWEST_ROUNDS && remark && { note: `You were ${onPodium}.` }),
+          value: String(shared),
+          label: `comps with ${name}`,
+        },
+      ],
+      picture: <Pair people={[person, companion]} />,
+      snug: true,
+    },
+    ...companionsTop(together),
+  ]
+  if (rounds >= FEWEST_ROUNDS) {
+    scenes.push({
+      beats: [
+        {
+          text: `You and ${name}: ${number(rounds)} rounds against each other. ${standing(companion)}`,
+          ...(remark && { note: `And you were ${onPodium}.` }),
+          value: String(ahead),
+          label: `rounds ahead of ${name}`,
+        },
+      ],
+      picture: <Pair people={[person, companion]} score={[ahead, behind]} />,
+      snug: true,
     })
   }
-  if (keptMeeting) {
-    beats.push({
-      text: 'But there was one you kept running into',
-      value: String(top.competitions),
-      label: 'competitions together',
-    })
-  }
-  return (
-    <>
-      <Intro color="blue" beats={beats}>
-        <Crowd
-          people={people.met}
-          newPeople={newPeople}
-          newAt={newPeople > 0 ? 1 : null}
-          one={
-            keptMeeting
-              ? { at: beats.length - 1, photo: <PersonPhoto id={top.id} name={top.name} /> }
-              : null
-          }
+  if (podium) scenes.push(podiumScene(podium, companion, { person, competitions }))
+  return scenes
+}
+
+function companionsTop(together: Companion[]): Scene[] {
+  if (together.length < 2) return []
+  const [{ name, competitions }] = together
+  return [
+    {
+      beats: [
+        {
+          text: `The ${together.length} people you saw the most.`,
+          value: String(competitions),
+          label: `comps with ${name}`,
+        },
+      ],
+      picture: (
+        <TopList
+          of="people"
+          rows={together.map((other) => ({ ...other, value: String(other.competitions) }))}
         />
-      </Intro>
-      <Face
-        color="blue"
-        beat={
-          top
-            ? { value: String(top.competitions), label: `${top.competitions === 1 ? 'competition' : 'competitions'} with ${top.name}` }
-            : { value: String(people.met), label: metLabel }
-        }
-      >
-        {top ? (
-          <>
-            <h2>{wasAt(top, competitions.length)}</h2>
-            <Pair people={[person, top]} />
-            <Duel companion={top} />
-            <h3>Most competitions together</h3>
-            <Together people={people.together} />
-          </>
-        ) : (
-          <h2>You met {peopleCount(people.met)}</h2>
-        )}
-        {people.hardest && (
-          <>
-            <h3>Hardest to beat: {people.hardest.name}</h3>
-            <p>
-              Ahead of you in {people.hardest.behind} of {plural(people.hardest.rounds, 'shared round')}.
-            </p>
-          </>
-        )}
-      </Face>
-    </>
-  )
+      ),
+    },
+  ]
 }
 
-function wasAt({ name, competitions }: Companion, all: number): string {
-  if (all === 1) return `${name} was at your only competition`
-  if (competitions === all) return `${name} was at all ${all} of your competitions`
-  return `${name} was at ${competitions} of your ${all}`
+function podiumScene(
+  { competition, event, places }: SharedPodium,
+  { id, name, podiums }: Companion,
+  { person, competitions }: Pick<Wrapped, 'person' | 'competitions'>,
+): Scene {
+  const where = `${competitions[competition].name}, ${shortEventName(event)}`
+  return {
+    beats: [
+      {
+        text: `You were on the podium together ${times(podiums)}.`,
+        event,
+        note: podiums === 1 ? `${where}.` : `The best one: ${where}.`,
+        value: String(podiums),
+        label: `${noun(podiums, 'podium')} with ${name}`,
+      },
+    ],
+    picture: <Podium top={places} marked={[person.id, id]} />,
+  }
 }
 
-function Duel({ companion: { name, rounds, ahead, behind, podiums } }: { companion: Companion }) {
-  return (
-    <>
-      {rounds >= FEWEST_ROUNDS && (
-        <>
-          <h3>{rounds} rounds against each other</h3>
-          <DuelSide who="You" count={ahead} won />
-          <DuelSide who={name} count={behind} />
-        </>
-      )}
-      {podiums > 0 && <p className="lead">On the same podium {times(podiums)}.</p>}
-    </>
-  )
+function standing({ ahead, behind }: Companion): string {
+  if (ahead === behind) return 'It’s a tie.'
+  return ahead > behind ? 'You’re winning.' : 'They’re winning.'
 }
 
-interface DuelSideProps {
-  who: string
-  count: number
-  won?: boolean
+function rivalScenes({ id, name, rounds, behind }: Rival, person: Person): Scene[] {
+  return [
+    {
+      beats: [
+        {
+          text: `Then there’s ${name}.`,
+          value: String(rounds),
+          label: `rounds with ${name}`,
+        },
+      ],
+      picture: <Pair people={[person, { id, name }]} />,
+      snug: true,
+    },
+    {
+      beats: [
+        {
+          text: `You two were in ${plural(rounds, 'round')} together.`,
+          value: String(rounds),
+          label: `rounds with ${name}`,
+        },
+        {
+          text: rounds === behind ? 'They beat you in all of them.' : `They beat you in ${behind}.`,
+          note: consolation(rounds - behind),
+          value: String(behind),
+          label: `rounds lost to ${name}`,
+        },
+      ],
+      picture: <RoundTiles rounds={rounds} lost={behind} />,
+      snug: true,
+    },
+  ]
 }
 
-function DuelSide({ who, count, won = false }: DuelSideProps) {
-  const [ref, unseen] = useReveal<HTMLDivElement>()
-  return (
-    <>
-      <div className="duel-side">
-        <span>{who} ahead</span>
-        <b>{count}</b>
-      </div>
-      <div ref={ref} className={`duel ${unseen}`} aria-hidden="true">
-        {Array.from({ length: count }, (_, index) => (
-          <i
-            key={index}
-            className={won ? 'won' : undefined}
-            style={{ '--order': index } as CSSProperties}
-          />
-        ))}
-      </div>
-    </>
-  )
+function rivalsTop(rivals: Rival[]): Scene[] {
+  if (rivals.length < 2) return []
+  const [{ name, behind }] = rivals
+  return [
+    {
+      beats: [
+        {
+          text: `The ${rivals.length} people who were hardest to beat.`,
+          value: String(behind),
+          label: `rounds lost to ${name}`,
+        },
+      ],
+      picture: (
+        <TopList
+          of="people"
+          rows={rivals.map((rival) => ({ ...rival, value: `${rival.behind}/${rival.rounds}` }))}
+        />
+      ),
+    },
+  ]
 }
 
-function Together({ people }: { people: Companion[] }) {
-  const [ref, unseen] = useReveal<HTMLOListElement>()
-  return (
-    <ol ref={ref} className={`together ${unseen}`}>
-      {people.map(({ id, name, competitions, rounds, ahead }, index) => (
-        <li key={id} style={{ '--order': index } as CSSProperties}>
-          <PersonPhoto id={id} name={name} />
-          <span>
-            {name}
-            <small>
-              {rounds > 0
-                ? `${plural(rounds, 'shared round')}, you ahead in ${ahead}`
-                : 'Never in the same round'}
-            </small>
-          </span>
-          <b>{competitions}</b>
-        </li>
-      ))}
-    </ol>
-  )
+function consolation(others: number): string {
+  if (others === 0) return 'Maybe next year.'
+  return others === 1 ? 'But not in the other one.' : `But not in the other ${others}.`
 }

@@ -92,13 +92,14 @@ export interface Label {
   x: number
   y: number
   along: number
+  isNew: boolean
 }
 
-/** The names of the new places, without those that would cover another. */
+/** The names of the places, without those that would cover another. The new ones go first. */
 export function placeLabels(stops: Stop[], width: number): Label[] {
   const boxes: { left: number; right: number; top: number }[] = []
-  return stops.flatMap(({ city, isNew, x, y, along }) => {
-    if (!isNew) return []
+  const newFirst = [...stops].sort((a, b) => Number(b.isNew) - Number(a.isNew))
+  return newFirst.flatMap(({ city, isNew, x, y, along }) => {
     const half = (city.length * LABEL.letter) / 2
     const middle = Math.max(half + LABEL.edge, Math.min(width - half - LABEL.edge, x))
     const box = { left: middle - half, right: middle + half, top: y + LABEL.below }
@@ -108,6 +109,6 @@ export function placeLabels(stops: Stop[], width: number): Label[] {
     )
     if (covers) return []
     boxes.push(box)
-    return [{ text: city, x: middle, y: box.top + 14, along }]
+    return [{ text: city, x: middle, y: box.top + 14, along, isNew }]
   })
 }

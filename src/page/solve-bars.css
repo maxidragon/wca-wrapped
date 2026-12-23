@@ -1,0 +1,80 @@
+.solve-bars {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.solve-bars li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-left: 14px;
+  color: var(--face);
+  font-size: min(15cqh, 24cqw);
+  font-stretch: 62%;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.solve-bars li::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--share) * 100%);
+  border-radius: 10px;
+  background: var(--black);
+  transform: scaleX(0);
+  transform-origin: 0 0;
+}
+
+.solve-bars b {
+  position: relative;
+  font-weight: inherit;
+  opacity: 0;
+}
+
+/* The place of a solve that is still to come. */
+.solve-bars .solve-waits::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 4px dashed var(--ink);
+  border-radius: 10px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+[data-step='0'] .solve-waits::after {
+  opacity: 0.55;
+  transition: opacity 0.3s 2.2s;
+}
+
+[data-step='0'] .solve-bars li:not(.solve-waits)::before,
+[data-step='1'] .solve-bars li::before {
+  transform: none;
+  transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.3, 1) calc(var(--order) * 0.4s + 0.3s);
+}
+
+[data-step='0'] .solve-bars li:not(.solve-waits) b,
+[data-step='1'] .solve-bars b {
+  opacity: 1;
+  transition: opacity 0.2s calc(var(--order) * 0.4s + 0.6s);
+}
+
+[data-step='1'] .solve-bars .solve-waits {
+  color: var(--black);
+}
+
+[data-step='1'] .solve-bars .solve-waits::before {
+  background: var(--white);
+  transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.3, 1) 0.2s;
+}
+
+[data-step='1'] .solve-bars .solve-waits b {
+  transition: opacity 0.2s 0.7s;
+}

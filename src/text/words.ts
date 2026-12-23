@@ -2,14 +2,14 @@ export function number(value: number): string {
   return value.toLocaleString('en-GB')
 }
 
-/** "1 podium", "2 podiums", with a space that keeps the two on one line. */
-export function plural(count: number, noun: string): string {
-  return `${number(count)}\u00a0${noun}${count === 1 ? '' : 's'}`
+/** "podium" for one, "podiums" for any other number. */
+export function noun(count: number, singular: string): string {
+  return count === 1 ? singular : `${singular}s`
 }
 
-/** "1 person", "12 people". */
-export function peopleCount(count: number): string {
-  return `${number(count)}\u00a0${count === 1 ? 'person' : 'people'}`
+/** "1 podium", "2 podiums", with a space that keeps the two on one line. */
+export function plural(count: number, singular: string): string {
+  return `${number(count)}\u00a0${noun(count, singular)}`
 }
 
 const ORDINAL_RULES = new Intl.PluralRules('en', { type: 'ordinal' })

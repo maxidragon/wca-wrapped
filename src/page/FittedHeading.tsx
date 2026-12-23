@@ -1,8 +1,9 @@
-import { Fragment, useLayoutEffect, useRef } from 'react'
+import { Fragment, useCallback, useRef } from 'react'
+import { MEASURED_AT, useRefit } from './refit.ts'
 
-const MEASURED_AT = 100
 const LARGEST = 210
-const FONT = `850 ${MEASURED_AT}px "Archivo Variable"`
+/** From this width on there is something beside the heading, not under it. */
+const WIDE = 900
 
 interface FittedHeadingProps {
   lines: string[]
@@ -10,32 +11,17 @@ interface FittedHeadingProps {
   maxWidth?: number
 }
 
-/** A heading in the size at which its longest line fills the column. */
+/** A heading in the size at which its longest line fills the column, unless it gets too high. */
 export function FittedHeading({ lines, maxWidth = Infinity }: FittedHeadingProps) {
   const ref = useRef<HTMLHeadingElement>(null)
   const text = lines.join('\n')
 
-  useLayoutEffect(() => {
-    const heading = ref.current
-    const column = heading?.parentElement
-    if (!heading || !column) return
-
-    let current = true
-    const refit = () => {
-      if (current) fit(heading, Math.min(column.clientWidth, maxWidth))
-    }
-    const observer = new ResizeObserver(refit)
-    observer.observe(column)
-    refit()
-    // The size measured with the fallback font is wrong for this one.
-    document.fonts.load(FONT, text).then(refit, () => {
-      // Without the font, the size measured with the fallback is the right one.
-    })
-    return () => {
-      current = false
-      observer.disconnect()
-    }
-  }, [text, maxWidth])
+  const fitColumn = useCallback(
+    (heading: HTMLHeadingElement, column: HTMLElement) =>
+      fit(heading, Math.min(column.clientWidth, maxWidth)),
+    [maxWidth],
+  )
+  useRefit(ref, text, fitColumn)
 
   return (
     <h1 ref={ref} tabIndex={-1}>
@@ -52,8 +38,15 @@ export function FittedHeading({ lines, maxWidth = Infinity }: FittedHeadingProps
 function fit(heading: HTMLHeadingElement, width: number): void {
   heading.style.width = 'max-content'
   heading.style.fontSize = `${MEASURED_AT}px`
-  const measured = heading.getBoundingClientRect().width
+  const measured = heading.getBoundingClientRect()
   heading.style.width = ''
-  if (measured === 0) return
-  heading.style.fontSize = `${Math.min(LARGEST, (MEASURED_AT * width) / measured)}px`
+  if (measured.width === 0) return
+  // The most of the window's height that it takes: under it, a cube needs room too.
+  const share = window.innerWidth < WIDE ? 0.3 : 0.5
+  const size = Math.min(
+    LARGEST,
+    (MEASURED_AT * width) / measured.width,
+    (MEASURED_AT * share * window.innerHeight) / measured.height,
+  )
+  heading.style.fontSize = `${size}px`
 }

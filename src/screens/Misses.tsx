@@ -1,188 +1,172 @@
-import { Face } from '../page/Face.tsx'
-import { Intro } from '../page/Intro.tsx'
-import { Row, Rows } from '../page/Rows.tsx'
-import { eventName, roundName } from '../text/events.ts'
+import { BigValue } from '../page/BigValue.tsx'
+import { Story, type Scene, type StoryBeat } from '../page/Story.tsx'
+import { roundName, shortEventName } from '../text/events.ts'
+import { placeOf } from '../text/place.ts'
 import { formatGap, formatResult } from '../text/result.ts'
-import { ordinal, plural, times } from '../text/words.ts'
+import { noun, ordinal, times } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
 import './misses.css'
+import { Podium, type Finisher } from './Podium.tsx'
 
 type Year = Wrapped['misses']
 type Miss = Year['closest'][number]
+type Row = Miss['rows'][number]
 type Competitions = Wrapped['competitions']
 
+const MOST_ROWS = 4
+const PODIUM = 3
+
+/** The round that was the closest to going the other way, and one that did. */
 export function Misses({ wrapped }: { wrapped: Wrapped }) {
   const { misses, competitions, person } = wrapped
-  const [closest, ...others] = misses.closest
-  const ways = <Ways misses={misses} competitions={competitions} />
-  if (!closest) {
-    const fourths = misses.fourth_places
-    if (!misses.win && !misses.advance && !misses.climb) {
-      if (fourths <= 1) return null
-      return (
-        <Face color="red" beat={{ value: String(fourths), label: 'fourth places in a final' }}>
-          <h2>Fourth in a final {times(fourths)}</h2>
-        </Face>
-      )
-    }
-    return (
-      <Face color="red" beat={waysBeat(misses)}>
-        <h2>These went your way</h2>
-        {ways}
-        <Fourths count={fourths} />
-      </Face>
-    )
-  }
-  const { value, unit } = formatGap(closest.event, closest.gap)
-  const beat = { value, label: closest.gap === 0 ? 'the same average' : `${unit} short` }
-  const cutAverage = formatResult(closest.event, 'average', closest.cut_average)
-  return (
-    <>
-      <Intro
-        color="red"
-        beats={[
-          {
-            text: `One ${closest.final ? 'podium' : 'round'} got away ${byHowMuch(closest)}`,
-            ...beat,
-          },
-        ]}
-      >
-        <div className="near">
-          <em>
-            {ordinal(closest.cut)} place, {cutAverage}
-          </em>
-          <i>{formatResult(closest.event, 'average', closest.average)}</i>
-        </div>
-      </Intro>
-      <Face color="red" beat={beat}>
-        <h2>{missHeading(closest, competitions)}</h2>
-        <p className="lead">
-          {eventRound(closest)}: {formatResult(closest.event, 'average', closest.average)}, and{' '}
-          {ordinal(closest.cut)} place had{' '}
-          {closest.gap === 0 ? 'the same average with a faster best solve' : cutAverage}.
-        </p>
-        <Cut miss={closest} personId={person.id} />
-        {others.length > 0 && (
-          <>
-            <h3>Closest in other events</h3>
-            <Rows>
-              {others.map((miss) => {
-                const gap = formatGap(miss.event, miss.gap)
-                return (
-                  <Row
-                    key={miss.event}
-                    label={eventRound(miss)}
-                    value={miss.gap === 0 ? 'On a tie' : gap.value}
-                  >
-                    {missHeading(miss, competitions)}
-                  </Row>
-                )
-              })}
-            </Rows>
-          </>
-        )}
-        <Fourths count={misses.fourth_places} />
-        {(misses.win || misses.advance || misses.climb) && (
-          <>
-            <h3>These went your way</h3>
-            {ways}
-          </>
-        )}
-      </Face>
-    </>
-  )
+  const closest = misses.closest.at(0)
+  const scenes = closest
+    ? [missScene(closest, wrapped, person.id), ...consolationScenes(misses, competitions)]
+    : luckScenes(misses, competitions)
+  return scenes.length > 0 && <Story color="red" scenes={scenes} />
 }
 
-function Fourths({ count }: { count: number }) {
-  if (count <= 1) return null
-  return <p className="lead fourths">Fourth in a final {times(count)} this year.</p>
-}
-
-function byHowMuch({ event, gap }: Miss): string {
-  if (gap === 0) return 'on a tie'
+/** The result to beat, the person's own, and only then how little was missing. */
+function missScene(miss: Miss, { misses, competitions }: Wrapped, personId: string): Scene {
+  const { event, final, gap } = miss
+  const round = `${shortEventName(event)} ${roundName(miss)}`
+  const result = (average: number) => formatResult(event, 'average', average)
   const { value, unit } = formatGap(event, gap)
-  return `by ${value} ${unit}`
+  const fourths = aboutFourths(misses.fourth_places)
+  return {
+    beats: [
+      {
+        text: `${placeOf(competitions[miss.competition])}, ${round}. ${final ? 'Last on the podium' : 'Last one through'}: ${result(miss.cut_average)}.`,
+        event,
+        value: result(miss.cut_average),
+        label: `${ordinal(miss.cut)} place`,
+      },
+      {
+        text: gap === 0 ? `You: ${result(miss.average)} too.` : `You: ${result(miss.average)}.`,
+        value: result(miss.average),
+        label: `${ordinal(miss.place)} place`,
+      },
+      {
+        text:
+          gap === 0
+            ? 'Same average. They had the better single.'
+            : `${value} ${unit}. That’s all it was.`,
+        ...(fourths && { note: fourths }),
+        value,
+        label: `${unit} short`,
+      },
+    ],
+    picture: <Line miss={miss} personId={personId} />,
+  }
 }
 
-function eventRound(round: { event: string; round: number; final: boolean }): string {
-  return `${eventName(round.event)} ${roundName(round)}`
+function aboutFourths(count: number): string | null {
+  return count > 1 ? `You came fourth ${times(count)} this year. Ouch.` : null
 }
 
-function missHeading({ competition, place, cut, final }: Miss, competitions: Competitions): string {
-  const finish = `${ordinal(place)} in ${competitions[competition].city}.`
-  return final
-    ? `${finish} The podium ends at ${ordinal(cut)}.`
-    : `${finish} ${ordinal(cut)} went through.`
+/** The podium with the person beside it, or a table where there is no podium to draw. */
+function Line({ miss, personId }: { miss: Miss; personId: string }) {
+  const own = miss.rows.find(({ id }) => id === personId)
+  const top = podiumOf(miss)
+  if (own && top) {
+    const finisher = (row: Row): Finisher => ({
+      ...row,
+      result: formatResult(miss.event, 'average', row.average),
+    })
+    return <Podium top={top.map(finisher)} beside={finisher(own)} />
+  }
+  return <Cut miss={miss} personId={personId} />
+}
+
+/** The three on the podium, or null when a place was shared or is not known. */
+function podiumOf({ final, cut, rows }: Miss): Row[] | null {
+  if (!final || cut !== PODIUM) return null
+  const top = rows.filter(({ place }) => place <= PODIUM)
+  const places = new Set(top.map(({ place }) => place))
+  return top.length === PODIUM && places.size === PODIUM ? top : null
 }
 
 /** The people around the line between those who made it and those who did not. */
 function Cut({ miss, personId }: { miss: Miss; personId: string }) {
-  const firstBelow = miss.rows.findIndex(({ place }) => place > miss.cut)
+  const own = miss.rows.findIndex(({ id }) => id === personId)
+  const start = Math.max(0, Math.min(own + 1, miss.rows.length) - MOST_ROWS)
+  const rows = miss.rows.slice(start, start + MOST_ROWS)
+  const firstBelow = rows.findIndex(({ place }) => place > miss.cut)
   return (
-    <ol className="cut">
-      {miss.rows.map(({ id, name, place, average }, index) => (
-        <li key={id} className={index === firstBelow ? 'cut-below' : undefined}>
-          {index === firstBelow && (
-            <small>{miss.final ? 'Podium' : 'Next round'} above this line</small>
-          )}
-          <div className={id === personId ? 'cut-row cut-own' : 'cut-row'}>
-            <span>{place}</span>
-            <span>{name}</span>
-            <b>{formatResult(miss.event, 'average', average)}</b>
-          </div>
+    <ol className="cut" aria-hidden="true">
+      {rows.map(({ id, name, place, average }, index) => (
+        <li
+          key={id}
+          className={[index === firstBelow && 'cut-below', id === personId && 'cut-own']
+            .filter(Boolean)
+            .join(' ')}
+        >
+          <b>{place}</b>
+          <span>{name}</span>
+          <b>{formatResult(miss.event, 'average', average)}</b>
         </li>
       ))}
     </ol>
   )
 }
 
-function Ways({ misses: { win, advance, climb }, competitions }: { misses: Year; competitions: Competitions }) {
-  return (
-    <Rows>
-      {win && (
-        <Row
-          label={win.gap === 0 ? 'Won on a tie' : 'Won by'}
-          value={win.gap === 0 ? formatResult(win.event, 'average', win.average) : formatGap(win.event, win.gap).value}
-        >
-          {eventName(win.event)} in {competitions[win.competition].city},{' '}
-          {win.gap === 0
-            ? `the same average as ${win.other}. Your best solve was faster.`
-            : `ahead of ${win.other}.`}
-        </Row>
-      )}
-      {advance && (
-        <Row
-          label={advance.gap === 0 ? 'Went through on a tie' : 'Went through by'}
-          value={
-            advance.gap === 0
-              ? formatResult(advance.event, 'average', advance.average)
-              : formatGap(advance.event, advance.gap).value
-          }
-        >
-          {eventRound(advance)} in {competitions[advance.competition].city},{' '}
-          {ordinal(advance.place)} with {plural(advance.cut, 'place')}.
-          {advance.gap === 0 &&
-            ` ${advance.other} had the same average and went out in ${ordinal(advance.other_place)}. Your best solve was faster.`}
-        </Row>
-      )}
-      {climb && (
-        <Row label="Climbed" value={`${ordinal(climb.from)} → ${ordinal(climb.to)}`}>
-          {eventName(climb.event)} in {competitions[climb.competition].city}, from the first round to
-          the final.
-        </Row>
-      )}
-    </Rows>
-  )
+/** What went the person's way by a little, after what did not. */
+function consolationScenes(misses: Year, competitions: Competitions): Scene[] {
+  const beat = luckyBeat(misses, competitions)
+  return beat ? [{ beats: [{ ...beat, text: `It goes both ways, though. ${beat.text}` }] }] : []
 }
 
-function waysBeat({ win, advance, climb }: Year): { value: string; label: string } {
+/** The same for a year in which nothing was missed by a little. */
+function luckScenes(misses: Year, competitions: Competitions): Scene[] {
+  const fourths = misses.fourth_places
+  const note = aboutFourths(fourths)
+  const beat = luckyBeat(misses, competitions)
+  if (beat) {
+    return [
+      {
+        beats: [{ ...beat, ...(note && { note }) }],
+        picture: <BigValue value={beat.value} />,
+        snug: true,
+      },
+    ]
+  }
+  if (fourths <= 1) return []
+  return [
+    {
+      beats: [
+        {
+          text: `You came fourth. ${times(fourths)}. Ouch.`,
+          value: String(fourths),
+          label: 'fourth places',
+        },
+      ],
+    },
+  ]
+}
+
+function luckyBeat({ win, advance, climb }: Year, competitions: Competitions): StoryBeat | null {
   const close = win ?? advance
   if (close) {
     const { value, unit } = formatGap(close.event, close.gap)
+    const event = shortEventName(close.event)
+    const result = win ? `won ${event}` : `got through the ${event} ${roundName(close)}`
+    const how =
+      close.gap === 0
+        ? `with the same average as ${close.other} and a better single`
+        : `by ${value} ${unit}`
     return {
+      text: `${placeOf(competitions[close.competition])}. You ${result} ${how}.`,
+      event: close.event,
       value,
-      label: close.gap === 0 ? 'the same average' : `${unit} ${win ? 'ahead' : 'to spare'}`,
+      label: `${unit} ahead`,
     }
   }
-  return { value: String(climb ? climb.from - climb.to : 0), label: 'places up in one competition' }
+  if (!climb) return null
+  const places = climb.from - climb.to
+  return {
+    text: `${placeOf(competitions[climb.competition])}. ${ordinal(climb.from)} in the first round of ${shortEventName(climb.event)}, ${ordinal(climb.to)} in the final.`,
+    event: climb.event,
+    value: String(places),
+    label: `${noun(places, 'place')} up in one comp`,
+  }
 }

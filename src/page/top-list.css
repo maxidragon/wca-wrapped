@@ -1,0 +1,70 @@
+.top-list {
+  --row: min(100cqh / var(--rows), 132px);
+  /* Few rows are high, so the width has its say too, or a long rank leaves no room for the name. */
+  --value: min(var(--row) * 0.5, 9.5cqw);
+  --picture: min(var(--row) * 0.74, 18cqw);
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-auto-rows: var(--row);
+  align-content: center;
+}
+
+.top-list li {
+  display: grid;
+  grid-template-columns: 0.55em var(--picture) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-size: var(--value);
+  line-height: 1;
+}
+
+.top-list li:first-child {
+  background: var(--ink);
+  color: var(--face);
+}
+
+.top-list b {
+  font-stretch: 62%;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+}
+
+.top-list span:not(.avatar, .cubing-icon) {
+  font-size: clamp(16px, 5cqw, 28px);
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.top-list small {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.8em;
+  font-weight: 500;
+}
+
+.top-list .cubing-icon {
+  font-size: calc(var(--picture) * 0.81);
+  text-align: center;
+}
+
+.top-list .avatar {
+  font-size: calc(var(--picture) * 0.43);
+}
+
+/* The last place first. */
+.top-list li {
+  transition:
+    transform 0.5s cubic-bezier(0.2, 1, 0.3, 1) calc(var(--order) * 0.16s + 0.35s),
+    opacity 0.3s calc(var(--order) * 0.16s + 0.35s);
+}
+
+[data-step='-1'] .top-list li {
+  opacity: 0;
+  transform: translateY(40%);
+}

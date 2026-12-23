@@ -1,0 +1,26 @@
+.round-tiles {
+  display: grid;
+  grid-template-columns: repeat(var(--tiles), minmax(0, 1fr));
+  gap: calc(16cqw / var(--tiles));
+}
+
+.round-tiles i {
+  aspect-ratio: 1;
+  border-radius: 18%;
+  background: currentColor;
+  opacity: 0.3;
+}
+
+/* All of them fall within two seconds, however many there are. */
+[data-step='1'] .round-lost {
+  opacity: 1;
+  transition: opacity 0.1s calc(0.5s + var(--order) / var(--rounds) * 1.5s);
+}
+
+[data-step='1'] .round-not-lost {
+  background: var(--accent);
+  opacity: 1;
+  transition:
+    background 0.3s 2.1s,
+    opacity 0.3s 2.1s;
+}

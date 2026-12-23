@@ -1,80 +1,44 @@
-.near {
-  height: 100%;
-}
-
-.near::before {
-  content: '';
-  position: absolute;
-  inset: 28% 0 auto;
-  border-top: 4px dashed;
-}
-
-.near em {
-  position: absolute;
-  right: 0;
-  bottom: calc(72% + 6px);
-  font-size: 18px;
-  font-style: normal;
-  font-weight: 650;
-}
-
-.near i {
-  position: absolute;
-  top: calc(28% + 14px);
-  left: calc(50% - 46px);
-  display: grid;
-  place-items: center;
-  width: 92px;
-  height: 92px;
-  border-radius: 18%;
-  background: #fff;
-  color: var(--face);
-  font-size: 34px;
-  font-stretch: 70%;
-  font-style: normal;
-  font-weight: 750;
-  transform: translateY(70vh);
-  transition: transform 1.3s cubic-bezier(0.12, 0.8, 0.2, 1) 0.3s;
-}
-
-[data-step='0'] .near i {
-  transform: none;
-}
-
 .cut {
-  list-style: none;
-  margin: 18px 0 0;
+  height: 100%;
+  margin: 0;
   padding: 0;
-  font-size: 19px;
+  list-style: none;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
 }
 
-.cut-row {
+.cut li {
   display: grid;
-  grid-template-columns: minmax(34px, auto) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(1.6em, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.15;
   overflow-wrap: anywhere;
-  padding: 8px 0;
+}
+
+.cut b {
+  font-size: min(17cqh, 16cqw, 76px);
+  font-stretch: 62%;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+}
+
+/* The line that the podium or the next round ends at. */
+.cut .cut-below {
+  border-top: 6px solid var(--yellow);
 }
 
 .cut-own {
-  margin: 0 -10px;
-  padding: 8px 10px;
-  border-radius: 7px;
-  background: #fff;
+  background: var(--white);
   color: var(--black);
-  font-weight: 750;
+  transform: translateX(-110vw);
+  transition: transform 0.6s cubic-bezier(0.2, 1, 0.3, 1) 0.2s;
 }
 
-.cut-below {
-  margin-top: 4px;
-  border-top: 3px dashed;
-}
-
-.cut small {
-  display: block;
-  padding: 6px 0;
-  font-size: 14px;
-}
-
-.fourths {
-  margin-top: 20px;
+[data-step='1'] .cut-own,
+[data-step='2'] .cut-own {
+  transform: none;
 }

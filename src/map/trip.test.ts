@@ -68,14 +68,18 @@ function stop(city: string, x: number, y: number, isNew = true): Stop {
   return { city, x, y, isNew, along: 0 }
 }
 
-test('names new places only, and none on top of another', () => {
+test('names the new places first, and none on top of another', () => {
   const stops = [
+    stop('Gdynia', 110, 105, false),
     stop('Olsztyn', 100, 100),
-    stop('Gdynia', 110, 105),
     stop('Lublin', 200, 200),
     stop('Kielce', 200, 300, false),
   ]
-  expect(placeLabels(stops, 360).map(({ text }) => text)).toEqual(['Olsztyn', 'Lublin'])
+  expect(placeLabels(stops, 360).map(({ text }) => text)).toEqual([
+    'Olsztyn',
+    'Lublin',
+    'Kielce',
+  ])
 })
 
 test('keeps a name at the edge inside the map', () => {

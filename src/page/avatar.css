@@ -6,7 +6,7 @@
   object-fit: cover;
   border-radius: 18%;
   background: var(--black);
-  color: #fff;
+  color: var(--white);
   font-stretch: 75%;
   font-weight: 750;
 }

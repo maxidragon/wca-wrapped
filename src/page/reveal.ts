@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react'
 import { prefersStillness } from './motion.ts'
 
 /**
- * For a chart that draws itself when the reader gets to it: a ref for its element, and the class
+ * For what comes up when the reader gets to it: a ref for its element, and the class
  * that holds it back until then.
  */
 export function useReveal<T extends Element>(): [RefObject<T | null>, 'unseen' | ''] {
@@ -16,8 +16,9 @@ export function useReveal<T extends Element>(): [RefObject<T | null>, 'unseen' |
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) setSeen(true)
       },
-      // The timer covers the bottom of the window.
-      { rootMargin: '0px 0px -22% 0px' },
+      // The timer covers this much of the bottom of the window. A larger margin would keep back what
+      // stands right above the timer.
+      { rootMargin: '0px 0px -110px 0px' },
     )
     observer.observe(element)
     return () => observer.disconnect()

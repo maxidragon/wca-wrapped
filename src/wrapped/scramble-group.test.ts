@@ -99,7 +99,6 @@ it('takes the scramble of the assigned group, and the times of that group alone'
     ],
   )
   expect(ownScramble(best, ME, wcif)).toEqual({
-    group: 2,
     scramble: 'F D',
     field: {
       place: 2,
@@ -125,7 +124,7 @@ it('puts groups that start together on one scramble when there are more groups t
     ],
   )
   const own = ownScramble(best, ME, wcif)
-  expect(own).toMatchObject({ group: 3, scramble: 'F D', field: { place: 1, of: 2 } })
+  expect(own).toMatchObject({ scramble: 'F D', field: { place: 1, of: 2 } })
 })
 
 it.each([
@@ -194,7 +193,7 @@ it('leaves out people between the neighbours and the ends', () => {
 
 it('compares nobody when the results have another time for the solve', () => {
   const wcif = competition(['09:00', '09:20'], [{ id: ME, groups: [1], second: 610 }])
-  expect(ownScramble(best, ME, wcif)).toEqual({ group: 1, scramble: 'R U', field: null })
+  expect(ownScramble(best, ME, wcif)).toEqual({ scramble: 'R U', field: null })
 })
 
 it.each([

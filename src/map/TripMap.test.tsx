@@ -22,7 +22,7 @@ async function countries(): Promise<Element[]> {
 it('draws the way, a square for each competition and the countries under them', async () => {
   render(<TripMap competitions={competitions} newCountries={['DE']} />)
   expect(document.querySelectorAll('rect')).toHaveLength(competitions.length)
-  expect(document.querySelector('.trip-route')?.getAttribute('d')?.split('L')).toHaveLength(
+  expect(document.querySelector('.trip-route')?.getAttribute('d')?.split('Q')).toHaveLength(
     competitions.length,
   )
   await countries()

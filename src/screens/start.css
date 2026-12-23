@@ -1,8 +1,0 @@
-.sign-in-message {
-  margin-top: 20px;
-}
-
-/* Not hidden: a screen reader only announces what is put into a region it already knows. */
-.sign-in-message:empty {
-  margin-top: 0;
-}

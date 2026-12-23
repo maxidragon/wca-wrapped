@@ -1,0 +1,102 @@
+.podium {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 5px;
+  align-items: end;
+  border-bottom: 5px solid currentColor;
+}
+
+.podium li {
+  display: grid;
+  gap: 2px;
+  font-size: clamp(15px, 3.6cqw, 21px);
+  font-weight: 650;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.podium b {
+  height: var(--height);
+  margin-top: 8px;
+  padding-top: 10px;
+  border-radius: 10px 10px 0 0;
+  background: var(--white);
+  color: var(--face);
+  font-size: min(24cqw, 26cqh);
+  font-stretch: 62%;
+  font-weight: 850;
+  line-height: 0.9;
+  transform: scaleY(0);
+  transform-origin: bottom;
+}
+
+.podium .podium-marked b {
+  background: var(--accent);
+  color: var(--black);
+}
+
+.podium-1 {
+  --height: 76cqh;
+  --order: 2;
+  order: 2;
+}
+
+.podium-2 {
+  --height: 58cqh;
+  --order: 1;
+  order: 1;
+}
+
+.podium-3 {
+  --height: 40cqh;
+  --order: 0;
+  order: 3;
+}
+
+/* Third first, as at a real one. */
+.podium span {
+  opacity: 0;
+}
+
+[data-step]:not([data-step='-1']) > .prop .podium b {
+  transform: none;
+  transition: transform 0.6s cubic-bezier(0.2, 1.1, 0.3, 1) calc(var(--order) * 0.35s + 0.3s);
+}
+
+[data-step]:not([data-step='-1']) > .prop .podium li:not(.podium-beside) span {
+  opacity: 1;
+  transition: opacity 0.3s calc(var(--order) * 0.35s + 0.7s);
+}
+
+/* The one with no block to stand on. */
+.podium-beside {
+  order: 4;
+  color: var(--yellow);
+  opacity: 0;
+  transform: translateX(60%);
+  transition:
+    opacity 0.3s 0.2s,
+    transform 0.6s cubic-bezier(0.2, 1, 0.3, 1) 0.2s;
+}
+
+[data-step='1'] .podium-beside,
+[data-step='2'] .podium-beside {
+  opacity: 1;
+  transform: none;
+}
+
+.podium .podium-beside span {
+  opacity: 1;
+}
+
+.podium .podium-beside b {
+  height: auto;
+  background: none;
+  color: inherit;
+}

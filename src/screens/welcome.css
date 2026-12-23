@@ -1,0 +1,67 @@
+/* Not hidden when empty: a screen reader only announces what is put into a region it knows. */
+.sign-in-message {
+  flex-basis: 100%;
+}
+
+.welcome {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.welcome h1 {
+  margin-block: 0 14px;
+}
+
+.welcome p {
+  margin: 0;
+}
+
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.welcome-actions .button {
+  flex: 1;
+}
+
+.welcome-actions .show-all {
+  margin: 0;
+  white-space: nowrap;
+}
+
+/* The cube beside the words, where the window is wider than it is high. */
+@media (min-width: 900px) {
+  .face-column:has(> .welcome) {
+    max-width: 1200px;
+  }
+
+  .welcome {
+    display: grid;
+    grid-template: '. cube' 1fr 'hello cube' 'actions cube' '. cube' 1fr / minmax(0, 1fr) minmax(0, 1fr);
+    gap: 28px 64px;
+  }
+
+  .welcome-hello {
+    grid-area: hello;
+  }
+
+  .welcome > .cube-face-box {
+    grid-area: cube;
+  }
+
+  .welcome-actions {
+    grid-area: actions;
+    justify-content: flex-start;
+  }
+
+  .welcome-actions .button {
+    flex: none;
+    width: 300px;
+  }
+}

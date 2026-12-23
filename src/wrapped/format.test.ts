@@ -27,3 +27,11 @@ it('leaves out the name in the local script', () => {
     'Nils Harrow',
   )
 })
+
+it('reads a year from before it told of organizing, rivals and shared podiums', () => {
+  const added = ['organized', 'rivals', 'podium']
+  const older = JSON.stringify(year, (key, value) => (added.includes(key) ? undefined : value))
+  const { wrapped } = WrappedResponse.parse(JSON.parse(older))
+  expect(wrapped.organized).toBeNull()
+  expect(wrapped.people).toMatchObject({ rivals: [], podium: null })
+})

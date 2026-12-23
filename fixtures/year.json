@@ -631,6 +631,24 @@
      "ahead": 27,
      "behind": 6,
      "podiums": 0
+    },
+    {
+     "id": "2020XMPQ03",
+     "name": "Corvin Brusk",
+     "competitions": 8,
+     "rounds": 31,
+     "ahead": 16,
+     "behind": 15,
+     "podiums": 0
+    },
+    {
+     "id": "2024XMPN26",
+     "name": "Fenna Kestle",
+     "competitions": 7,
+     "rounds": 29,
+     "ahead": 12,
+     "behind": 17,
+     "podiums": 1
     }
    ],
    "hardest": {
@@ -638,6 +656,59 @@
     "name": "Ivo Corlett",
     "rounds": 26,
     "behind": 24
+   },
+   "rivals": [
+    {
+     "id": "2020XMPN29",
+     "name": "Ivo Corlett",
+     "rounds": 26,
+     "behind": 24
+    },
+    {
+     "id": "2019XMPP33",
+     "name": "Edric Corlett",
+     "rounds": 18,
+     "behind": 16
+    },
+    {
+     "id": "2024XMPN22",
+     "name": "Brena Gravell",
+     "rounds": 22,
+     "behind": 19
+    },
+    {
+     "id": "2018XMPQ10",
+     "name": "Jorun Imber",
+     "rounds": 15,
+     "behind": 12
+    },
+    {
+     "id": "2015XMPN15",
+     "name": "Goran Kestle",
+     "rounds": 21,
+     "behind": 16
+    }
+   ],
+   "podium": {
+    "competition": 0,
+    "event": "333oh",
+    "places": [
+     {
+      "id": "2017XMPL01",
+      "name": "Ida Norvell",
+      "place": 1
+     },
+     {
+      "id": "2016XMPM02",
+      "name": "Tomas Quill",
+      "place": 2
+     },
+     {
+      "id": "2018XMPM04",
+      "name": "Nilo Farrant",
+      "place": 3
+     }
+    ]
    }
   },
   "misses": {
@@ -1090,6 +1161,92 @@
     "before": 7
    }
   },
-  "delegated": null
+  "delegated": null,
+  "organized": {
+   "competitions": [
+    {
+     "id": "FrostbiteOpen2026",
+     "name": "Frostbite Open 2026",
+     "city": "Toruń",
+     "country": "Poland",
+     "iso2": "PL",
+     "start": "2026-01-17",
+     "with": [
+      "Fenna Kestle",
+      "Tomas Quill"
+     ]
+    },
+    {
+     "id": "SecondLayer2026",
+     "name": "Second Layer 2026",
+     "city": "Łódź",
+     "country": "Poland",
+     "iso2": "PL",
+     "start": "2026-04-11",
+     "with": [
+      "Fenna Kestle",
+      "Nilo Farrant",
+      "Corvin Brusk"
+     ]
+    },
+    {
+     "id": "SlowLane2026",
+     "name": "Slow Lane 2026",
+     "city": "Olsztyn",
+     "country": "Poland",
+     "iso2": "PL",
+     "start": "2026-06-27",
+     "with": [
+      "Fenna Kestle",
+      "Tomas Quill",
+      "Dalia Fyrn"
+     ]
+    },
+    {
+     "id": "EarlyDark2026",
+     "name": "Early Dark 2026",
+     "city": "Kraków",
+     "country": "Poland",
+     "iso2": "PL",
+     "start": "2026-11-28",
+     "with": [
+      "Nilo Farrant",
+      "Goran Kestle"
+     ]
+    }
+   ],
+   "with": [
+    {
+     "id": "2024XMPN26",
+     "name": "Fenna Kestle",
+     "competitions": 3
+    },
+    {
+     "id": "2016XMPM02",
+     "name": "Tomas Quill",
+     "competitions": 2
+    },
+    {
+     "id": "2018XMPM04",
+     "name": "Nilo Farrant",
+     "competitions": 2
+    },
+    {
+     "id": "2020XMPQ03",
+     "name": "Corvin Brusk",
+     "competitions": 1
+    },
+    {
+     "id": "2015XMPM28",
+     "name": "Dalia Fyrn",
+     "competitions": 1
+    },
+    {
+     "id": "2015XMPN15",
+     "name": "Goran Kestle",
+     "competitions": 1
+    }
+   ]
+  }
  }
 }

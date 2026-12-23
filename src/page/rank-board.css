@@ -1,0 +1,62 @@
+.rank-board {
+  /* A character is less than half as wide as it is high. */
+  --own: min(17cqh, 90vw / var(--characters), 88px);
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-rows: repeat(3, 1fr) 1.7fr repeat(3, 1fr);
+  opacity: 0;
+  transition: opacity 0.3s 0.3s;
+}
+
+[data-step='0'] .rank-board,
+[data-step='1'] .rank-board {
+  /* A character is less than half as wide as it is high. */
+  --own: min(17cqh, 90vw / var(--characters), 88px);
+  opacity: 1;
+}
+
+.rank-board li {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: max(25%, var(--own) * 0.46 * var(--characters)) minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 0 12px;
+  font-size: min(9cqh, var(--own) * 0.6, 40px);
+  line-height: 1;
+}
+
+.rank-board b {
+  font-stretch: 62%;
+  font-weight: 850;
+}
+
+.rank-board li:not(.rank-own) b {
+  opacity: 0.55;
+}
+
+.rank-board i {
+  height: 0.32em;
+  border-radius: 1em;
+  background: currentColor;
+  opacity: 0.18;
+}
+
+.rank-board .rank-own {
+  border-radius: 12px;
+  background: var(--black);
+  color: var(--white);
+}
+
+.rank-own b {
+  font-size: var(--own);
+}
+
+.rank-own span {
+  font-size: min(6.5cqh, 26px);
+  font-weight: 700;
+  line-height: 1.1;
+}

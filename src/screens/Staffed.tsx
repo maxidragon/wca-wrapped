@@ -1,0 +1,121 @@
+import type { FaceColor } from '../page/Face.tsx'
+import { Story, type Scene } from '../page/Story.tsx'
+import { TOP } from '../page/top.ts'
+import { TopList } from '../page/TopList.tsx'
+import { list, noun, number, plural } from '../text/words.ts'
+import type { Wrapped } from '../wrapped/format.ts'
+import { Pair } from './Pair.tsx'
+
+type Role = 'delegated' | 'organized'
+type Work = NonNullable<Wrapped[Role]>
+
+/** More names than this are a list. */
+const MOST_NAMES = 3
+
+/** The competitions the person was a Delegate of, then those they organized, and with whom. */
+export function Staffed({ wrapped }: { wrapped: Wrapped }) {
+  const { delegated, organized, person, competitions } = wrapped
+  const competed = competitions.length > 0
+  return (
+    <>
+      {delegated && (
+        <Part
+          role="delegated"
+          color="green"
+          work={delegated}
+          person={person}
+          opening={competed ? 'also' : 'only'}
+        />
+      )}
+      {organized && (
+        <Part
+          role="organized"
+          color="blue"
+          work={organized}
+          person={person}
+          opening={delegated ? 'next' : competed ? 'also' : 'only'}
+        />
+      )}
+    </>
+  )
+}
+
+interface PartProps {
+  role: Role
+  color: FaceColor
+  work: Work
+  person: Wrapped['person']
+  /** Whether it comes after competing, after the other role, or is all there was. */
+  opening: keyof typeof OPENINGS
+}
+
+const OPENINGS = {
+  also: (did: string) => `And you didn’t only compete. You ${did}.`,
+  next: (did: string) => `And you ${did}.`,
+  only: (did: string) => `You ${did} this year.`,
+}
+
+function Part({ role, color, work, person, opening }: PartProps) {
+  const count = work.competitions.length
+  const [closest, ...others] = work.with
+  const scenes: Scene[] = [
+    {
+      beats: [
+        {
+          text: OPENINGS[opening](`${role} ${plural(count, 'comp')}`),
+          value: String(count),
+          label: `${noun(count, 'comp')} ${role}`,
+        },
+      ],
+    },
+  ]
+  if (closest) {
+    // A top in which everybody has one competition is no top.
+    const top = others.length > 0 && closest.competitions > 1 ? work.with.slice(0, TOP) : null
+    const beat = { value: String(closest.competitions), label: `${role} with ${closest.name}` }
+    scenes.push({
+      beats: [
+        {
+          text: withClosest(work, role),
+          ...(others.length > 0 &&
+            !top && { note: `You also worked with ${names(others.map(({ name }) => name))}.` }),
+          ...beat,
+        },
+      ],
+      picture: <Pair people={[person, closest]} />,
+      snug: true,
+    })
+    if (top) {
+      scenes.push({
+        beats: [
+          {
+            text:
+              work.with.length > TOP
+                ? `The ${TOP} people you ${role} with the most.`
+                : `Everyone you ${role} with.`,
+            ...beat,
+          },
+        ],
+        picture: (
+          <TopList
+            of="people"
+            rows={top.map((other) => ({ ...other, value: String(other.competitions) }))}
+          />
+        ),
+      })
+    }
+  }
+  return <Story color={color} scenes={scenes} />
+}
+
+function withClosest({ competitions, with: [{ name, competitions: shared }] }: Work, role: Role): string {
+  if (competitions.length === 1) return `${name} ${role} it with you.`
+  if (shared === competitions.length) return `${name} was there with you every time.`
+  return `${name} was there with you for ${number(shared)} of them.`
+}
+
+function names(all: string[]): string {
+  // One more name takes no more room than "1 other".
+  if (all.length <= MOST_NAMES + 1) return list(all)
+  return list([...all.slice(0, MOST_NAMES), plural(all.length - MOST_NAMES, 'other')])
+}

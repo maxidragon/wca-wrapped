@@ -11,7 +11,7 @@
   background: var(--black);
   border-radius: 20px 20px 0 0;
   /* Keeps the edge visible where the page behind is dark. */
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25);
+  box-shadow: 0 0 0 1px var(--timer-edge);
 }
 
 .timer-pad {
@@ -20,22 +20,22 @@
   place-items: center;
   border: 0;
   border-radius: 14px;
-  background: #33383a;
-  color: #fff;
+  background: var(--pad);
+  color: var(--white);
   touch-action: manipulation;
 }
 
 .timer-pad:active {
-  background: #4b5255;
+  background: var(--pad-pressed);
 }
 
 .timer-pad:disabled {
-  color: #6d7477;
+  color: var(--pad-off);
   cursor: default;
 }
 
 .timer-pad:focus-visible {
-  outline-color: #fff;
+  outline-color: var(--white);
 }
 
 .timer-display {
@@ -47,7 +47,7 @@
   align-items: center;
   gap: 5px;
   background: var(--lcd);
-  color: #10140d;
+  color: var(--lcd-ink);
   border-radius: 8px;
 }
 

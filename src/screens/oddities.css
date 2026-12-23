@@ -1,48 +1,37 @@
-.best-attempts {
-  --plot: 130px;
-
-  position: relative;
+.attempts {
+  height: 100%;
+  margin: 0;
+  padding: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
-  margin: 16px 0 10px;
-  padding: 0;
-}
-
-.best-attempts li {
-  display: grid;
-  grid-template-rows: var(--plot) auto auto;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: end;
-  text-align: center;
+  gap: 6px;
 }
 
-.best-attempts i {
-  height: calc(var(--share) * 100%);
-  border-radius: 4px 4px 0 0;
+.attempts li {
+  height: 45%;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
   background: var(--black);
-  transition: clip-path 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  color: var(--orange);
+  font-size: min(18cqw, 24cqh);
+  font-stretch: 62%;
+  font-weight: 850;
+  line-height: 1;
 }
 
-.best-attempts b {
-  padding-top: 6px;
-  border-top: 2px solid;
-  font-weight: 700;
+[data-step='1'] .attempts li {
+  height: calc(var(--share) * 100%);
+  transition: height 0.8s cubic-bezier(0.2, 1, 0.3, 1) 0.2s;
 }
 
-.best-attempts span {
-  font-size: 15px;
-}
-
-.best-attempts.unseen i {
-  clip-path: inset(100% 0 0);
-}
-
-/* How high the bars would be if every attempt was the best equally often. */
-.best-attempts::after {
-  content: '';
-  position: absolute;
-  inset: calc((1 - var(--chance)) * var(--plot)) 0 auto;
-  height: 3px;
-  background: repeating-linear-gradient(90deg, var(--black) 0 6px, #fff 6px 12px);
+[data-step='1'] .attempts .attempts-top {
+  background: var(--white);
+  color: var(--black);
+  transition:
+    height 0.8s cubic-bezier(0.2, 1, 0.3, 1) 0.2s,
+    background 0.3s 0.9s,
+    color 0.3s 0.9s;
 }

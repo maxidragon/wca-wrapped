@@ -1,6 +1,13 @@
 import { duration } from './duration.ts'
+import { averageName, shortEventName } from './events.ts'
 
 export type ResultType = 'single' | 'average'
+
+/** "3x3 single", "6x6 mean". */
+export function resultName(event: string, type: ResultType): string {
+  const kind = type === 'single' ? 'single' : averageName(event).toLowerCase()
+  return `${shortEventName(event)} ${kind}`
+}
 
 const MINUTE = 6000
 /** Ten minutes and more are measured to the second. */
@@ -23,10 +30,9 @@ export function formatTime(centiseconds: number): string {
   return `${Math.floor(centiseconds / MINUTE)}:${rest}`
 }
 
-/** A round time without its zeros: "6 seconds" or "1:30". */
-export function formatLimit(limit: number): string {
-  if (limit >= MINUTE) return duration(limit)
-  return limit === 100 ? '1 second' : `${limit / 100} seconds`
+/** What cubers call a time under a round one: "sub-6" or "sub-1:30". */
+export function subLimit(limit: number): string {
+  return `sub-${limit >= MINUTE ? duration(limit) : limit / 100}`
 }
 
 /** How far apart two averages of the event are, in its unit. */

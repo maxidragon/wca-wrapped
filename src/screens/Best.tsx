@@ -1,208 +1,173 @@
-import type { CSSProperties } from 'react'
 import { Scramble } from '../cube/Scramble.tsx'
-import { Attempts } from '../page/Attempts.tsx'
-import { Face } from '../page/Face.tsx'
-import { Intro } from '../page/Intro.tsx'
-import { useReveal } from '../page/reveal.ts'
-import { Row, Rows } from '../page/Rows.tsx'
+import { Face, Reveal } from '../page/Face.tsx'
+import { SolveBars } from '../page/SolveBars.tsx'
+import { Story, type Scene } from '../page/Story.tsx'
 import { TimesWall } from '../page/TimesWall.tsx'
 import { day } from '../text/dates.ts'
-import { eventName, roundName, shortEventName } from '../text/events.ts'
-import { formatLimit, formatResult, formatTime } from '../text/result.ts'
-import { number, ordinal, plural, times } from '../text/words.ts'
+import { roundName, shortEventName } from '../text/events.ts'
+import { placeOf } from '../text/place.ts'
+import { formatTime, subLimit } from '../text/result.ts'
+import { number, ordinal, plural } from '../text/words.ts'
+import type { Beat } from '../timer/beat.ts'
 import type { Wrapped } from '../wrapped/format.ts'
+import { isBestSolve, openingSingle, type Improvement } from '../wrapped/improvements.ts'
 import { useOwnScramble, type OwnScrambleSearch } from '../wrapped/own-scramble.ts'
 import { isPlaceCertain, type OwnField } from '../wrapped/scramble-group.ts'
+import { recordBefore } from './record-before.tsx'
 import './best.css'
 
 type BestSolve = NonNullable<Wrapped['best']>
-type Field = NonNullable<BestSolve['field']>
 
 /** Fewer solves than this are no wall of them. */
-const FEWEST_FOR_INTRO = 10
+const FEWEST_FOR_WALL = 10
 
 export function Best({ wrapped }: { wrapped: Wrapped }) {
-  const { best, competitions, person } = wrapped
+  const { best, competitions, person, year } = wrapped
   const own = useOwnScramble(wrapped)
   if (!best) return null
-  const { event, solves } = best
+  const { event } = best
   // A round with one scramble has everybody on it, so nobody's group is in doubt.
   const wholeField = best.field && { ...best.field, ungrouped: 0, fastestUngrouped: null }
   const field: OwnField | null = own.found?.field ?? wholeField
   const scramble = own.found?.scramble ?? (best.scrambles.length === 1 ? best.scrambles[0] : null)
   const stop = competitions[best.competition]
   const short = shortEventName(event)
-  const beat = { value: formatTime(best.value), label: `${eventName(event)}, ${stop.city}` }
+  const beat = { value: formatTime(best.value), label: `best ${short} single, ${placeOf(stop)}` }
+  const compared = field && field.of > 1 && isPlaceCertain(field, best.value) ? field : null
+  const rival = compared && aboutRival(compared, person.id)
+  const under = aboutUnder(best, year)
+  const scenes = bestSolveScenes(wrapped, best, beat)
+  // Not once it turns out that there is no scramble to show.
+  if (scramble !== null || own.looking) scenes.push(scrambleQuestion(event, beat))
   return (
     <>
-      {solves.total >= FEWEST_FOR_INTRO && (
-        <Intro
-          color="orange"
-          beats={[
-            {
-              text: `You did ${number(solves.total)} ${short} solves`,
-              value: String(solves.total),
-              label: `${short} solves`,
-            },
-            { text: 'None was faster than this one', ...beat },
-          ]}
-        >
-          <TimesWall event={event} values={solves.values} marked={solves.marked} mode="lift" />
-        </Intro>
-      )}
+      <Story color="orange" scenes={scenes} />
       <Face color="orange" beat={beat}>
-        <h2>
-          {field && field.of > 1 && isPlaceCertain(field, best.value)
-            ? onThisScramble(field)
-            : `Best solve: ${stop.city}, ${day(stop.start)}`}
-        </h2>
-        {scramble !== null && <Scramble event={event} scramble={scramble} />}
-        {field && field.of > 1 && (
-          <>
-            <h3>
-              {field.ungrouped === 0
-                ? 'Same scramble, everyone’s time'
-                : 'Same scramble, by assigned group'}
-            </h3>
-            <Race field={field} personId={person.id} />
-            {field.ungrouped > 0 && <p>{aboutUngrouped(field)}</p>}
-          </>
-        )}
-        <h3>The whole round</h3>
-        <Attempts event={event} attempts={best.attempts} />
-        <p>
-          {stop.name}, {roundName(best)}. {wholeRound(best)}
-        </p>
-        {best.scrambles.length > 1 && (
-          <p role="status">{aboutGroups(best.scrambles.length, own)}</p>
-        )}
-        <Under best={best} />
-        <Rolling best={best} competitions={competitions} />
+        <div className="spread">
+          <div>
+            <h2>{compared ? onThisScramble(compared) : aboutScramble(scramble)}</h2>
+            {rival && <p className="lead">{rival}</p>}
+          </div>
+          <div>
+            {scramble !== null && (
+              <Reveal>
+                <Scramble event={event} scramble={scramble} />
+              </Reveal>
+            )}
+            {best.scrambles.length > 1 && (
+              <p role="status">
+                {own.found === null && aboutSearch(best.scrambles.length, own)}
+              </p>
+            )}
+            {under && <p className="under-limit face-end">{under}</p>}
+          </div>
+        </div>
       </Face>
     </>
   )
 }
 
-function aboutGroups(scrambles: number, { found, looking, failed }: OwnScrambleSearch): string {
-  const round = `The round had ${scrambles} scramble groups`
-  if (looking) return `${round}. Looking up which one was yours…`
-  if (failed) return `${round}, and looking up which one was yours did not work.`
-  if (!found) return `${round}, so there is no telling who else got this one.`
-  return `${round}. You were assigned to group ${found.group}, and this is its scramble.`
+/** The record to beat, all the solves of the year, and the round in which one of them beat it. */
+function bestSolveScenes(wrapped: Wrapped, best: BestSolve, beat: Beat): Scene[] {
+  const { event, solves, attempt, attempts, value } = best
+  const { year, competitions } = wrapped
+  const short = shortEventName(event)
+  const stop = competitions[best.competition]
+  const opening = openingSingle(wrapped)
+  const record = opening && isBestSolve(opening, wrapped) ? opening : null
+  const scenes: Scene[] = []
+  if (record) scenes.push(recordBefore(record, year))
+  if (solves.total >= FEWEST_FOR_WALL) {
+    const all = `${number(solves.total)} ${short} solves`
+    scenes.push({
+      beats: [
+        {
+          text: record ? `Then came ${all}.` : `You did ${all} this year.`,
+          value: String(solves.total),
+          label: `${short} solves`,
+        },
+      ],
+      picture: <TimesWall event={event} values={solves.values} />,
+    })
+  }
+  scenes.push({
+    beats: [
+      {
+        text: `${placeOf(stop)}, ${short} ${roundName(best)}. ${whichSolve(attempt, attempts.length)}`,
+        event,
+        value: String(attempt),
+        label: `solve of ${attempts.length}, ${short} ${roundName(best)}`,
+      },
+      {
+        text: `${formatTime(value)}. ${verdict(record, year)}`,
+        note: `${stop.name}, ${day(stop.start)}.`,
+        ...beat,
+      },
+    ],
+    picture: <SolveBars event={event} values={attempts.slice(0, attempt)} lastWaits />,
+  })
+  return scenes
+}
+
+/** Asked with nothing beside it, for the scramble to be the answer. */
+function scrambleQuestion(event: string, beat: Beat): Scene {
+  return { beats: [{ text: 'Do you remember the scramble?', event, ...beat }] }
+}
+
+function whichSolve(attempt: number, of: number): string {
+  if (attempt === 1) return 'First solve.'
+  if (attempt === of) return 'One solve left.'
+  return `Then the ${['second', 'third', 'fourth'][attempt - 2]} solve.`
+}
+
+function verdict(record: Improvement | null, year: number): string {
+  if (!record) return `Your best of ${year}.`
+  return record.barrier === null ? 'New PR.' : `You’re ${subLimit(record.barrier)}.`
+}
+
+function aboutSearch(scrambles: number, { looking, failed }: OwnScrambleSearch): string {
+  if (looking) return 'Looking up which scramble was yours.'
+  const round = `The round had ${scrambles} scrambles`
+  if (failed) return `${round}, and we couldn’t look up which one was yours.`
+  return `${round}, and the comp didn’t publish who got which.`
+}
+
+function aboutScramble(scramble: string | null): string {
+  return scramble === null ? 'Which scramble was it?' : 'This was your scramble'
 }
 
 function onThisScramble({ place, of, ungrouped }: OwnField): string {
-  const finish = place === 1 ? 'Fastest' : ordinal(place)
   // With somebody's group unknown there is no saying how many had the scramble.
-  return ungrouped === 0
-    ? `${finish} of ${number(of)} on this scramble`
-    : `${finish} on this scramble`
+  if (ungrouped > 0) {
+    return place === 1
+      ? 'Nobody beat you on this scramble'
+      : `You were ${ordinal(place)} on this scramble`
+  }
+  const own = place === 1 ? 'You were the fastest' : `You were ${ordinal(place)}`
+  return `${number(of)} people got this scramble. ${own}.`
 }
 
-function aboutUngrouped(field: OwnField): string {
-  const { ungrouped, times } = field
-  const missing =
-    ungrouped === 1
-      ? 'One person with a time is not here, because the competition does not say which group they were in.'
-      : `${number(ungrouped)} people with a time are not here, because the competition does not say which group they were in.`
-  return times.every(({ value }) => isPlaceCertain(field, value))
-    ? missing
-    : `${missing} Places that could change because of that are left blank.`
+/** The fastest of the others, unless somebody whose group is unknown could have been faster. */
+function aboutRival(field: OwnField, personId: string): string | null {
+  const own = field.times.find(({ id }) => id === personId)
+  const rival = field.times
+    .filter(({ id }) => id !== personId)
+    .reduce<(typeof field.times)[number] | null>(
+      (first, other) => (first === null || other.value < first.value ? other : first),
+      null,
+    )
+  if (!own || !rival || !isPlaceCertain(field, rival.value)) return null
+  if (rival.value === own.value) return `${rival.name} got exactly the same time.`
+  return rival.value < own.value
+    ? `${rival.name} was the fastest, with ${formatTime(rival.value)}.`
+    : `${rival.name} came closest, with ${formatTime(rival.value)}.`
 }
 
-function wholeRound({ attempts, event, average, place, of }: BestSolve): string {
-  const finish = `${ordinal(place)} of ${number(of)}.`
-  // A round of one or two attempts has no average.
-  if (average === 0) return `Finished ${finish}`
-  const name = attempts.length === 5 ? 'Average' : 'Mean'
-  return `${name} ${formatResult(event, 'average', average)}, ${finish}`
-}
-
-function Race({ field, personId }: { field: OwnField; personId: string }) {
-  const [ref, unseen] = useReveal<HTMLOListElement>()
-  const slowest = Math.max(...field.times.map(({ value }) => value))
-  return (
-    <ol ref={ref} className={`race ${unseen}`}>
-      {field.times.map(({ id, name, place, value }, index) => (
-        <li
-          key={id}
-          className={[
-            id === personId && 'race-own',
-            index > 0 && isGap(field.times, index) && 'race-after-gap',
-          ]
-            .filter(Boolean)
-            .join(' ')}
-        >
-          <span>{isPlaceCertain(field, value) && place}</span>
-          <span>{name}</span>
-          <b>{formatTime(value)}</b>
-          <i style={{ '--share': value / slowest } as CSSProperties} />
-        </li>
-      ))}
-    </ol>
-  )
-}
-
-/** Whether people are left out between this one and the one before. */
-function isGap(times: Field['times'], index: number): boolean {
-  const before = times[index - 1].place
-  const sharing = times.filter(({ place }) => place === before).length
-  return times[index].place > before + sharing
-}
-
-function Under({ best: { under, event } }: { best: BestSolve }) {
+function aboutUnder({ under }: BestSolve, year: number): string | null {
+  // A limit that every solve was under says nothing.
   if (!under || under.count === under.of) return null
-  const { limit, count, of, last_year_count, last_year_of } = under
-  const lastYear =
-    last_year_count > 0
-      ? ` Last year: ${number(last_year_count)} in ${number(last_year_of)}.`
-      : ` Last year: not once in ${number(last_year_of)}.`
-  return (
-    <>
-      <h3>
-        Under {formatLimit(limit)} {times(count)}
-      </h3>
-      <p>
-        In {plural(of, `${shortEventName(event)} solve`)}.{last_year_of > 0 && lastYear}
-      </p>
-    </>
-  )
-}
-
-interface RollingProps {
-  best: BestSolve
-  competitions: Wrapped['competitions']
-}
-
-function Rolling({ best: { rolling, event }, competitions }: RollingProps) {
-  if (rolling.length === 0) return null
-  return (
-    <>
-      <h3>Every official {shortEventName(event)} solve in a row</h3>
-      <Rows>
-        {rolling.map(({ size, value, first, last, last_year }) => {
-          const from = competitions[first]
-          const to = competitions[last]
-          return (
-            <Row
-              key={size}
-              label={`Best Ao${size}`}
-              value={
-                last_year === null
-                  ? formatTime(value)
-                  : `${formatTime(last_year)} → ${formatTime(value)}`
-              }
-            >
-              {first === last
-                ? `${from.city}, ${day(from.start)}.`
-                : `From ${from.city} to ${to.city}, ${day(from.start)} to ${day(to.start)}.`}
-            </Row>
-          )
-        })}
-      </Rows>
-      {rolling.some(({ last_year }) => last_year !== null) && (
-        <p>The first time is last year’s best.</p>
-      )}
-    </>
-  )
+  const { limit, count, last_year_count, last_year_of } = under
+  const now = `You got ${plural(count, `${subLimit(limit)} solve`)} this year.`
+  if (last_year_of === 0) return now
+  return `${now} In ${year - 1} you had ${last_year_count === 0 ? 'none' : number(last_year_count)}.`
 }

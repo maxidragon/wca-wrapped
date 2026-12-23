@@ -1,11 +1,37 @@
+/* Hallmark · redesign · genre: playful · theme: custom, the six stickers of a cube over a StackMat timer · surface: absolute · hero: the name and the year, fitted to the column · nav: the timer */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: R, eight parts share one timer; the coloured faces keep them apart */
+/* waive: 7b, the white and the black are the plastic of a cube · 23, one face fills the window with one colour · 62, nothing renders without scripting · 26b, the only controls are the timer pads and one button */
 :root {
   color-scheme: light;
+  /* The six colours of a cube, and the black of its plastic. */
+  --white: #fff;
+  --yellow: #ffd500;
+  --green: #009b48;
+  --orange: #ff5800;
+  --blue: #0046ad;
+  --red: #b71234;
   --black: #111314;
+  /* The timer. */
   --lcd: #b4bfa9;
+  --lcd-ink: #10140d;
+  --pad: #33383a;
+  --pad-pressed: #4b5255;
+  --pad-off: #6d7477;
+  --timer-edge: rgb(255 255 255 / 0.25);
+  /* The map and the frame of the picture. */
+  --land: #e4e8e6;
+  --edge: #cfd4d3;
+  --edge-strong: #8a918f;
+  --font: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
 }
 
 * {
   box-sizing: border-box;
+}
+
+html,
+body {
+  overflow-x: clip;
 }
 
 html {
@@ -18,13 +44,9 @@ html {
 
 body {
   margin: 0;
-  background: #fff;
+  background: var(--white);
   color: var(--black);
-  font:
-    450 17px/1.4 'Archivo Variable',
-    'Helvetica Neue',
-    Arial,
-    sans-serif;
+  font: 450 17px/1.4 var(--font);
   font-variant-numeric: tabular-nums;
 }
 
@@ -51,7 +73,7 @@ a {
 }
 
 h1 {
-  margin: 20px 0 22px -2px;
+  margin: 20px 0 24px -2px;
   font-stretch: 62%;
   font-weight: 850;
   letter-spacing: -0.012em;
@@ -70,8 +92,9 @@ h1:focus {
 }
 
 h2 {
+  min-width: 0;
   margin: 0 0 20px;
-  font-size: clamp(56px, 17.4vw, 92px);
+  font-size: clamp(52px, 15.4vw, 88px);
   font-stretch: 62%;
   font-weight: 850;
   letter-spacing: -0.012em;
@@ -80,10 +103,9 @@ h2 {
   overflow-wrap: break-word;
 }
 
-h3,
-.subheading {
-  margin: 38px 0 8px;
-  letter-spacing: normal;
+h3 {
+  margin: 40px 0 8px;
+  text-wrap: balance;
   font-size: 25px;
   font-stretch: 80%;
   font-weight: 750;
@@ -92,7 +114,8 @@ h3,
 
 p {
   max-width: 46ch;
-  margin: 0 0 14px;
+  margin: 0 0 16px;
+  text-wrap: pretty;
 }
 
 .lead {
@@ -110,10 +133,19 @@ p {
   border: 0;
   border-radius: 9px;
   background: var(--black);
-  color: #fff;
+  color: var(--white);
   font-size: 18px;
   font-weight: 700;
   text-decoration: none;
+}
+
+/* Its text is white, and so is the page around it. */
+.button:focus-visible {
+  outline-color: var(--black);
+}
+
+.button:active {
+  opacity: 0.8;
 }
 
 .button[aria-disabled='true'] {

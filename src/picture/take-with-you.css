@@ -1,23 +1,38 @@
+.take-with-you {
+  display: grid;
+  grid-template:
+    'title title'
+    'picture colors'
+    'button button' / auto minmax(0, 1fr);
+  gap: 20px 12px;
+}
+
+.take-with-you h2 {
+  grid-area: title;
+  margin: 0;
+  font-size: min(11.6vw, 76px);
+  white-space: nowrap;
+}
+
 .picture {
+  grid-area: picture;
   display: block;
-  width: min(100%, 300px);
+  /* All that the title, the button and the timer leave, but never less than the colours need. */
+  width: min(100vw - 100px, max(180px, (100svh - 320px) * 0.5625));
   height: auto;
   border-radius: 6px;
-  outline: 1px solid #cfd4d3;
+  outline: 1px solid var(--edge);
 }
 
 .picture-colors {
-  display: flex;
-  gap: 6px;
-  max-width: 300px;
-  margin: 16px 0;
+  grid-area: colors;
+  display: grid;
+  gap: 8px;
 }
 
 .picture-colors button {
-  flex: 1;
-  height: 48px;
   padding: 0;
-  border: 1px solid #8a918f;
+  border: 1px solid var(--edge-strong);
   border-radius: 8px;
   background: var(--face);
 }
@@ -25,4 +40,41 @@
 .picture-colors [aria-pressed='true'] {
   /* A dot, because a ring is what the focus looks like. */
   background-image: radial-gradient(circle, var(--ink) 7px, transparent 8px);
+}
+
+.take-with-you .button {
+  grid-area: button;
+  max-width: none;
+}
+
+/* The picture beside the rest, where the window is wider than it is high. */
+@media (min-width: 900px) {
+  .take-with-you {
+    grid-template:
+      'picture title' 1fr
+      'picture colors' auto
+      'picture button' 1fr / auto minmax(0, 1fr);
+    gap: 32px 64px;
+  }
+
+  .take-with-you h2 {
+    align-self: end;
+    font-size: min(7.5vw, 104px);
+    white-space: normal;
+  }
+
+  .picture {
+    width: min(40vw, (100svh - 212px) * 0.5625);
+  }
+
+  .picture-colors {
+    grid-template-columns: repeat(6, minmax(0, 72px));
+    grid-auto-rows: 72px;
+  }
+
+  .take-with-you .button {
+    align-self: start;
+    justify-self: start;
+    min-width: 280px;
+  }
 }
