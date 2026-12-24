@@ -391,7 +391,7 @@ it('leaves out five solves that were not close together', () => {
   show(fullYear, ({ oddities }) => {
     if (oddities.tightest) oddities.tightest.attempts = [700, 900, 800, 750, 850]
   })
-  expect(text()).not.toContain('Now that’s consistent')
+  expect(text()).not.toContain('That’s pretty consistent')
   expect(text()).toContain('Which of your five solves is the best one most often?')
   expect(text()).toContain('The second one. It was your best in 23 of 79 rounds.')
 })
@@ -556,11 +556,35 @@ it('follows the person met most with everybody else at the top', () => {
   show(fullYear)
   expect(topOf('The 5 people you saw the most.')).toEqual([
     '1 TQ Tomas Quill 9',
-    '2 NF Nilo Farrant 9',
-    '3 BO Berit Osk 9',
+    '1 NF Nilo Farrant 9',
+    '1 BO Berit Osk 9',
     '4 CB Corvin Brusk 8',
     '5 FK Fenna Kestle 7',
   ])
+})
+
+it('gives people with the same number one place, and leaves out the places they took', () => {
+  show(fullYear, ({ people }) => {
+    people?.together.forEach((other, index) => {
+      other.competitions = [12, 9, 9, 9, 8][index]
+    })
+  })
+  const sentence = 'The 5 people you saw the most.'
+  expect(topOf(sentence).map((row) => row.split(' ')[0])).toEqual(['1', '2', '2', '2', '5'])
+  expect(pictureOf(sentence).querySelectorAll('.top-list-first')).toHaveLength(1)
+})
+
+it('puts rivals level by the share of rounds they won, not by the number', () => {
+  show(fullYear, ({ people }) => {
+    if (!people) return
+    const rounds = [[9, 10], [18, 20], [9, 11]]
+    people.rivals = people.rivals
+      .slice(0, 3)
+      .map((rival, index) => ({ ...rival, behind: rounds[index][0], rounds: rounds[index][1] }))
+  })
+  const sentence = 'The 3 people who were hardest to beat.'
+  expect(topOf(sentence).map((row) => row.split(' ')[0])).toEqual(['1', '1', '3'])
+  expect(pictureOf(sentence).querySelectorAll('.top-list-first')).toHaveLength(2)
 })
 
 it('follows the hardest person to beat with the others', () => {
@@ -643,9 +667,9 @@ it('tells who somebody organized with', () => {
   expect(topOf('The 5 people you organized with the most.')).toEqual([
     '1 FK Fenna Kestle 3',
     '2 TQ Tomas Quill 2',
-    '3 NF Nilo Farrant 2',
+    '2 NF Nilo Farrant 2',
     '4 CB Corvin Brusk 1',
-    '5 DF Dalia Fyrn 1',
+    '4 DF Dalia Fyrn 1',
   ])
 })
 
@@ -654,7 +678,7 @@ it('lists everybody when a Delegate worked with no more than five', () => {
   expect(topOf('Everyone you delegated with.')).toEqual([
     '1 NH Nils Harrow 4',
     '2 AB Ada Brink 1',
-    '3 JM Joel Marsh 1',
+    '2 JM Joel Marsh 1',
   ])
   expect(text()).not.toContain('You also worked with')
 })

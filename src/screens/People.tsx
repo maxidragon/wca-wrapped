@@ -129,7 +129,11 @@ function companionsTop(together: Companion[]): Scene[] {
       picture: (
         <TopList
           of="people"
-          rows={together.map((other) => ({ ...other, value: String(other.competitions) }))}
+          rows={together.map((other) => ({
+            ...other,
+            value: String(other.competitions),
+            score: other.competitions,
+          }))}
         />
       ),
     },
@@ -209,7 +213,11 @@ function rivalsTop(rivals: Rival[]): Scene[] {
       picture: (
         <TopList
           of="people"
-          rows={rivals.map((rival) => ({ ...rival, value: `${rival.behind}/${rival.rounds}` }))}
+          rows={rivals.map((rival) => ({
+            ...rival,
+            value: `${rival.behind}/${rival.rounds}`,
+            score: rival.behind / rival.rounds,
+          }))}
         />
       ),
     },

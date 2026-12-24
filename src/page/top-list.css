@@ -23,9 +23,20 @@
   line-height: 1;
 }
 
-.top-list li:first-child {
+.top-list .top-list-first {
   background: var(--ink);
   color: var(--face);
+}
+
+/* Several in the first place are one block. */
+.top-list .top-list-first + .top-list-first {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+
+.top-list .top-list-first:has(+ .top-list-first) {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
 }
 
 .top-list b {
