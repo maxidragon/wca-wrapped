@@ -557,6 +557,26 @@ it('says when somebody won every round against the person', () => {
   expect(document.querySelector('.round-not-lost')).toBeNull()
 })
 
+it('does not speak of an earlier year as this one', () => {
+  show(fullYear, (wrapped) => {
+    wrapped.year = 2025
+    const { people } = wrapped
+    if (people?.hardest) people.hardest.behind = people.hardest.rounds
+  })
+  expect(text()).toContain('that year')
+  expect(text()).not.toMatch(/this year|next year/i)
+})
+
+it('leads to the other years at the end', () => {
+  show(delegateOnly)
+  const end = screen.getByText(/^Now see your/)
+  expect(end.textContent).toBe('Now see your 2025 or 2024.')
+  expect([...end.children].map((link) => link.getAttribute('href'))).toEqual([
+    '/2012XMPD01/2025',
+    '/2012XMPD01/2024',
+  ])
+})
+
 it.each([
   ['m', 'He’s winning.', 'He beat you in 24.', 'He had the better single.'],
   ['f', 'She’s winning.', 'She beat you in 24.', 'She had the better single.'],

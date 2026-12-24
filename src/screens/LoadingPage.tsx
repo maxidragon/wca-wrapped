@@ -5,6 +5,7 @@ import { useStart } from '../page/start.ts'
 import { Stats } from '../page/Stats.tsx'
 import { useTitle } from '../page/title.ts'
 import { TopBar } from '../page/TopBar.tsx'
+import { YearHeading } from '../page/YearHeading.tsx'
 import { nameLines } from '../text/words.ts'
 import { RunningTimer } from '../timer/Timer.tsx'
 
@@ -29,10 +30,10 @@ export function LoadingPage({ personId, name, year }: LoadingPageProps) {
         <TopBar personId={personId} />
         <div className="spread">
           <div>
-            {name === null ? (
+            {personId === null || name === null ? (
               <FittedHeading lines={['One', 'cubing', 'year']} maxWidth={270} />
             ) : (
-              <FittedHeading lines={[...nameLines(name), String(year)]} />
+              <YearHeading lines={nameLines(name)} personId={personId} year={year} />
             )}
             {/* The timer shows it to everybody else. */}
             <p className="visually-hidden" role="status">

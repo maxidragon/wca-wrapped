@@ -1,0 +1,20 @@
+.more-years {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 24px 20px;
+  background: var(--white);
+  font-size: 25px;
+  font-weight: 750;
+}
+
+.more-years a {
+  /* A finger needs more than the height of the text. */
+  padding: 12px 0;
+}
+
+@media (min-width: 900px) {
+  .more-years {
+    max-width: 900px;
+    padding-inline: 0;
+  }
+}

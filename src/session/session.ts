@@ -5,8 +5,6 @@ import { parseStored } from './stored.ts'
 const KEY = 'wca-wrapped.session'
 
 const Session = z.object({
-  /** What the wca_db server asks for with every year. */
-  token: z.string(),
   name: z.string(),
   /** Null for an account without a competition yet. */
   wcaId: z.string().nullable(),

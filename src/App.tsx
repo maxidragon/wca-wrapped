@@ -2,11 +2,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { LoadingPage } from './screens/LoadingPage.tsx'
 import { NoWcaIdPage } from './screens/NoWcaIdPage.tsx'
-import { SignInPage } from './screens/SignInPage.tsx'
+import { StartPage } from './screens/StartPage.tsx'
 import { YearPage } from './screens/YearPage.tsx'
 import type { LoginOutcome } from './session/login.ts'
-import { endSession, useSession, type Session } from './session/session.ts'
-import { YEARS } from './wrapped/api.ts'
+import { useSession, type Session } from './session/session.ts'
+import { YEARS } from './wrapped/years.ts'
 
 interface AppProps {
   /** How signing in ends, when the reader has just come back from the WCA. */
@@ -16,43 +16,50 @@ interface AppProps {
 export function App({ login }: AppProps) {
   const session = useSession()
   const [loginToReport, setLoginToReport] = useState(login)
-  const [expiredToken, setExpiredToken] = useState<string | null>(null)
+  const [outcome, setOutcome] = useState<LoginOutcome | null>(null)
   const { pathname } = useLocation()
+  const signedIn = session !== null
+  const waiting = !signedIn && loginToReport !== null && outcome === null
 
-  // Whoever signs out later must not read how this login ended.
-  if (session !== null && loginToReport !== null) setLoginToReport(null)
-  if (session !== null && expiredToken !== null && session.token !== expiredToken) {
-    setExpiredToken(null)
-  }
+  // Whoever comes back to the start later, from a year or by signing out, must not read how this
+  // login ended.
+  const hasMovedOn = signedIn || (!waiting && pathname !== '/')
+  if (hasMovedOn && loginToReport !== null) setLoginToReport(null)
+
+  useEffect(() => {
+    let current = true
+    loginToReport?.then((ended) => {
+      if (current) setOutcome(ended)
+    })
+    return () => {
+      current = false
+    }
+  }, [loginToReport])
 
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [pathname])
 
-  // The button that signed the reader out, or the page they were on, is gone, so a screen reader
-  // starts at the heading of the new one.
-  const signedIn = session !== null
-  const wasSignedIn = useRef(signedIn)
+  // What the reader has just used, or the page they were on, is gone, so a screen reader starts at
+  // the heading of the new one.
+  const place = `${signedIn} ${waiting} ${pathname}`
+  const lastPlace = useRef(place)
   useEffect(() => {
-    if (wasSignedIn.current === signedIn) return
-    wasSignedIn.current = signedIn
+    if (lastPlace.current === place) return
+    lastPlace.current = place
     document.querySelector('h1')?.focus({ preventScroll: true })
-  }, [signedIn])
+  }, [place])
 
-  if (session === null) {
-    return <SignInPage login={loginToReport} expired={expiredToken !== null} />
-  }
-  const expire = () => {
-    setExpiredToken(session.token)
-    endSession()
-  }
+  if (waiting) return <LoadingPage personId={null} name={null} year={YEARS[0]} />
   return (
     <Routes>
+      <Route path="/:personId/:year?" element={<YearPage session={session} />} />
       <Route
-        path="/:personId/:year?"
-        element={<YearPage session={session} onExpired={expire} />}
+        path="*"
+        element={
+          session ? <OwnYear session={session} /> : <StartPage login={loginToReport && outcome} />
+        }
       />
-      <Route path="*" element={<OwnYear session={session} />} />
     </Routes>
   )
 }

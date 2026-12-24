@@ -1,18 +1,19 @@
 # WCA Wrapped
 
 One competitor's year at World Cube Association competitions, on one page made for a phone.
-Sign in with a WCA account, open your year, and read it from top to bottom. The address of a year
-opens it for anybody else who signs in.
+Sign in with a WCA account, or type a WCA ID, and read the year from top to bottom. There
+is one for 2026, 2025 and 2024. The address of a year opens it for anybody.
 
 A static React app. It has no server of its own:
 
 - the year comes from the `GET /api/wrapped/:personId/:year` endpoint of a
   [wca_db](https://github.com/maxidragon/wca_db) server, which computes everybody's year ahead of
-  time from the WCA results export, and answers only to somebody who is signed in;
+  time from the WCA results export;
 - the photos come from the public WCA API, and so does the group somebody was in
   when the round of their best solve had several scrambles;
-- signing in goes through the WCA. The wca_db server trades the code the WCA sends back for a
-  session of its own, which the page keeps in `localStorage` and which opens nothing but years.
+- signing in goes through the WCA, and only tells the page whose year to open. The wca_db server
+  trades the code the WCA sends back for the name and the WCA ID, which the page keeps in
+  `localStorage`.
 
 ## Running it
 
@@ -57,8 +58,10 @@ under Pages, the source has to be "GitHub Actions".
 
 ## Where things are
 
+- `src/wrapped/years.ts` lists the years on offer. A new one is added there by hand, after wca_db has
+  computed it.
 - `src/wrapped/format.ts` describes the data. A page is only drawn from data that fits it.
-- `src/session/` signs people in and keeps their session.
+- `src/session/` signs people in and remembers who they are.
 - `src/wrapped/scramble-group.ts` finds the scramble of a person's group in the WCIF of a competition.
 - `src/screens/` has one file for each screen, `src/timer/` the timer at the bottom.
 - `src/text/` turns numbers and dates into words.

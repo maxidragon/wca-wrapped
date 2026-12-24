@@ -2,6 +2,7 @@ import { Face } from '../page/Face.tsx'
 import { FittedHeading } from '../page/FittedHeading.tsx'
 import { useTitle } from '../page/title.ts'
 import { TopBar } from '../page/TopBar.tsx'
+import { YearHeading } from '../page/YearHeading.tsx'
 import { monthAndYear } from '../text/dates.ts'
 import { nameLines } from '../text/words.ts'
 import { Timer } from '../timer/Timer.tsx'
@@ -19,7 +20,11 @@ export function NothingPage({ personId, year, person }: NothingPageProps) {
     <main>
       <Face color="white" beat={{ value: '0', label: `competitions in ${year}` }}>
         <TopBar personId={personId} />
-        <FittedHeading lines={[...(person ? nameLines(person.name) : ['Nobody']), String(year)]} />
+        {person ? (
+          <YearHeading lines={nameLines(person.name)} personId={personId} year={year} />
+        ) : (
+          <FittedHeading lines={['Nobody', String(year)]} />
+        )}
         <p className="lead">{explanation(personId, year, person)}</p>
       </Face>
       <Timer />

@@ -10,6 +10,7 @@ import { placeOf } from '../text/place.ts'
 import { formatResult, resultName } from '../text/result.ts'
 import { countryInText, number, ordinal } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
+import { thisYear } from '../wrapped/years.ts'
 
 type Result = Wrapped['ranks']['results'][number]
 type WorldRecord = Wrapped['ranks']['world_records'][number]
@@ -48,7 +49,7 @@ export function Ranks({ wrapped }: { wrapped: Wrapped }) {
   return (
     <>
       {scenes.length > 0 && <Story color="yellow" scenes={scenes} />}
-      {records.length > 0 && <WorldRecords records={records} competitions={competitions} />}
+      {records.length > 0 && <WorldRecords records={records} competitions={competitions} year={year} />}
     </>
   )
 }
@@ -152,9 +153,10 @@ function inCountry({ before, now }: Result['country'], country: string): string 
 interface WorldRecordsProps {
   records: WorldRecord[]
   competitions: Wrapped['competitions']
+  year: number
 }
 
-function WorldRecords({ records, competitions }: WorldRecordsProps) {
+function WorldRecords({ records, competitions, year }: WorldRecordsProps) {
   const [first, ...others] = records
   const value = formatResult(first.event, first.type, first.value)
   const name = resultName(first.event, first.type)
@@ -173,7 +175,7 @@ function WorldRecords({ records, competitions }: WorldRecordsProps) {
             },
             {
               text: 'World record. And you were there.',
-              note: [`${stop.name}.`, ...otherRecords(others.length)].join(' '),
+              note: [`${stop.name}.`, ...otherRecords(others.length, year)].join(' '),
               value,
               label: `${name} world record`,
             },
@@ -185,9 +187,9 @@ function WorldRecords({ records, competitions }: WorldRecordsProps) {
   )
 }
 
-function otherRecords(count: number): string[] {
+function otherRecords(count: number, year: number): string[] {
   if (count === 0) return []
-  return [`You witnessed ${count === 1 ? 'one other WR' : `${count} other WRs`} this year as well.`]
+  return [`You witnessed ${count === 1 ? 'one other WR' : `${count} other WRs`} ${thisYear(year)} as well.`]
 }
 
 /** "an 8.21", "an 11.03" and "an 18.40", but "a 28.96". */

@@ -1,13 +1,12 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import type { ServerResponse } from 'node:http'
 import type { Connect, Plugin } from 'vite'
+import type { Wrapped } from '../src/wrapped/format.ts'
 
 const FIXTURES = new URL('../fixtures/', import.meta.url)
-const TOKEN = 'fixture-session'
 const ROUTE = /^\/api\/wrapped\/([^/]+)\/(\d+)$/
 const CODE = 'fixture-code'
 const LOGIN = JSON.stringify({
-  token: TOKEN,
   userInfo: { username: 'Ida Norvell', wcaId: '2017XMPL01' },
 })
 
@@ -30,19 +29,17 @@ const answer: Connect.NextHandleFunction = (req, res, next) => {
   if (pathname === '/api/wrapped/login') return void logIn(req, res)
   const [, personId, year] = ROUTE.exec(pathname) ?? []
   if (!personId) return next()
-  if (req.headers.authorization !== `Bearer ${TOKEN}`) {
-    return send(res, 401, JSON.stringify({ error: 'Log in with your WCA account.' }))
-  }
-  const body = readdirSync(FIXTURES)
-    .map((file) => readFileSync(new URL(file, FIXTURES), 'utf8'))
-    .find((text) => {
-      const { wrapped } = JSON.parse(text)
-      return wrapped.person.id === personId && wrapped.year === Number(year)
-    })
-  if (!body) {
-    return send(res, 404, JSON.stringify({ error: 'No competitions that year.', person: null }))
-  }
-  send(res, 200, body)
+  const answers = readdirSync(FIXTURES)
+    .map((file) => JSON.parse(readFileSync(new URL(file, FIXTURES), 'utf8')))
+    .filter(({ wrapped }) => wrapped.person.id === personId)
+  const found = answers.find(({ wrapped }) => wrapped.year === Number(year))
+  if (found) return send(res, 200, JSON.stringify(found))
+  const person = answers.length > 0 ? lastSeen(answers[0].wrapped) : null
+  send(res, 404, JSON.stringify({ error: 'No competitions that year.', person }))
+}
+
+function lastSeen({ person: { id, name }, competitions }: Wrapped) {
+  return { id, name, last_competition: competitions.at(-1) ?? null }
 }
 
 /** As strict as the server, so that a login it would refuse does not pass here. */

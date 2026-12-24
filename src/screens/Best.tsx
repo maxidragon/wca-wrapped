@@ -13,6 +13,7 @@ import type { Wrapped } from '../wrapped/format.ts'
 import { isBestSolve, openingSingle, type Improvement } from '../wrapped/improvements.ts'
 import { useOwnScramble, type OwnScrambleSearch } from '../wrapped/own-scramble.ts'
 import { isPlaceCertain, type OwnField } from '../wrapped/scramble-group.ts'
+import { thisYear } from '../wrapped/years.ts'
 import { recordBefore } from './record-before.tsx'
 import './best.css'
 
@@ -85,7 +86,7 @@ function bestSolveScenes(wrapped: Wrapped, best: BestSolve, beat: Beat): Scene[]
     scenes.push({
       beats: [
         {
-          text: record ? `Then came ${all}.` : `You did ${all} this year.`,
+          text: record ? `Then came ${all}.` : `You did ${all} ${thisYear(year)}.`,
           value: String(solves.total),
           label: `${short} solves`,
         },
@@ -176,7 +177,7 @@ function aboutUnder({ under }: BestSolve, year: number): string | null {
   // A limit that every solve was under says nothing.
   if (!under || under.count === under.of) return null
   const { limit, count, last_year_count, last_year_of } = under
-  const now = `You got ${plural(count, `${subLimit(limit)} solve`)} this year.`
+  const now = `You got ${plural(count, `${subLimit(limit)} solve`)} ${thisYear(year)}.`
   if (last_year_of === 0) return now
   return `${now} In ${year - 1} you had ${last_year_count === 0 ? 'none' : number(last_year_count)}.`
 }

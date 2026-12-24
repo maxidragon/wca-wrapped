@@ -5,6 +5,7 @@ import { placeOf } from '../text/place.ts'
 import { formatGap, formatResult } from '../text/result.ts'
 import { noun, ordinal, subject, times } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
+import { thisYear } from '../wrapped/years.ts'
 import './misses.css'
 import { Podium, type Finisher } from './Podium.tsx'
 
@@ -18,21 +19,21 @@ const PODIUM = 3
 
 /** The round that was the closest to going the other way, and one that did. */
 export function Misses({ wrapped }: { wrapped: Wrapped }) {
-  const { misses, competitions, person } = wrapped
+  const { misses, competitions, person, year } = wrapped
   const closest = misses.closest.at(0)
   const scenes = closest
     ? [missScene(closest, wrapped, person.id), ...consolationScenes(misses, competitions)]
-    : luckScenes(misses, competitions)
+    : luckScenes(misses, competitions, year)
   return scenes.length > 0 && <Story color="red" scenes={scenes} />
 }
 
 /** The result to beat, the person's own, and only then how little was missing. */
-function missScene(miss: Miss, { misses, competitions }: Wrapped, personId: string): Scene {
+function missScene(miss: Miss, { misses, competitions, year }: Wrapped, personId: string): Scene {
   const { event, final, gap } = miss
   const round = `${shortEventName(event)} ${roundName(miss)}`
   const result = (average: number) => formatResult(event, 'average', average)
   const { value, unit } = formatGap(event, gap)
-  const fourths = aboutFourths(misses.fourth_places)
+  const fourths = aboutFourths(misses.fourth_places, year)
   return {
     beats: [
       {
@@ -65,8 +66,8 @@ function lastThrough({ rows, cut }: Miss): Row | undefined {
   return rows.findLast(({ place }) => place === cut)
 }
 
-function aboutFourths(count: number): string | null {
-  return count > 1 ? `You came fourth ${times(count)} this year. Ouch.` : null
+function aboutFourths(count: number, year: number): string | null {
+  return count > 1 ? `You came fourth ${times(count)} ${thisYear(year)}. Ouch.` : null
 }
 
 /** The podium with the person beside it, or a table where there is no podium to draw. */
@@ -122,9 +123,9 @@ function consolationScenes(misses: Year, competitions: Competitions): Scene[] {
 }
 
 /** The same for a year in which nothing was missed by a little. */
-function luckScenes(misses: Year, competitions: Competitions): Scene[] {
+function luckScenes(misses: Year, competitions: Competitions, year: number): Scene[] {
   const fourths = misses.fourth_places
-  const note = aboutFourths(fourths)
+  const note = aboutFourths(fourths, year)
   const beat = luckyBeat(misses, competitions)
   if (beat) {
     return [

@@ -3,6 +3,7 @@ import { Story, type Scene } from '../page/Story.tsx'
 import { shortEventName } from '../text/events.ts'
 import { number, ordinal } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
+import { thisYear } from '../wrapped/years.ts'
 import { EventList } from './EventList.tsx'
 
 const MOST_SHOWN = 6
@@ -51,7 +52,7 @@ export function Nationals({ wrapped }: { wrapped: Wrapped }) {
     scenes.push({
       beats: [
         {
-          text: `You got ${podiums.length} nationals podiums this year.`,
+          text: `You got ${podiums.length} nationals podiums ${thisYear(year)}.`,
           note:
             earlier === 0
               ? 'Your first ones ever.'
