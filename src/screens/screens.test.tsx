@@ -446,11 +446,22 @@ it('draws no conclusion from best attempts that look like chance', () => {
   expect(text()).not.toContain('Which of your five solves')
 })
 
+it.each([
+  [[5000, 5100, 5200, 5250, 5300], 5183, 'That’s 6% of your average. Pretty consistent.'],
+  [[5000, 5005, 5010, 5015, 5020], 5010, 'That’s under 1% of your average. Pretty consistent.'],
+  [[900, 900, 900, 900, 900], 900, 'That’s pretty consistent.'],
+])('says how close together five solves %j were', (attempts, average, note) => {
+  show(fullYear, ({ oddities }) => {
+    if (oddities.tightest) Object.assign(oddities.tightest, { attempts, average })
+  })
+  expect(text()).toContain(note)
+})
+
 it('leaves out five solves that were not close together', () => {
   show(fullYear, ({ oddities }) => {
     if (oddities.tightest) oddities.tightest.attempts = [700, 900, 800, 750, 850]
   })
-  expect(text()).not.toContain('That’s pretty consistent')
+  expect(text()).not.toMatch(/pretty consistent/i)
   expect(text()).toContain('Which of your five solves is the best one most often?')
   expect(text()).toContain('The second one. It was your best in 23 of 79 rounds.')
 })

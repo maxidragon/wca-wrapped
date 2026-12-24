@@ -75,7 +75,7 @@ function tightestScene(round: Tightest, place: string): Scene {
           spread === 0
             ? 'The same time. Five times.'
             : `${value} ${unit} between the best and the worst.`,
-        note: 'That’s pretty consistent.',
+        note: consistency(spread / round.average),
         value,
         label: 'fastest to slowest',
       },
@@ -126,6 +126,13 @@ function again(time: string, count: number): string {
 
 function spreadOf({ attempts }: Tightest): number {
   return Math.max(...attempts) - Math.min(...attempts)
+}
+
+/** Rounds are compared by this share: in seconds the shortest event would always win. */
+function consistency(share: number): string {
+  if (share === 0) return 'That’s pretty consistent.'
+  const percent = Math.round(100 * share)
+  return `That’s ${percent < 1 ? 'under 1' : percent}% of your average. Pretty consistent.`
 }
 
 function isClose(round: Tightest): boolean {
