@@ -45,6 +45,8 @@ const Stop = z.object({
   lon: z.number().nullable(),
   new_place: z.boolean(),
   new_country: z.boolean(),
+  /** Everybody with a result there. Years computed before it was added have none. */
+  competitors: count.nullable().default(null),
   /** Personal records set there. */
   records: count,
   /** The best place in a final. */
@@ -182,6 +184,38 @@ const Ranks = z.object({
   world_records: z.array(
     z.object({ competition, event, type, value: result, name: personName }),
   ),
+  /** The person's own, by competition. Years computed before it was added have none. */
+  own_records: z
+    .array(
+      z.object({
+        competition,
+        event,
+        type,
+        value: result,
+        mark: z.enum(['NR', 'AfR', 'AsR', 'ER', 'NAR', 'OcR', 'SAR', 'WR']),
+      }),
+    )
+    .default([]),
+})
+
+const SolveCounts = z.object({
+  /** The competition with the person's most solves. */
+  busiest: z.object({ competition, solves: count }).nullable(),
+  /** Competitions where nobody did more solves, and how many others did as many. Most solves first. */
+  most_at: z.array(z.object({ competition, solves: count, sharing: count })),
+  /** The place among everybody of the country by solves, when it is a high one. */
+  country: z
+    .object({ place, of: count, top: z.array(person.extend({ solves: count })).nonempty() })
+    .nullable(),
+})
+
+/** Podiums at championships of the person's country, among its citizens only. */
+const Nationals = z.object({
+  podiums: z
+    .array(z.object({ competition, event, place: z.number().int().min(1).max(3) }))
+    .nonempty(),
+  /** Podiums at nationals of earlier years. */
+  earlier: count,
 })
 
 const Oddities = z.object({
@@ -245,6 +279,10 @@ const WrappedDocument = z.object({
   misses: Misses,
   ranks: Ranks,
   oddities: Oddities,
+  /** Years computed before it was added have none. */
+  solves: SolveCounts.nullable().default(null),
+  /** Null without a podium, and in years computed before it was added. */
+  nationals: Nationals.nullable().default(null),
   season: Season,
   delegated: Staffed.nullable(),
   /** Years computed before it was added have none. */

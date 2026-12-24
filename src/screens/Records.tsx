@@ -1,6 +1,4 @@
-import type { CSSProperties } from 'react'
 import { BigValue } from '../page/BigValue.tsx'
-import { EventIcon } from '../page/EventIcon.tsx'
 import { Story, type Scene, type StoryBeat } from '../page/Story.tsx'
 import { shortEventName } from '../text/events.ts'
 import { formatGap, formatResult, resultName, subLimit, type ResultType } from '../text/result.ts'
@@ -12,8 +10,9 @@ import {
   openingSingle,
   type Improvement,
 } from '../wrapped/improvements.ts'
+import { EventList, type EventRow } from './EventList.tsx'
+import { ownRecordScenes } from './own-records.tsx'
 import { recordBefore } from './record-before.tsx'
-import './records.css'
 
 /** Fewer competitions in a row than this are no streak. */
 const SHORTEST_RUN = 3
@@ -32,13 +31,13 @@ export function Records({ wrapped }: { wrapped: Wrapped }) {
   const scenes: Scene[] = [
     {
       beats: [countBeat(wrapped, opening !== null)],
-      ...(shown.length > 0 && { picture: <Faster rows={shown} /> }),
+      ...(shown.length > 0 && { picture: <EventList rows={shown.map(rowOf)} /> }),
     },
   ]
   if (opening && !isBestSolve(opening, wrapped)) {
     scenes.unshift(recordBefore(opening, wrapped.year), recordNow(opening))
   }
-  return <Story color="green" scenes={scenes} />
+  return <Story color="green" scenes={[...scenes, ...ownRecordScenes(wrapped)]} />
 }
 
 function countBeat({ records, totals, first_year, year }: Wrapped, opened: boolean): StoryBeat {
@@ -106,21 +105,11 @@ function firstResults({ records }: Wrapped): Row[] {
   )
 }
 
-function Faster({ rows }: { rows: Row[] }) {
-  const results = rows.map(({ event, type, now }) => formatResult(event, type, now))
-  const longest = Math.max(...results.map((result) => result.length))
-  return (
-    <ul className="faster" style={{ '--longest': longest } as CSSProperties}>
-      {rows.map(({ event, type, before }, index) => (
-        <li key={event}>
-          <EventIcon event={event} />
-          <span>
-            {resultName(event, type)}
-            {before !== null && <small>was {formatResult(event, type, before)}</small>}
-          </span>
-          <b>{results[index]}</b>
-        </li>
-      ))}
-    </ul>
-  )
+function rowOf({ event, type, before, now }: Row): EventRow {
+  return {
+    event,
+    name: resultName(event, type),
+    ...(before !== null && { note: `was ${formatResult(event, type, before)}` }),
+    value: formatResult(event, type, now),
+  }
 }

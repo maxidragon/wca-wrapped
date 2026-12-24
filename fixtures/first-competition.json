@@ -22,6 +22,7 @@
     "lon": 22,
     "new_place": true,
     "new_country": true,
+    "competitors": 13,
     "records": 4,
     "final": {
      "event": "333",
@@ -254,7 +255,8 @@
     }
    ],
    "week": null,
-   "world_records": []
+   "world_records": [],
+    "own_records": []
   },
   "oddities": {
    "repeated": null,
@@ -286,6 +288,15 @@
    "longest_break": null
   },
   "delegated": null,
-  "organized": null
- }
+  "organized": null,
+  "solves": {
+    "busiest": {
+      "competition": 0,
+      "solves": 10
+    },
+    "most_at": [],
+    "country": null
+  },
+  "nationals": null
+}
 }

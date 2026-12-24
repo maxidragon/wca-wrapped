@@ -4,8 +4,10 @@ import { Timer } from '../timer/Timer.tsx'
 import type { WrappedYear } from '../wrapped/format.ts'
 import { isBestSolve, openingSingle } from '../wrapped/improvements.ts'
 import { Best } from './Best.tsx'
+import { Comps } from './Comps.tsx'
 import { Credits } from './Credits.tsx'
 import { Misses } from './Misses.tsx'
+import { Nationals } from './Nationals.tsx'
 import { Oddities } from './Oddities.tsx'
 import { Opening } from './Opening.tsx'
 import { People } from './People.tsx'
@@ -31,6 +33,7 @@ export function WrappedPage({ year }: { year: WrappedYear }) {
           {!bestIsRecord && <Best wrapped={wrapped} />}
           <People wrapped={wrapped} />
           <Misses wrapped={wrapped} />
+          <Nationals wrapped={wrapped} />
           <Ranks wrapped={wrapped} />
           <Oddities wrapped={wrapped} />
         </>
@@ -39,6 +42,7 @@ export function WrappedPage({ year }: { year: WrappedYear }) {
       {competed && (
         <>
           <Season wrapped={wrapped} />
+          <Comps wrapped={wrapped} />
           <TakeWithYou wrapped={wrapped} />
         </>
       )}

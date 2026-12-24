@@ -22,6 +22,7 @@
     "lon": 18.6,
     "new_place": false,
     "new_country": false,
+    "competitors": 71,
     "records": 1,
     "final": {
      "event": "333oh",
@@ -40,6 +41,7 @@
     "lon": 16.61,
     "new_place": false,
     "new_country": false,
+    "competitors": 38,
     "records": 1,
     "final": {
      "event": "333bf",
@@ -58,6 +60,7 @@
     "lon": 18.53,
     "new_place": false,
     "new_country": false,
+    "competitors": 64,
     "records": 1,
     "final": {
      "event": "333oh",
@@ -76,6 +79,7 @@
     "lon": 19.46,
     "new_place": false,
     "new_country": false,
+    "competitors": 83,
     "records": 3,
     "final": {
      "event": "222",
@@ -94,6 +98,7 @@
     "lon": 25.28,
     "new_place": true,
     "new_country": true,
+    "competitors": 29,
     "records": 0,
     "final": {
      "event": "333bf",
@@ -112,6 +117,7 @@
     "lon": 17.03,
     "new_place": false,
     "new_country": false,
+    "competitors": 112,
     "records": 1,
     "final": {
      "event": "222",
@@ -130,6 +136,7 @@
     "lon": 20.48,
     "new_place": true,
     "new_country": false,
+    "competitors": 46,
     "records": 2,
     "final": {
      "event": "222",
@@ -148,6 +155,7 @@
     "lon": 12.37,
     "new_place": true,
     "new_country": true,
+    "competitors": 57,
     "records": 4,
     "final": {
      "event": "333",
@@ -166,6 +174,7 @@
     "lon": 22.57,
     "new_place": true,
     "new_country": false,
+    "competitors": 96,
     "records": 1,
     "final": {
      "event": "333",
@@ -184,6 +193,7 @@
     "lon": 16.93,
     "new_place": false,
     "new_country": false,
+    "competitors": 60,
     "records": 1,
     "final": {
      "event": "333bf",
@@ -202,6 +212,7 @@
     "lon": 19.94,
     "new_place": false,
     "new_country": false,
+    "competitors": 52,
     "records": 2,
     "final": {
      "event": "333bf",
@@ -1016,7 +1027,8 @@
      "value": 2896,
      "name": "Lotte Jarnow"
     }
-   ]
+   ],
+    "own_records": []
   },
   "oddities": {
    "repeated": {
@@ -1247,6 +1259,65 @@
      "competitions": 1
     }
    ]
+  },
+  "solves": {
+    "busiest": {
+      "competition": 8,
+      "solves": 61
+    },
+    "most_at": [
+      {
+        "competition": 8,
+        "solves": 61,
+        "sharing": 0
+      },
+      {
+        "competition": 4,
+        "solves": 38,
+        "sharing": 1
+      }
+    ],
+    "country": {
+      "place": 3,
+      "of": 1840,
+      "top": [
+        {
+          "id": "2016XMPA11",
+          "name": "Jonas Pell",
+          "solves": 512
+        },
+        {
+          "id": "2019XMPA12",
+          "name": "Hanne Ruck",
+          "solves": 447
+        },
+        {
+          "id": "2017XMPL01",
+          "name": "Ida Norvell",
+          "solves": 420
+        },
+        {
+          "id": "2015XMPA13",
+          "name": "Emil Starck",
+          "solves": 415
+        },
+        {
+          "id": "2021XMPA14",
+          "name": "Vera Lomm",
+          "solves": 398
+        }
+      ]
+    }
+  },
+  "nationals": {
+    "podiums": [
+      {
+        "competition": 8,
+        "event": "333",
+        "place": 2
+      }
+    ],
+    "earlier": 1
   }
- }
+}
 }
