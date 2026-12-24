@@ -10,8 +10,8 @@ export interface TopRow {
   /** Smaller, under the name. */
   note?: string
   value: string
-  /** What the list is in order of. Rows with the same score share a place. */
-  score: number
+  /** Rows with the same score share a place. */
+  score: number | string
 }
 
 interface TopListProps {
