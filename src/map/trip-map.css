@@ -52,6 +52,12 @@
   opacity: 0;
 }
 
+.trip line {
+  stroke: var(--black);
+  stroke-width: 1.5;
+  opacity: 0;
+}
+
 .trip--route .trip-route {
   stroke-dashoffset: 0;
   transition: stroke-dashoffset 2.2s ease-in-out 0.4s;
@@ -62,7 +68,8 @@
   transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) calc(0.4s + var(--along) * 2.1s);
 }
 
-.trip--route text {
+.trip--route text,
+.trip--route line {
   opacity: 1;
   transition: opacity 0.3s calc(0.5s + var(--along) * 2.1s);
 }
@@ -92,11 +99,13 @@
     fill 0.2s var(--wait);
 }
 
-.trip--places text {
+.trip--places text,
+.trip--places line {
   transition: opacity 0.3s;
 }
 
-.trip--places text.trip-new {
+.trip--places text.trip-new,
+.trip--places line.trip-new {
   opacity: 1;
 }
 

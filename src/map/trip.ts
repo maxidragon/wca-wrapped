@@ -9,7 +9,6 @@ const MARGIN = { side: 34, top: 20, bottom: 46 }
 const LEAST_DEGREES = 4
 /** With less height than this between the margins, as on a phone on its side, nothing can be read. */
 const LEAST_ROOM = 40
-const LABEL = { letter: 9.5, height: 21, below: 13, edge: 8 }
 
 export interface Stop {
   city: string
@@ -84,31 +83,4 @@ function westEdge(lons: number[]): number {
 
 function sum(values: number[]): number {
   return values.reduce((total, value) => total + value, 0)
-}
-
-export interface Label {
-  text: string
-  /** The middle of the text, and its baseline. */
-  x: number
-  y: number
-  along: number
-  isNew: boolean
-}
-
-/** The names of the places, without those that would cover another. The new ones go first. */
-export function placeLabels(stops: Stop[], width: number): Label[] {
-  const boxes: { left: number; right: number; top: number }[] = []
-  const newFirst = [...stops].sort((a, b) => Number(b.isNew) - Number(a.isNew))
-  return newFirst.flatMap(({ city, isNew, x, y, along }) => {
-    const half = (city.length * LABEL.letter) / 2
-    const middle = Math.max(half + LABEL.edge, Math.min(width - half - LABEL.edge, x))
-    const box = { left: middle - half, right: middle + half, top: y + LABEL.below }
-    const covers = boxes.some(
-      ({ left, right, top }) =>
-        box.left < right && left < box.right && Math.abs(box.top - top) < LABEL.height,
-    )
-    if (covers) return []
-    boxes.push(box)
-    return [{ text: city, x: middle, y: box.top + 14, along, isNew }]
-  })
 }

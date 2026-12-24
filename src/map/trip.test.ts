@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import year from '../../fixtures/year.json'
 import { WrappedResponse } from '../wrapped/format.ts'
-import { placeLabels, planTrip, type Stop } from './trip.ts'
+import { planTrip } from './trip.ts'
 
 const SIZE = { width: 360, height: 420 }
 const { competitions } = WrappedResponse.parse(year).wrapped
@@ -62,28 +62,4 @@ test('leaves out a competition held in many places', () => {
 test('draws nothing when the sentences leave no height for a map', () => {
   expect(planTrip(competitions, { width: 667, height: 64 })).toBeNull()
   expect(planTrip(competitions, { width: 667, height: 110 })!.scale.y).toBeGreaterThan(0)
-})
-
-function stop(city: string, x: number, y: number, isNew = true): Stop {
-  return { city, x, y, isNew, along: 0 }
-}
-
-test('names the new places first, and none on top of another', () => {
-  const stops = [
-    stop('Gdynia', 110, 105, false),
-    stop('Olsztyn', 100, 100),
-    stop('Lublin', 200, 200),
-    stop('Kielce', 200, 300, false),
-  ]
-  expect(placeLabels(stops, 360).map(({ text }) => text)).toEqual([
-    'Olsztyn',
-    'Lublin',
-    'Kielce',
-  ])
-})
-
-test('keeps a name at the edge inside the map', () => {
-  const [left, right] = placeLabels([stop('Olsztyn', 5, 50), stop('Leipzig', 355, 200)], 360)
-  expect(left.x).toBeGreaterThan(35)
-  expect(right.x).toBeLessThan(325)
 })

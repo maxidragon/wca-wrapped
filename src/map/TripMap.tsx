@@ -2,14 +2,14 @@ import type { CSSProperties } from 'react'
 import { useSize, type Size } from '../page/size.ts'
 import { useStageStep } from '../page/stage.ts'
 import type { Wrapped } from '../wrapped/format.ts'
+import { SQUARE, placeLabels } from './labels.ts'
 import type { Land } from './land.ts'
-import { placeLabels, planTrip, type Stop, type Trip } from './trip.ts'
+import { planTrip, type Stop, type Trip } from './trip.ts'
 import './trip-map.css'
 import { useLand } from './use-land.ts'
 
 /** The outlines are written in hundredths of a degree. */
 const PATH_UNIT = 100
-const SQUARE = 16
 /** How far the way between two stops is from a straight line, as a share of its length. */
 const BEND = 0.16
 /** The way is there for two sentences: one to follow it, one to say how long it was. */
@@ -27,6 +27,7 @@ export function TripMap({ competitions, newCountries }: TripMapProps) {
   const phase = PHASES[useStageStep()] ?? 'empty'
   const land = useLand()
   const trip = size.width > 0 && size.height > 0 ? planTrip(competitions, size) : null
+  const labels = trip ? placeLabels(trip.stops, size) : []
   return (
     <div ref={ref} className={`trip trip--${phase}`} aria-hidden="true">
       {trip && (
@@ -37,6 +38,17 @@ export function TripMap({ competitions, newCountries }: TripMapProps) {
             pathLength={1}
             d={route(trip.stops)}
           />
+          {labels.map(
+            ({ line, along, isNew }, index) =>
+              line && (
+                <line
+                  key={index}
+                  className={isNew ? 'trip-new' : undefined}
+                  {...line}
+                  style={{ '--along': along } as CSSProperties}
+                />
+              ),
+          )}
           {newLast(trip.stops).map(({ x, y, isNew, along }, index) => (
             <rect
               key={index}
@@ -49,7 +61,7 @@ export function TripMap({ competitions, newCountries }: TripMapProps) {
               style={{ '--along': along } as CSSProperties}
             />
           ))}
-          {placeLabels(trip.stops, size.width).map(({ text, x, y, along, isNew }, index) => (
+          {labels.map(({ text, x, y, along, isNew }, index) => (
             <text
               key={index}
               className={isNew ? 'trip-new' : undefined}
