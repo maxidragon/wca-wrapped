@@ -34,13 +34,10 @@ function answerWithYear(): void {
   )
 }
 
-it('greets the person who is signed in by their first name, and opens their year', async () => {
+it('opens the year of the person who is signed in at once', async () => {
   startSession({ token: 'a-token', name: 'Ida Norvell', wcaId: '2017XMPL01' })
   answerWithYear()
   open('/')
-  expect(screen.getByRole('heading', { name: 'Hi Ida' })).toBeTruthy()
-  fireEvent.click(screen.getByRole('link', { name: 'Show my 2026' }))
-
   expect(await screen.findByText('Results up to 22 December 2026.')).toBeTruthy()
   expect(screen.getByRole('heading', { name: 'Ida Norvell 2026' })).toBeTruthy()
   expect(screen.getAllByRole('listitem').slice(0, 3).map(({ textContent }) => textContent)).toEqual([
@@ -188,7 +185,7 @@ it('opens the page that was asked for once signing in is done', async () => {
 it('goes from signing in to the reader’s own year without a click', async () => {
   endSession()
   answerWithYear()
-  open('/me', new Promise<LoginOutcome>(() => {}))
+  open('/', new Promise<LoginOutcome>(() => {}))
   expect(screen.getByRole('status').textContent).toBe('Signing in.')
   expect(screen.queryByRole('button', { name: 'Sign in with WCA' })).toBeNull()
 
@@ -197,11 +194,6 @@ it('goes from signing in to the reader’s own year without a click', async () =
   expect(screen.getByRole('heading', { name: 'Ida Norvell 2026' })).toBeTruthy()
   expect(screen.getByRole('status').textContent).toBe('Loading.')
   expect(await screen.findByText('Results up to 22 December 2026.')).toBeTruthy()
-})
-
-it('explains after signing in that there is no year without a WCA ID', () => {
-  open('/me')
-  expect(screen.getByText(/You don’t have a WCA ID yet/)).toBeTruthy()
 })
 
 it('does not put the reader’s name on the year of somebody else while it loads', () => {
@@ -218,7 +210,7 @@ it.each([
   ['failed', /Signing in did not work/],
 ] as const)('says so when signing in was %s', async (outcome, words) => {
   endSession()
-  open('/me', Promise.resolve(outcome))
+  open('/', Promise.resolve(outcome))
   expect(await screen.findByText(words)).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Sign in with WCA' })).toBeTruthy()
   expect(document.activeElement?.tagName).toBe('H1')
@@ -240,6 +232,24 @@ it('signs the reader out', () => {
   expect(screen.getByRole('button', { name: 'Sign in with WCA' })).toBeTruthy()
   expect(screen.queryByText(/session has run out/)).toBeNull()
   expect(document.activeElement?.tagName).toBe('H1')
+})
+
+it('signs out from a year, and leaves its address for whoever signs in next', async () => {
+  startSession({ token: 'a-token', name: 'Ida Norvell', wcaId: '2017XMPL01' })
+  answerWithYear()
+  open('/2017XMPL01/2026')
+  await screen.findByText('Results up to 22 December 2026.')
+  fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+  expect(screen.getByRole('button', { name: 'Sign in with WCA' })).toBeTruthy()
+  expect(screen.getByText(/to see your year/)).toBeTruthy()
+})
+
+it('leads from the year of somebody else to the reader’s own', async () => {
+  startSession({ token: 'a-token', name: 'Ida Norvell', wcaId: '2017XMPL01' })
+  answerWithYear()
+  open('/2012XMPD01/2026')
+  fireEvent.click(screen.getByRole('link', { name: 'My year' }))
+  expect(await screen.findByText('Results up to 22 December 2026.')).toBeTruthy()
 })
 
 it('leaves for the WCA from the button', () => {
