@@ -10,6 +10,8 @@ export interface TopRow {
   /** Smaller, under the name. */
   note?: string
   value: string
+  /** What the list is in order of. Rows with the same score share a place. */
+  score: number
 }
 
 interface TopListProps {
@@ -26,17 +28,25 @@ export function TopList({ of, rows }: TopListProps) {
       className="top-list"
       style={{ '--rows': rows.length } as CSSProperties}
     >
-      {rows.map(({ id, name, note, value }, index) => (
-        <li key={id} style={{ '--order': rows.length - 1 - index } as CSSProperties}>
-          <b aria-hidden="true">{index + 1}</b>
-          {of === 'people' ? <PersonPhoto id={id} name={name} /> : <EventIcon event={id} />}
-          <span>
-            {name}
-            {note !== undefined && <small>{note}</small>}
-          </span>
-          <b>{value}</b>
-        </li>
-      ))}
+      {rows.map(({ id, name, note, value, score }, index) => {
+        const place = rows.findIndex((row) => row.score === score) + 1
+        return (
+          <li
+            key={id}
+            value={place}
+            className={place === 1 ? 'top-list-first' : undefined}
+            style={{ '--order': rows.length - 1 - index } as CSSProperties}
+          >
+            <b aria-hidden="true">{place}</b>
+            {of === 'people' ? <PersonPhoto id={id} name={name} /> : <EventIcon event={id} />}
+            <span>
+              {name}
+              {note !== undefined && <small>{note}</small>}
+            </span>
+            <b>{value}</b>
+          </li>
+        )
+      })}
     </ol>
   )
 }

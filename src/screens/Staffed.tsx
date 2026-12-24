@@ -99,7 +99,11 @@ function Part({ role, color, work, person, opening }: PartProps) {
         picture: (
           <TopList
             of="people"
-            rows={top.map((other) => ({ ...other, value: String(other.competitions) }))}
+            rows={top.map((other) => ({
+              ...other,
+              value: String(other.competitions),
+              score: other.competitions,
+            }))}
           />
         ),
       })

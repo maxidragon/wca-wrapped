@@ -98,6 +98,7 @@ function climbsScene(climbs: Climb[]): Scene {
           name: resultName(event, type),
           note: `was ${ordinal(before)}`,
           value: ordinal(world.now),
+          score: world.now / before,
         }))}
       />
     ),
