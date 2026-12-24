@@ -15,10 +15,8 @@
   --pad-pressed: #4b5255;
   --pad-off: #6d7477;
   --timer-edge: rgb(255 255 255 / 0.25);
-  /* The map and the frame of the picture. */
+  /* The map. */
   --land: #e4e8e6;
-  --edge: #cfd4d3;
-  --edge-strong: #8a918f;
   --font: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
 }
 

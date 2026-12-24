@@ -11,7 +11,7 @@ interface Written {
   size: number
 }
 
-/** How far the letters of the heading reach up and down, as shares of the font size. */
+/** How far the letters of the heavy type reach up and down, as shares of the font size. */
 const PLAIN = 0.7
 const DOTTED = 0.88
 const TAIL = 0.21
@@ -51,10 +51,12 @@ function fontSize(font: string): number {
 
 it('writes whose year it is, what was in it and the best single', () => {
   const texts = draw().map(({ text }) => text)
-  expect(texts).toEqual(expect.arrayContaining(['Ida', 'Norvell', '2026']))
-  expect(texts.join(' ')).toContain('11 competitions 420 solves 17 personal records 18 podiums')
+  expect(texts).toEqual(expect.arrayContaining(['Ida Norvell', '2026']))
+  expect(texts.join(' ')).toContain(
+    '11 competitions 420 solves 17 personal records 18 podiums 4 countries 2 new countries',
+  )
   expect(texts).toContain('best 3x3 single, Leipzig')
-  expect(texts).toContain('2017XMPL01. Data: World Cube Association')
+  expect(texts).toEqual(expect.arrayContaining(['2017XMPL01', 'Data: World Cube Association']))
 })
 
 it('makes a long name fit', () => {
@@ -65,12 +67,23 @@ it('makes a long name fit', () => {
   expect(name?.right).toBeLessThanOrEqual(PICTURE.width)
 })
 
-it('keeps the tails of one line of the heading off the next', () => {
+it('breaks a long name into two even lines, with the tails of one off the next', () => {
   const [first, second, year] = draw(({ person }) => {
-    person.name = 'Igor Żyg'
+    person.name = 'Grzegorz Igor Żywiecki-Norvell'
   })
+  expect([first.text, second.text]).toEqual(['Grzegorz Igor', 'Żywiecki-Norvell'])
   expect(second.y - first.y).toBeGreaterThan((TAIL + DOTTED) * first.size)
-  expect(year.y - second.y).toBeGreaterThan((TAIL + PLAIN) * second.size)
+  expect(year.y - second.y).toBeGreaterThan(TAIL * second.size + PLAIN * year.size)
+})
+
+it('keeps the comma of a large number off the word below', () => {
+  const written = draw(({ totals }) => {
+    totals.solves = 2431
+  })
+  const index = written.findIndex(({ text }) => text === '2,431')
+  const [count, label] = written.slice(index)
+  expect(label.text).toBe('solves')
+  expect(label.y - count.y).toBeGreaterThan(TAIL * count.size + PLAIN * label.size)
 })
 
 it('leaves out what there was none of', () => {
@@ -88,4 +101,20 @@ it('counts competitions where no attempt has a time', () => {
     wrapped.competitions.length = 1
   }).map(({ text }) => text)
   expect(texts).toContain('competition')
+})
+
+it('says nothing of countries when there was one, or when all were the first', () => {
+  const home = draw(({ competitions }) => {
+    for (const competition of competitions) {
+      competition.iso2 = 'PL'
+      competition.new_country = false
+    }
+  })
+  expect(home.some(({ text }) => /countr/.test(text))).toBe(false)
+
+  const firstYear = draw((wrapped) => {
+    wrapped.first_year = true
+  }).map(({ text }) => text)
+  expect(firstYear).toContain('countries')
+  expect(firstYear).not.toContain('new countries')
 })
