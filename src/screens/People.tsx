@@ -213,11 +213,11 @@ function rivalsTop(rivals: Rival[]): Scene[] {
       picture: (
         <TopList
           of="people"
-          rows={rivals.map((rival) => ({
-            ...rival,
-            value: `${rival.behind}/${rival.rounds}`,
-            score: rival.behind / rival.rounds,
-          }))}
+          rows={rivals.map((rival) => {
+            // Losing 50 of 50 rounds is worse than 20 of 20, so an equal share is no tie.
+            const lost = `${rival.behind}/${rival.rounds}`
+            return { ...rival, value: lost, score: lost }
+          })}
         />
       ),
     },

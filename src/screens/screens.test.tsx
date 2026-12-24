@@ -578,17 +578,17 @@ it('gives people with the same number one place, and leaves out the places they 
   expect(pictureOf(sentence).querySelectorAll('.top-list-first')).toHaveLength(1)
 })
 
-it('puts rivals level by the share of rounds they won, not by the number', () => {
+it('puts rivals level only when they won as many of as many rounds', () => {
   show(fullYear, ({ people }) => {
     if (!people) return
-    const rounds = [[9, 10], [18, 20], [9, 11]]
+    const rounds = [[50, 50], [20, 20], [20, 20], [18, 20]]
     people.rivals = people.rivals
-      .slice(0, 3)
+      .slice(0, 4)
       .map((rival, index) => ({ ...rival, behind: rounds[index][0], rounds: rounds[index][1] }))
   })
-  const sentence = 'The 3 people who were hardest to beat.'
-  expect(topOf(sentence).map((row) => row.split(' ')[0])).toEqual(['1', '1', '3'])
-  expect(pictureOf(sentence).querySelectorAll('.top-list-first')).toHaveLength(2)
+  const sentence = 'The 4 people who were hardest to beat.'
+  expect(topOf(sentence).map((row) => row.split(' ')[0])).toEqual(['1', '2', '2', '4'])
+  expect(pictureOf(sentence).querySelectorAll('.top-list-first')).toHaveLength(1)
 })
 
 it('follows the hardest person to beat with the others', () => {
