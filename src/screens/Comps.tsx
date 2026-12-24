@@ -6,6 +6,7 @@ import { TopList } from '../page/TopList.tsx'
 import { countryInText, list, noun, number, plural, times } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
 import { favouriteCities } from '../wrapped/cities.ts'
+import { thisYear } from '../wrapped/years.ts'
 
 type Competition = Wrapped['competitions'][number]
 type Solves = NonNullable<Wrapped['solves']>
@@ -15,7 +16,7 @@ type InCountry = NonNullable<Solves['country']>
 /** The comps next to each other: the city of most of them, the largest, and the most solves. */
 export function Comps({ wrapped }: { wrapped: Wrapped }) {
   const { competitions, solves } = wrapped
-  const scenes: Scene[] = [...cityScenes(competitions), ...sizeScenes(competitions)]
+  const scenes: Scene[] = [...cityScenes(competitions, wrapped.year), ...sizeScenes(competitions)]
   if (solves) {
     scenes.push(...busiestScenes(solves, competitions))
     if (solves.country) scenes.push(...countryScenes(solves.country, wrapped))
@@ -23,7 +24,7 @@ export function Comps({ wrapped }: { wrapped: Wrapped }) {
   return scenes.length > 0 && <Story color="yellow" scenes={scenes} />
 }
 
-function cityScenes(competitions: Competition[]): Scene[] {
+function cityScenes(competitions: Competition[], year: number): Scene[] {
   const favourite = favouriteCities(competitions)
   if (!favourite) return []
   const { cities, count } = favourite
@@ -43,7 +44,7 @@ function cityScenes(competitions: Competition[]): Scene[] {
               ? 'One city saw more of you than any other.'
               : 'Two cities saw more of you than any other.',
           value: String(competitions.length),
-          label: 'comps this year',
+          label: `comps ${thisYear(year)}`,
         },
         {
           text: `${list(cities)}${each || `, ${times(count)}`}.`,
@@ -135,9 +136,9 @@ function alsoAt(others: number): { note?: string } {
   return { note: `Same story at ${others === 1 ? 'one other comp' : `${others} other comps`}.` }
 }
 
-function countryScenes({ place, of, top }: InCountry, { person, totals }: Wrapped): Scene[] {
+function countryScenes({ place, of, top }: InCountry, { person, totals, year }: Wrapped): Scene[] {
   const country = countryInText(person.country)
-  const beat = { value: String(totals.solves), label: 'solves this year' }
+  const beat = { value: String(totals.solves), label: `solves ${thisYear(year)}` }
   return [
     {
       beats: [

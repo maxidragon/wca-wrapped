@@ -85,6 +85,30 @@ it('names the last competition of somebody without a year', async () => {
   ).toBeTruthy()
 })
 
+it('opens another year of the same person', async () => {
+  const past = { ...year, wrapped: { ...year.wrapped, year: 2024 } }
+  fetchMock.mockImplementation(async (address) => {
+    if (address === '/api/wrapped/2017XMPL01/2026') return Response.json(year)
+    if (address === '/api/wrapped/2017XMPL01/2024') return Response.json(past)
+    return new Response(null, { status: 404 })
+  })
+  open('/2017XMPL01/2026')
+  await screen.findByRole('heading', { name: 'Ida Norvell 2026' })
+  const others = within(screen.getByRole('navigation', { name: 'Other years' }))
+  expect(others.getAllByRole('link').map(({ textContent }) => textContent)).toEqual(['2025', '2024'])
+  fireEvent.click(others.getByRole('link', { name: '2024' }))
+
+  const heading = await screen.findByRole('heading', { name: 'Ida Norvell 2024' })
+  expect(document.activeElement).toBe(heading)
+})
+
+it('leads to the other years from one without results', async () => {
+  const person = { id: '2017XMPL01', name: 'Ida Norvell', last_competition: null }
+  answer({ error: '', person }, 404)
+  open('/2017XMPL01/2026')
+  expect(await screen.findByRole('link', { name: '2025' })).toBeTruthy()
+})
+
 it('says when nobody has the WCA ID', async () => {
   answer({ error: '', person: null }, 404)
   open('/2017XMPL99/2026')

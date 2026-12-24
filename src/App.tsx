@@ -6,7 +6,7 @@ import { SignInPage } from './screens/SignInPage.tsx'
 import { YearPage } from './screens/YearPage.tsx'
 import type { LoginOutcome } from './session/login.ts'
 import { endSession, useSession, type Session } from './session/session.ts'
-import { YEARS } from './wrapped/api.ts'
+import { YEARS } from './wrapped/years.ts'
 
 interface AppProps {
   /** How signing in ends, when the reader has just come back from the WCA. */

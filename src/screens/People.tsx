@@ -5,6 +5,7 @@ import { TopList } from '../page/TopList.tsx'
 import { shortEventName } from '../text/events.ts'
 import { few, noun, number, plural, subject, times } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
+import { YEARS } from '../wrapped/years.ts'
 import { Group } from './Group.tsx'
 import { Pair } from './Pair.tsx'
 import { Podium } from './Podium.tsx'
@@ -20,7 +21,7 @@ type Person = Wrapped['person']
 const FEWEST_ROUNDS = 10
 
 export function People({ wrapped }: { wrapped: Wrapped }) {
-  const { people, person, competitions } = wrapped
+  const { people, person, competitions, year } = wrapped
   if (!people) return null
   // In a first year everybody is new, which says nothing.
   const newPeople = wrapped.first_year ? 0 : people.new
@@ -37,7 +38,7 @@ export function People({ wrapped }: { wrapped: Wrapped }) {
     scenes.push(...companionScenes(companion, wrapped, people))
   }
   if (hardest && hardest.id !== companion?.id) {
-    scenes.push(...rivalScenes(hardest, person), ...rivalsTop(people.rivals))
+    scenes.push(...rivalScenes(hardest, person, year), ...rivalsTop(people.rivals))
   }
   return <Story color="blue" scenes={scenes} />
 }
@@ -226,7 +227,11 @@ function standing({ ahead, behind, gender }: Companion): string {
   return ahead > behind ? 'You’re winning.' : `${subject(gender)}’${gender ? 's' : 're'} winning.`
 }
 
-function rivalScenes({ id, name, gender, rounds, behind }: Rival, person: Person): Scene[] {
+function rivalScenes(
+  { id, name, gender, rounds, behind }: Rival,
+  person: Person,
+  year: number,
+): Scene[] {
   return [
     {
       beats: [
@@ -248,7 +253,7 @@ function rivalScenes({ id, name, gender, rounds, behind }: Rival, person: Person
         },
         {
           text: `${subject(gender)} beat you in ${rounds === behind ? 'all of them' : behind}.`,
-          note: consolation(rounds - behind),
+          note: consolation(rounds - behind, year),
           value: String(behind),
           label: `rounds lost to ${name}`,
         },
@@ -285,7 +290,8 @@ function rivalsTop(rivals: Rival[]): Scene[] {
   ]
 }
 
-function consolation(others: number): string {
-  if (others === 0) return 'Maybe next year.'
+function consolation(others: number, year: number): string {
+  // The year after an earlier one is over too.
+  if (others === 0) return year === YEARS[0] ? 'Maybe next year.' : 'Every single one.'
   return others === 1 ? 'But not in the other one.' : `But not in the other ${others}.`
 }

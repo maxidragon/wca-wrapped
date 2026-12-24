@@ -10,6 +10,7 @@ import {
   openingSingle,
   type Improvement,
 } from '../wrapped/improvements.ts'
+import { thisYear } from '../wrapped/years.ts'
 import { EventList, type EventRow } from './EventList.tsx'
 import { ownRecordScenes } from './own-records.tsx'
 import { recordBefore } from './record-before.tsx'
@@ -63,7 +64,7 @@ interface CountContext {
 
 function aboutCount(count: number, { opened, first_year, year }: CountContext): string {
   if (first_year) return `Your first ${plural(count, 'PR')}.`
-  if (!opened) return `You got ${plural(count, 'PR')} this year.`
+  if (!opened) return `You got ${plural(count, 'PR')} ${thisYear(year)}.`
   return count === 1 ? `That was your one PR of ${year}.` : `And that’s just one of your ${plural(count, 'PR')}.`
 }
 

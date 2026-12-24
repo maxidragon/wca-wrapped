@@ -1,8 +1,8 @@
 # WCA Wrapped
 
 One competitor's year at World Cube Association competitions, on one page made for a phone.
-Sign in with a WCA account, open your year, and read it from top to bottom. The address of a year
-opens it for anybody else who signs in.
+Sign in with a WCA account and read your year from top to bottom. There is one for 2026, 2025 and
+2024. The address of a year opens it for anybody else who signs in.
 
 A static React app. It has no server of its own:
 
@@ -57,6 +57,8 @@ under Pages, the source has to be "GitHub Actions".
 
 ## Where things are
 
+- `src/wrapped/years.ts` lists the years on offer. A new one is added there by hand, after wca_db has
+  computed it.
 - `src/wrapped/format.ts` describes the data. A page is only drawn from data that fits it.
 - `src/session/` signs people in and keeps their session.
 - `src/wrapped/scramble-group.ts` finds the scramble of a person's group in the WCIF of a competition.

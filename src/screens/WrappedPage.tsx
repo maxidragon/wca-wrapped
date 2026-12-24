@@ -7,6 +7,7 @@ import { Best } from './Best.tsx'
 import { Comps } from './Comps.tsx'
 import { Credits } from './Credits.tsx'
 import { Misses } from './Misses.tsx'
+import { MoreYears } from './MoreYears.tsx'
 import { Nationals } from './Nationals.tsx'
 import { Oddities } from './Oddities.tsx'
 import { Opening } from './Opening.tsx'
@@ -46,6 +47,7 @@ export function WrappedPage({ year }: { year: WrappedYear }) {
           <TakeWithYou wrapped={wrapped} />
         </>
       )}
+      <MoreYears personId={wrapped.person.id} year={wrapped.year} />
       <Credits exportedAt={exported_at} />
       <Timer />
     </main>

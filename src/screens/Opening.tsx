@@ -1,8 +1,8 @@
 import { CubeFace } from '../page/CubeFace.tsx'
 import { Face } from '../page/Face.tsx'
-import { FittedHeading } from '../page/FittedHeading.tsx'
 import { Stats, type Stat } from '../page/Stats.tsx'
 import { TopBar } from '../page/TopBar.tsx'
+import { YearHeading } from '../page/YearHeading.tsx'
 import { day, fullDate } from '../text/dates.ts'
 import { duration } from '../text/duration.ts'
 import { nameLines, noun, number } from '../text/words.ts'
@@ -17,7 +17,7 @@ export function Opening({ year }: { year: WrappedYear }) {
       <TopBar personId={person.id} />
       <div className="spread">
         <div>
-          <FittedHeading lines={[...nameLines(person.name), String(wrapped.year)]} />
+          <YearHeading lines={nameLines(person.name)} personId={person.id} year={wrapped.year} />
         </div>
         <div>
           <CubeFace person={person} />
