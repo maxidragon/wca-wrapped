@@ -20,7 +20,7 @@ export function Opening({ year }: { year: WrappedYear }) {
           <FittedHeading lines={[...nameLines(person.name), String(wrapped.year)]} />
         </div>
         <div>
-          <CubeFace person={person} solving />
+          <CubeFace person={person} />
           <div className="face-end">
             <Stats stats={stats(wrapped)} />
             {competitions.length === 1 && (

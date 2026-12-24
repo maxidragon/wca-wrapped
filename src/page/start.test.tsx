@@ -1,13 +1,13 @@
 import { render } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { useWaitStart } from './wait.ts'
+import { useStart } from './start.ts'
 
 afterEach(() => {
   vi.restoreAllMocks()
 })
 
 function Waiting() {
-  return <p>{useWaitStart()}</p>
+  return <p>{useStart('wait')}</p>
 }
 
 it('goes on with the wait of the screen it takes over from, and starts anew after a pause', () => {

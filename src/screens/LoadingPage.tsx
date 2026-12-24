@@ -1,11 +1,10 @@
-import { useState, type CSSProperties } from 'react'
 import { CubeFace } from '../page/CubeFace.tsx'
 import { Face } from '../page/Face.tsx'
 import { FittedHeading } from '../page/FittedHeading.tsx'
+import { useStart } from '../page/start.ts'
 import { Stats } from '../page/Stats.tsx'
 import { useTitle } from '../page/title.ts'
 import { TopBar } from '../page/TopBar.tsx'
-import { useWaitStart } from '../page/wait.ts'
 import { nameLines } from '../text/words.ts'
 import { RunningTimer } from '../timer/Timer.tsx'
 
@@ -22,11 +21,10 @@ interface LoadingPageProps {
 /** Looks like the first screen of the year already, as far as it is known whose year it is. */
 export function LoadingPage({ personId, name, year }: LoadingPageProps) {
   useTitle(personId === null ? 'WCA Wrapped' : `${name ?? personId} ${year} · WCA Wrapped`)
-  const since = useWaitStart()
-  const [waited] = useState(() => performance.now() - since)
+  const since = useStart('wait')
   const doing = personId === null ? 'signing in' : 'loading'
   return (
-    <main style={{ '--waited': `${waited}ms` } as CSSProperties}>
+    <main>
       <Face color="yellow" beat={null}>
         <TopBar personId={personId} />
         <div className="spread">
