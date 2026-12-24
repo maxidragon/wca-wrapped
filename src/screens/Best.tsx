@@ -21,6 +21,9 @@ type BestSolve = NonNullable<Wrapped['best']>
 /** Fewer solves than this are no wall of them. */
 const FEWEST_FOR_WALL = 10
 
+/** The solves of an average. A head-to-head round has many more, too many to show those to come. */
+const SOLVES_OF_ROUND = 5
+
 export function Best({ wrapped }: { wrapped: Wrapped }) {
   const { best, competitions, person, year } = wrapped
   const own = useOwnScramble(wrapped)
@@ -104,7 +107,13 @@ function bestSolveScenes(wrapped: Wrapped, best: BestSolve, beat: Beat): Scene[]
         ...beat,
       },
     ],
-    picture: <SolveBars event={event} values={attempts.slice(0, attempt)} lastWaits />,
+    picture: (
+      <SolveBars
+        event={event}
+        values={attempts.slice(0, Math.max(attempt, SOLVES_OF_ROUND))}
+        waitsFrom={attempt - 1}
+      />
+    ),
   })
   return scenes
 }

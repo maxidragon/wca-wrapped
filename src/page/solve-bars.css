@@ -4,15 +4,14 @@
   padding: 0;
   list-style: none;
   display: grid;
-  grid-auto-rows: minmax(0, 1fr);
+  /* A round of one or two solves does not blow them up to fill the picture. */
+  grid-auto-rows: minmax(0, 28cqh);
+  align-content: center;
   gap: 8px;
 }
 
 .solve-bars li {
   position: relative;
-  display: flex;
-  align-items: center;
-  padding-left: 14px;
   color: var(--face);
   font-size: min(15cqh, 24cqw);
   font-stretch: 62%;
@@ -21,25 +20,37 @@
   line-height: 1;
 }
 
-.solve-bars li::before {
+.solve-bar {
+  position: relative;
+  box-sizing: border-box;
+  width: calc(var(--share) * 100%);
+  /* Next to a very slow solve, a fast one is still as long as its time. */
+  min-width: max-content;
+  height: 100%;
+  padding-inline: 14px;
+  display: flex;
+  align-items: center;
+}
+
+.solve-bar::before {
   content: '';
   position: absolute;
-  inset: 0 auto 0 0;
-  width: calc(var(--share) * 100%);
+  inset: 0;
   border-radius: 10px;
   background: var(--black);
   transform: scaleX(0);
   transform-origin: 0 0;
 }
 
-.solve-bars b {
+.solve-bar b {
   position: relative;
   font-weight: inherit;
   opacity: 0;
 }
 
-/* The place of a solve that is still to come. */
-.solve-bars .solve-waits::after {
+/* The places of the solves that are still to come. */
+.solve-waits::after,
+.solve-follows::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -54,14 +65,19 @@
   transition: opacity 0.3s 2.2s;
 }
 
-[data-step='0'] .solve-bars li:not(.solve-waits)::before,
-[data-step='1'] .solve-bars li::before {
+[data-step='0'] .solve-follows::after {
+  opacity: 0.2;
+  transition: opacity 0.3s 2.2s;
+}
+
+[data-step='0'] .solve-bars li:not(.solve-waits, .solve-follows) .solve-bar::before,
+[data-step='1'] .solve-bar::before {
   transform: none;
   transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.3, 1) calc(var(--order) * 0.4s + 0.3s);
 }
 
-[data-step='0'] .solve-bars li:not(.solve-waits) b,
-[data-step='1'] .solve-bars b {
+[data-step='0'] .solve-bars li:not(.solve-waits, .solve-follows) b,
+[data-step='1'] .solve-bar b {
   opacity: 1;
   transition: opacity 0.2s calc(var(--order) * 0.4s + 0.6s);
 }
@@ -70,11 +86,20 @@
   color: var(--black);
 }
 
-[data-step='1'] .solve-bars .solve-waits::before {
+[data-step='1'] .solve-waits .solve-bar::before {
   background: var(--white);
   transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.3, 1) 0.2s;
 }
 
-[data-step='1'] .solve-bars .solve-waits b {
+[data-step='1'] .solve-waits .solve-bar b {
   transition: opacity 0.2s 0.7s;
+}
+
+/* The rest of the round comes once the best solve has had its moment. */
+[data-step='1'] .solve-follows .solve-bar::before {
+  transition-delay: calc(var(--order) * 0.25s + 1.2s);
+}
+
+[data-step='1'] .solve-follows .solve-bar b {
+  transition-delay: calc(var(--order) * 0.25s + 1.5s);
 }
