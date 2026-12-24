@@ -2,8 +2,9 @@ import type { FaceColor } from '../page/Face.tsx'
 import { Story, type Scene } from '../page/Story.tsx'
 import { TOP } from '../page/top.ts'
 import { TopList } from '../page/TopList.tsx'
-import { list, noun, number, plural } from '../text/words.ts'
+import { few, list, noun, number, plural } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
+import { Group } from './Group.tsx'
 import { Pair } from './Pair.tsx'
 
 type Role = 'delegated' | 'organized'
@@ -72,7 +73,11 @@ function Part({ role, color, work, person, opening }: PartProps) {
   if (closest) {
     // A top in which everybody has one competition is no top.
     const top = others.length > 0 && closest.competitions > 1 ? work.with.slice(0, TOP) : null
-    const beat = { value: String(closest.competitions), label: `${role} with ${closest.name}` }
+    const level = levelWithClosest(work)
+    const beat = {
+      value: String(closest.competitions),
+      label: `${role} with ${level.length > 1 ? 'each of them' : closest.name}`,
+    }
     scenes.push({
       beats: [
         {
@@ -82,10 +87,10 @@ function Part({ role, color, work, person, opening }: PartProps) {
           ...beat,
         },
       ],
-      picture: <Pair people={[person, closest]} />,
+      picture: level.length > 1 ? <Group people={level.slice(0, TOP)} /> : <Pair people={[person, closest]} />,
       snug: true,
     })
-    if (top) {
+    if (top && level.length < top.length) {
       scenes.push({
         beats: [
           {
@@ -112,7 +117,23 @@ function Part({ role, color, work, person, opening }: PartProps) {
   return <Story color={color} scenes={scenes} />
 }
 
-function withClosest({ competitions, with: [{ name, competitions: shared }] }: Work, role: Role): string {
+/** Everybody with as many competitions as the first one. With one each, nobody stands out. */
+function levelWithClosest({ with: all }: Work): Work['with'] {
+  const [closest] = all
+  if (closest.competitions === 1) return [closest]
+  return all.filter((other) => other.competitions === closest.competitions)
+}
+
+function withClosest(work: Work, role: Role): string {
+  const { competitions } = work
+  const level = levelWithClosest(work)
+  const [{ name, competitions: shared }] = level
+  if (level.length > 1) {
+    const who = level.length > TOP ? `${number(level.length)} people` : `These ${few(level.length)}`
+    return shared === competitions.length
+      ? `${who} were there with you every time.`
+      : `${who} were each there with you for ${number(shared)} of them.`
+  }
   if (competitions.length === 1) return `${name} ${role} it with you.`
   if (shared === competitions.length) return `${name} was there with you every time.`
   return `${name} was there with you for ${number(shared)} of them.`

@@ -78,9 +78,9 @@ it('tells a full year', () => {
   expect(text()).toContain('You got 30 sub-7 solves this year. In 2025 you had 7.')
   expect(text()).toContain('You shared your comps with 127 people')
   expect(text()).toContain('52 were new faces')
-  expect(text()).toContain('And one of them just kept showing up. 9 of your 11 comps.')
-  expect(text()).toContain('Tomas Quill, of course.')
-  expect(text()).toContain('48 rounds against each other. You’re winning.')
+  expect(text()).toContain('And three of them just kept showing up. 9 of your 11 comps each.')
+  expect(text()).toContain('These three, of course.')
+  expect(text()).toContain('Of those three, you faced Tomas Quill the most. 48 rounds. You’re winning.')
   expect(text()).toContain('They beat you in 24.')
   expect(text()).toContain('0.06 seconds. That’s all it was.')
   expect(text()).toContain('It goes both ways, though. Toruń. You won OH by 0.38 seconds.')
@@ -360,6 +360,61 @@ it('makes no companion of somebody met once', () => {
   expect(text()).not.toContain('kept showing up')
 })
 
+/** Gives the people met most these numbers of competitions, and leaves out the others. */
+function meet(counts: number[]): (wrapped: Wrapped) => void {
+  return ({ people }) => {
+    if (!people) throw new Error('Nobody was met')
+    people.together = counts.map((competitions, index) => ({ ...people.together[index], competitions }))
+  }
+}
+
+function groupOf(sentence: string): string[] {
+  return [...pictureOf(sentence).querySelectorAll('.group figcaption')].map(plainText)
+}
+
+it('names the one person met most', () => {
+  show(fullYear, meet([10, 9, 9]))
+  expect(text()).toContain('And one of them just kept showing up. 10 of your 11 comps.')
+  expect(text()).toContain('Tomas Quill, of course.')
+  expect(text()).toContain('You and Tomas Quill: 48 rounds against each other. You’re winning.')
+  expect(document.querySelector('.group')).toBeNull()
+})
+
+it('shows everybody who was met as often, and then the others', () => {
+  show(fullYear, meet([9, 9, 9, 9, 7]))
+  expect(text()).toContain('And four of them just kept showing up. 9 of your 11 comps each.')
+  expect(groupOf('These four, of course.')).toEqual([
+    'Tomas Quill',
+    'Nilo Farrant',
+    'Berit Osk',
+    'Corvin Brusk',
+  ])
+  expect(topOf('The 5 people you saw the most.')).toHaveLength(5)
+})
+
+it('makes no top of people who are all level', () => {
+  show(fullYear, meet([11, 11]))
+  expect(text()).toContain('And two of them were at every single one.')
+  expect(groupOf('These two, of course.')).toEqual(['Tomas Quill', 'Nilo Farrant'])
+  expect(text()).not.toContain('you saw the most')
+})
+
+it('leaves room for more people when all five in the data are level', () => {
+  show(fullYear, meet([9, 9, 9, 9, 9]))
+  expect(text()).toContain('And some of them just kept showing up. 9 of your 11 comps each.')
+  expect(groupOf('Like these five.')).toHaveLength(5)
+  expect(text()).not.toContain('you saw the most')
+})
+
+it('says who was faced the most only when nobody else was faced as often', () => {
+  show(fullYear, (wrapped) => {
+    meet([9, 9])(wrapped)
+    wrapped.people!.together[1].rounds = 48
+  })
+  expect(text()).toContain('You and Tomas Quill: 48 rounds against each other.')
+  expect(text()).not.toContain('you faced')
+})
+
 it('compares the best week with the country represented, wherever the solve was', () => {
   show(delegate)
   expect(text()).toContain('…nobody from Czechia beat your 6.73 3x3 single.')
@@ -495,7 +550,7 @@ it('tells of a companion only once when they were also the hardest to beat', () 
   show(fullYear, ({ people }) => {
     if (people?.hardest) people.hardest.id = people.together[0].id
   })
-  expect(text()).toContain('Tomas Quill, of course.')
+  expect(text()).toContain('you faced Tomas Quill the most')
   expect(text()).not.toContain('beat you in')
 })
 
@@ -639,7 +694,7 @@ it('makes no top of two climbs', () => {
 
 it('shows the best podium of several with the same person', () => {
   show(fullYear)
-  const sentence = 'You were on the podium together 4 times. The best one: Frostbite Open 2026, OH.'
+  const sentence = 'You and Tomas Quill were on the podium together 4 times. The best one: Frostbite Open 2026, OH.'
   const podium = pictureOf(sentence)
   expect([...podium.querySelectorAll('.podium-marked')].map(plainText)).toEqual([
     'Ida Norvell1',
@@ -652,7 +707,7 @@ it('names the only podium with the same person', () => {
   show(fullYear, ({ people }) => {
     if (people) people.together[0].podiums = 1
   })
-  expect(text()).toContain('You were on the podium together once. Frostbite Open 2026, OH.')
+  expect(text()).toContain('You and Tomas Quill were on the podium together once. Frostbite Open 2026, OH.')
   expect(text()).not.toContain('The best one')
 })
 
@@ -685,6 +740,25 @@ it('lists everybody when a Delegate worked with no more than five', () => {
     '2 JM Joel Marsh 1',
   ])
   expect(text()).not.toContain('You also worked with')
+})
+
+it.each([
+  [[3, 3, 1], 'These two were each there with you for 3 of them.', 2],
+  [[5, 5, 5], 'These three were there with you every time.', 3],
+  [[3, 3, 3, 3, 3, 3], '6 people were each there with you for 3 of them.', 5],
+])('shows everybody who was there as often: %j', (counts, sentence, shown) => {
+  show(delegate, ({ delegated }) => {
+    if (!delegated) throw new Error('Nothing was delegated')
+    const [closest] = delegated.with
+    delegated.with = counts.map((competitions, index) => ({
+      ...closest,
+      id: String(index),
+      name: `Person ${index}`,
+      competitions,
+    }))
+  })
+  expect(groupOf(sentence)).toHaveLength(shown)
+  expect(document.querySelectorAll('.story.face--green .top-list')).toHaveLength(counts.includes(1) ? 1 : 0)
 })
 
 it('goes on from delegating to organizing', () => {
