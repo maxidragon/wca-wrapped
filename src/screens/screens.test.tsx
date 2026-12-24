@@ -592,8 +592,22 @@ it('says how many of the attempts were left before the best one', () => {
     best.attempts = [739, 902, 597, 904, 678]
   })
   expect(text()).toContain('Leipzig, 3x3 second round. Then the third solve.')
-  // What came after it is not in the story, and neither is what is still to come.
-  expect(document.querySelectorAll('.solve-bars li')).toHaveLength(3 + 5)
+})
+
+it.each([
+  ['first of five', 1, [597, 739, 902, 904, 678], '*5.97 7.39 9.02 9.04 6.78'],
+  ['third of five', 3, [739, 902, 597, 904, 678], '7.39 9.02 *5.97 9.04 6.78'],
+  ['only one', 1, [597], '*5.97'],
+  ['sixth of many', 6, [700, 701, 702, 703, 704, 597, 705], '7.00 7.01 7.02 7.03 7.04 *5.97'],
+])('shows the round around a best solve that was the %s', (_, attempt, attempts, round) => {
+  show(fullYear, ({ best }) => {
+    if (best) Object.assign(best, { attempt, attempts })
+  })
+  const bars = document.querySelector('.solve-waits')?.parentElement?.children ?? []
+  const times = Array.from(bars, (bar) =>
+    bar.classList.contains('solve-waits') ? `*${bar.textContent}` : bar.textContent,
+  )
+  expect(times.join(' ')).toBe(round)
 })
 
 it('tells of a record that is not near a round time without one', () => {
