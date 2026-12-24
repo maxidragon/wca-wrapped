@@ -931,8 +931,24 @@ it('tells of the most solves at a comp and in the country', () => {
   show(fullYear)
   expect(text()).toContain('You did 61 solves at Harvest Cubes 2026. Your busiest comp of the year.')
   expect(text()).toContain('More than anybody else there. Same story at one other comp.')
-  expect(text()).toContain('420 solves in the whole year. Only 2 people from Poland did more.')
+  expect(text()).toContain('420 solves in the whole year. 20 of them were DNFs.')
+  expect(text()).toContain('Only 2 people from Poland did more.')
   expect(topOf('The 5 people from Poland with the most solves.')).toHaveLength(5)
+})
+
+it('says that a single solve of the year was a DNF', () => {
+  show(fullYear, ({ totals }) => {
+    totals.dnfs = 1
+  })
+  expect(text()).toContain('420 solves in the whole year. 1 of them was a DNF.')
+})
+
+it('says nothing of DNFs in a year without any', () => {
+  show(fullYear, ({ totals }) => {
+    totals.dnfs = 0
+  })
+  expect(text()).toContain('420 solves in the whole year.')
+  expect(text()).not.toContain('of them were DNFs')
 })
 
 it('tells of a comp where nobody did more solves when another one was busier', () => {

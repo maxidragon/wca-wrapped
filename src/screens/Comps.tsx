@@ -142,7 +142,11 @@ function countryScenes({ place, of, top }: InCountry, { person, totals, year }: 
   return [
     {
       beats: [
-        { text: `${plural(totals.solves, 'solve')} in the whole year.`, ...beat },
+        {
+          text: `${plural(totals.solves, 'solve')} in the whole year.`,
+          ...ofThemDnfs(totals.dnfs),
+          ...beat,
+        },
         {
           text: `${whoDidMore(place - 1)} from ${country} did more.`,
           note: `Out of the ${number(of)} who competed.`,
@@ -172,6 +176,12 @@ function countryScenes({ place, of, top }: InCountry, { person, totals, year }: 
       ),
     },
   ]
+}
+
+/** A DNF counts as a solve here, which people do not expect unless told. */
+function ofThemDnfs(dnfs: number): { note?: string } {
+  if (dnfs === 0) return {}
+  return { note: `${number(dnfs)} of them ${dnfs === 1 ? 'was a DNF' : 'were DNFs'}.` }
 }
 
 function whoDidMore(ahead: number): string {
