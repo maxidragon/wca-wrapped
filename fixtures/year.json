@@ -619,6 +619,7 @@
     {
      "id": "2016XMPM02",
      "name": "Tomas Quill",
+     "gender": "m",
      "competitions": 9,
      "rounds": 48,
      "ahead": 34,
@@ -628,6 +629,7 @@
     {
      "id": "2018XMPM04",
      "name": "Nilo Farrant",
+     "gender": "m",
      "competitions": 9,
      "rounds": 42,
      "ahead": 27,
@@ -637,6 +639,7 @@
     {
      "id": "2017XMPM03",
      "name": "Berit Osk",
+     "gender": "f",
      "competitions": 9,
      "rounds": 33,
      "ahead": 27,
@@ -646,6 +649,7 @@
     {
      "id": "2020XMPQ03",
      "name": "Corvin Brusk",
+     "gender": "m",
      "competitions": 8,
      "rounds": 31,
      "ahead": 16,
@@ -655,6 +659,7 @@
     {
      "id": "2024XMPN26",
      "name": "Fenna Kestle",
+     "gender": "f",
      "competitions": 7,
      "rounds": 29,
      "ahead": 12,
@@ -665,6 +670,7 @@
    "hardest": {
     "id": "2020XMPN29",
     "name": "Ivo Corlett",
+    "gender": "m",
     "rounds": 26,
     "behind": 24
    },
@@ -672,30 +678,35 @@
     {
      "id": "2020XMPN29",
      "name": "Ivo Corlett",
+     "gender": "m",
      "rounds": 26,
      "behind": 24
     },
     {
      "id": "2019XMPP33",
      "name": "Edric Corlett",
+     "gender": "m",
      "rounds": 18,
      "behind": 16
     },
     {
      "id": "2024XMPN22",
      "name": "Brena Gravell",
+     "gender": "f",
      "rounds": 22,
      "behind": 19
     },
     {
      "id": "2018XMPQ10",
      "name": "Jorun Imber",
+     "gender": null,
      "rounds": 15,
      "behind": 12
     },
     {
      "id": "2015XMPN15",
      "name": "Goran Kestle",
+     "gender": "m",
      "rounds": 21,
      "behind": 16
     }
@@ -738,24 +749,28 @@
       {
        "id": "2016XMPM02",
        "name": "Tomas Quill",
+       "gender": "m",
        "place": 1,
        "average": 780
       },
       {
        "id": "2015XMPN15",
        "name": "Goran Kestle",
+       "gender": "m",
        "place": 2,
        "average": 780
       },
       {
        "id": "2024XMPM21",
        "name": "Ivo Jarnow",
+       "gender": "m",
        "place": 3,
        "average": 799
       },
       {
        "id": "2017XMPL01",
        "name": "Ida Norvell",
+       "gender": "f",
        "place": 4,
        "average": 805
       }
@@ -775,24 +790,28 @@
       {
        "id": "2018XMPQ10",
        "name": "Jorun Imber",
+       "gender": null,
        "place": 1,
        "average": 211
       },
       {
        "id": "2019XMPP33",
        "name": "Edric Corlett",
+       "gender": "m",
        "place": 2,
        "average": 233
       },
       {
        "id": "2018XMPM04",
        "name": "Nilo Farrant",
+       "gender": "m",
        "place": 3,
        "average": 254
       },
       {
        "id": "2017XMPL01",
        "name": "Ida Norvell",
+       "gender": "f",
        "place": 4,
        "average": 258
       }
@@ -812,24 +831,28 @@
       {
        "id": "2022XMPQ05",
        "name": "Edric Dovre",
+       "gender": "m",
        "place": 1,
        "average": 1217
       },
       {
        "id": "2024XMPN22",
        "name": "Brena Gravell",
+       "gender": "f",
        "place": 2,
        "average": 1320
       },
       {
        "id": "2015XMPM10",
        "name": "Jorun Jarnow",
+       "gender": null,
        "place": 3,
        "average": 1402
       },
       {
        "id": "2017XMPL01",
        "name": "Ida Norvell",
+       "gender": "f",
        "place": 4,
        "average": 1439
       }
@@ -849,24 +872,28 @@
       {
        "id": "2024XMPN22",
        "name": "Brena Gravell",
+       "gender": "f",
        "place": 1,
        "average": 2884
       },
       {
        "id": "2024XMPM21",
        "name": "Ivo Jarnow",
+       "gender": "m",
        "place": 2,
        "average": 3014
       },
       {
        "id": "2024XMPN26",
        "name": "Fenna Kestle",
+       "gender": "f",
        "place": 3,
        "average": 3057
       },
       {
        "id": "2017XMPL01",
        "name": "Ida Norvell",
+       "gender": "f",
        "place": 4,
        "average": 3206
       }

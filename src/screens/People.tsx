@@ -3,7 +3,7 @@ import { Story, type Scene, type StoryBeat } from '../page/Story.tsx'
 import { TOP } from '../page/top.ts'
 import { TopList } from '../page/TopList.tsx'
 import { shortEventName } from '../text/events.ts'
-import { few, noun, number, plural, times } from '../text/words.ts'
+import { few, noun, number, plural, subject, times } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
 import { Group } from './Group.tsx'
 import { Pair } from './Pair.tsx'
@@ -221,12 +221,12 @@ function podiumScene(
   }
 }
 
-function standing({ ahead, behind }: Companion): string {
+function standing({ ahead, behind, gender }: Companion): string {
   if (ahead === behind) return 'It’s a tie.'
-  return ahead > behind ? 'You’re winning.' : 'They’re winning.'
+  return ahead > behind ? 'You’re winning.' : `${subject(gender)}’${gender ? 's' : 're'} winning.`
 }
 
-function rivalScenes({ id, name, rounds, behind }: Rival, person: Person): Scene[] {
+function rivalScenes({ id, name, gender, rounds, behind }: Rival, person: Person): Scene[] {
   return [
     {
       beats: [
@@ -247,7 +247,7 @@ function rivalScenes({ id, name, rounds, behind }: Rival, person: Person): Scene
           label: `rounds with ${name}`,
         },
         {
-          text: rounds === behind ? 'They beat you in all of them.' : `They beat you in ${behind}.`,
+          text: `${subject(gender)} beat you in ${rounds === behind ? 'all of them' : behind}.`,
           note: consolation(rounds - behind),
           value: String(behind),
           label: `rounds lost to ${name}`,
