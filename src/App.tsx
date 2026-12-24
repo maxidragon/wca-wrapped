@@ -1,10 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { LoadingPage } from './screens/LoadingPage.tsx'
 import { SignInPage } from './screens/SignInPage.tsx'
 import { StartPage } from './screens/StartPage.tsx'
 import { YearPage } from './screens/YearPage.tsx'
 import type { LoginOutcome } from './session/login.ts'
-import { endSession, useSession } from './session/session.ts'
+import { OWN_YEAR } from './session/own-year.ts'
+import { endSession, useSession, type Session } from './session/session.ts'
+import { YEARS } from './wrapped/api.ts'
 
 interface AppProps {
   /** How signing in ends, when the reader has just come back from the WCA. */
@@ -46,11 +49,24 @@ export function App({ login }: AppProps) {
   }
   return (
     <Routes>
+      <Route path={OWN_YEAR} element={<OwnYear session={session} />} />
       <Route
         path="/:personId/:year?"
-        element={<YearPage token={session.token} onExpired={expire} />}
+        element={<YearPage session={session} onExpired={expire} />}
       />
       <Route path="*" element={<StartPage session={session} />} />
     </Routes>
+  )
+}
+
+/** On the way to the year of whoever has signed in, or to the start without a WCA ID. */
+function OwnYear({ session: { wcaId, name } }: { session: Session }) {
+  const [year] = YEARS
+  if (wcaId === null) return <Navigate to="/" replace />
+  return (
+    <>
+      <LoadingPage personId={wcaId} name={name} year={year} />
+      <Navigate to={`/${wcaId}/${year}`} replace />
+    </>
   )
 }

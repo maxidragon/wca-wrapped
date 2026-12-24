@@ -46,6 +46,15 @@ it('trades the code for a session, and goes back to the page the reader was on',
   })
 })
 
+it.each(['/', '/#/'])('goes on to the reader’s own year from the start at %s', (start) => {
+  window.history.replaceState(null, '', start)
+  fetchMock.mockResolvedValueOnce(Response.json({ message: '' }, { status: 500 }))
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  comeBackWith({ code: 'a-code' })
+  void returnFromWca()
+  expect(window.location.hash).toBe('#/me')
+})
+
 it('does not send a code that comes with the state of another login', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
   comeBackWith({ code: 'a-code', state: 'of-somebody-else' })
