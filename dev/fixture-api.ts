@@ -4,11 +4,9 @@ import type { Connect, Plugin } from 'vite'
 import type { Wrapped } from '../src/wrapped/format.ts'
 
 const FIXTURES = new URL('../fixtures/', import.meta.url)
-const TOKEN = 'fixture-session'
 const ROUTE = /^\/api\/wrapped\/([^/]+)\/(\d+)$/
 const CODE = 'fixture-code'
 const LOGIN = JSON.stringify({
-  token: TOKEN,
   userInfo: { username: 'Ida Norvell', wcaId: '2017XMPL01' },
 })
 
@@ -31,9 +29,6 @@ const answer: Connect.NextHandleFunction = (req, res, next) => {
   if (pathname === '/api/wrapped/login') return void logIn(req, res)
   const [, personId, year] = ROUTE.exec(pathname) ?? []
   if (!personId) return next()
-  if (req.headers.authorization !== `Bearer ${TOKEN}`) {
-    return send(res, 401, JSON.stringify({ error: 'Log in with your WCA account.' }))
-  }
   const answers = readdirSync(FIXTURES)
     .map((file) => JSON.parse(readFileSync(new URL(file, FIXTURES), 'utf8')))
     .filter(({ wrapped }) => wrapped.person.id === personId)

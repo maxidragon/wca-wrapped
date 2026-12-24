@@ -40,7 +40,6 @@ it('trades the code for a session, and goes back to the page the reader was on',
     redirectUri: `${window.location.origin}${import.meta.env.BASE_URL}`,
   })
   expect(JSON.parse(localStorage.getItem('wca-wrapped.session') ?? '')).toEqual({
-    token: 'a-token',
     name: 'Ida Norvell',
     wcaId: null,
   })
