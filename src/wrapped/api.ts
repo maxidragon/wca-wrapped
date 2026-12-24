@@ -5,22 +5,15 @@ export type WrappedAnswer =
   /** `person` is null when nobody has the WCA ID. */
   | { kind: 'nothing'; person: LastSeen }
   | { kind: 'busy' }
-  /** The session has run out. */
-  | { kind: 'signed-out' }
 
 export const WCA_DB_URL = import.meta.env.VITE_WCA_DB_URL ?? ''
 
 export async function fetchWrapped(
   personId: string,
   year: number,
-  token: string,
   signal: AbortSignal,
 ): Promise<WrappedAnswer> {
-  const response = await fetch(`${WCA_DB_URL}/api/wrapped/${personId}/${year}`, {
-    headers: { Authorization: `Bearer ${token}` },
-    signal,
-  })
-  if (response.status === 401) return { kind: 'signed-out' }
+  const response = await fetch(`${WCA_DB_URL}/api/wrapped/${personId}/${year}`, { signal })
   if (response.status === 429) return { kind: 'busy' }
   if (response.status === 404) {
     return { kind: 'nothing', person: NothingResponse.parse(await response.json()).person }

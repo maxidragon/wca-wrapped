@@ -24,7 +24,6 @@ const Departure = z.object({
 })
 
 const LoginResponse = z.object({
-  token: z.string(),
   userInfo: z.object({ username: z.string(), wcaId: z.string().nullable() }),
 })
 
@@ -102,7 +101,7 @@ async function logIn(code: string): Promise<LoginOutcome> {
   })
   if (response.status === 429) return 'busy'
   if (!response.ok) throw new Error(`The wca_db server answered ${response.status} to a login.`)
-  const { token, userInfo } = LoginResponse.parse(await response.json())
-  startSession({ token, name: userInfo.username, wcaId: userInfo.wcaId })
+  const { userInfo } = LoginResponse.parse(await response.json())
+  startSession({ name: userInfo.username, wcaId: userInfo.wcaId })
   return 'signed-in'
 }

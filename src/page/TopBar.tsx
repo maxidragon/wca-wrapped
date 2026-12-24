@@ -16,6 +16,7 @@ export function TopBar({ personId }: { personId: string | null }) {
     <div className="top-bar">
       <span>{personId ?? 'WCA Wrapped'}</span>
       {hasOtherYear && <Link to="/">My year</Link>}
+      {session === null && personId !== null && <Link to="/">Not you?</Link>}
       {session !== null && !hasOtherYear && (
         <button type="button" onClick={signOut}>
           Sign out
