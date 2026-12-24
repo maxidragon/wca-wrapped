@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
+import type { Session } from '../session/session.ts'
 import { readWcaId } from '../wca/id.ts'
 import { fetchWrapped, YEARS, type WrappedAnswer } from '../wrapped/api.ts'
 import { FailedPage } from './FailedPage.tsx'
@@ -8,12 +9,12 @@ import { NothingPage } from './NothingPage.tsx'
 import { WrappedPage } from './WrappedPage.tsx'
 
 interface YearPageProps {
-  token: string
-  /** The server no longer takes the token. */
+  session: Session
+  /** The server no longer takes the token of the session. */
   onExpired: () => void
 }
 
-export function YearPage({ token, onExpired }: YearPageProps) {
+export function YearPage({ session, onExpired }: YearPageProps) {
   const params = useParams()
   const [attempt, setAttempt] = useState(0)
   const id = readWcaId(params.personId ?? '')
@@ -26,7 +27,7 @@ export function YearPage({ token, onExpired }: YearPageProps) {
       key={`${id}/${year}/${attempt}`}
       personId={id}
       year={year}
-      token={token}
+      session={session}
       onExpired={onExpired}
       onRetry={() => setAttempt(attempt + 1)}
     />
@@ -39,7 +40,8 @@ interface LoadedYearProps extends YearPageProps {
   onRetry: () => void
 }
 
-function LoadedYear({ personId, year, token, onExpired, onRetry }: LoadedYearProps) {
+function LoadedYear({ personId, year, session, onExpired, onRetry }: LoadedYearProps) {
+  const { token, name, wcaId } = session
   const [answer, setAnswer] = useState<WrappedAnswer | { kind: 'loading' | 'failed' }>({
     kind: 'loading',
   })
@@ -66,7 +68,7 @@ function LoadedYear({ personId, year, token, onExpired, onRetry }: LoadedYearPro
   switch (answer.kind) {
     case 'loading':
     case 'signed-out':
-      return <LoadingPage personId={personId} year={year} />
+      return <LoadingPage personId={personId} name={personId === wcaId ? name : null} year={year} />
     case 'busy':
     case 'failed':
       return <FailedPage personId={personId} busy={answer.kind === 'busy'} onRetry={onRetry} />

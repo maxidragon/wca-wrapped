@@ -5,6 +5,8 @@ import { useTitle } from '../page/title.ts'
 import { departToWca, type LoginOutcome } from '../session/login.ts'
 import { Timer } from '../timer/Timer.tsx'
 import { readWcaId } from '../wca/id.ts'
+import { YEARS } from '../wrapped/api.ts'
+import { LoadingPage } from './LoadingPage.tsx'
 import { Welcome } from './Welcome.tsx'
 
 interface SignInPageProps {
@@ -19,7 +21,9 @@ type State = LoginOutcome | 'waiting' | 'idle' | 'storage-blocked'
 export function SignInPage({ login, expired }: SignInPageProps) {
   const [state, setState] = useState<State>(login ? 'waiting' : 'idle')
   const personId = readWcaId(useMatch('/:personId/:year?')?.params.personId ?? '')
-  useTitle('Sign in · WCA Wrapped')
+  const waiting = state === 'waiting'
+  const hasReturned = login !== null && !waiting
+  useTitle(waiting ? 'WCA Wrapped' : 'Sign in · WCA Wrapped')
 
   useEffect(() => {
     let current = true
@@ -31,9 +35,14 @@ export function SignInPage({ login, expired }: SignInPageProps) {
     }
   }, [login])
 
-  const waiting = state === 'waiting'
+  // The page that was focused is gone, so a screen reader starts at the new one's heading.
+  useEffect(() => {
+    if (hasReturned) document.querySelector('h1')?.focus({ preventScroll: true })
+  }, [hasReturned])
+
+  if (waiting) return <LoadingPage personId={null} name={null} year={YEARS[0]} />
+
   const signIn = () => {
-    if (waiting) return
     try {
       window.location.assign(departToWca())
     } catch (error) {
@@ -54,7 +63,7 @@ export function SignInPage({ login, expired }: SignInPageProps) {
         person={null}
         beat={{ value: '0.00', label: 'sign in' }}
       >
-        <button type="button" className="button" aria-disabled={waiting} onClick={signIn}>
+        <button type="button" className="button" onClick={signIn}>
           Sign in with WCA
         </button>
         <p className="sign-in-message" role="status">
@@ -66,10 +75,8 @@ export function SignInPage({ login, expired }: SignInPageProps) {
   )
 }
 
-function message(state: State): string {
+function message(state: Exclude<State, 'waiting'>): string {
   switch (state) {
-    case 'waiting':
-      return 'Signing in.'
     case 'refused':
       return 'The WCA did not sign you in, because you did not allow it.'
     case 'busy':

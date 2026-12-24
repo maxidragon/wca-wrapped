@@ -4,14 +4,17 @@ import { Avatar } from './Avatar.tsx'
 
 /** One request for each person, however many times the page shows them. */
 const photos = new Map<string, Promise<string | null>>()
+/** The photos that are there, so that the next screen has them from its first frame. */
+const loaded = new Map<string, string | null>()
 
 /** The WCA profile photo of a person, or their initials until it is there or when it is not. */
 export function PersonPhoto({ id, name }: { id: string; name: string }) {
-  const [photo, setPhoto] = useState<string | null>(null)
+  const [photo, setPhoto] = useState(() => loaded.get(id) ?? null)
 
   useEffect(() => {
     let current = true
     loadPhoto(id).then((url) => {
+      loaded.set(id, url)
       if (current) setPhoto(url)
     })
     return () => {

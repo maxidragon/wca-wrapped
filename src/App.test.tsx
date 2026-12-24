@@ -27,23 +27,27 @@ function answer(body: unknown, status = 200): void {
   fetchMock.mockResolvedValueOnce(Response.json(body, { status }))
 }
 
-it('greets the person who is signed in by their first name, and opens their year', async () => {
-  startSession({ token: 'a-token', name: 'Ida Norvell', wcaId: '2017XMPL01' })
-  // The first page looks for a photo before the year is asked for.
+/** Answers by the address, because the reader's own photo is asked for before their year. */
+function answerWithYear(): void {
   fetchMock.mockImplementation(async (address) =>
     address === '/api/wrapped/2017XMPL01/2026' ? Response.json(year) : new Response(null, { status: 404 }),
   )
+}
+
+it('greets the person who is signed in by their first name, and opens their year', async () => {
+  startSession({ token: 'a-token', name: 'Ida Norvell', wcaId: '2017XMPL01' })
+  answerWithYear()
   open('/')
   expect(screen.getByRole('heading', { name: 'Hi Ida' })).toBeTruthy()
   fireEvent.click(screen.getByRole('link', { name: 'Show my 2026' }))
 
-  expect(await screen.findByRole('heading', { name: 'Ida Norvell 2026' })).toBeTruthy()
+  expect(await screen.findByText('Results up to 22 December 2026.')).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Ida Norvell 2026' })).toBeTruthy()
   expect(screen.getAllByRole('listitem').slice(0, 3).map(({ textContent }) => textContent)).toEqual([
     '11 comps',
     '420 solves',
     '18 podiums',
   ])
-  expect(screen.getByText('Results up to 22 December 2026.')).toBeTruthy()
   expect(document.title).toBe('Ida Norvell 2026 · WCA Wrapped')
   // Without a layout every part is at the top, so the timer is at the last one.
   expect(document.querySelector('[data-beat]')?.getAttribute('data-beat')).toBe('1:29:04')
@@ -173,12 +177,39 @@ it('asks to sign in again when the session has run out', async () => {
 
 it('opens the page that was asked for once signing in is done', async () => {
   endSession()
-  answer(year)
+  answerWithYear()
   open('/2017XMPL01/2026', new Promise<LoginOutcome>(() => {}))
   expect(screen.getByRole('status').textContent).toBe('Signing in.')
 
   act(() => startSession({ token: 'a-token', name: 'Ida Norvell', wcaId: '2017XMPL01' }))
-  expect(await screen.findByRole('heading', { name: 'Ida Norvell 2026' })).toBeTruthy()
+  expect(await screen.findByText('Results up to 22 December 2026.')).toBeTruthy()
+})
+
+it('goes from signing in to the reader’s own year without a click', async () => {
+  endSession()
+  answerWithYear()
+  open('/me', new Promise<LoginOutcome>(() => {}))
+  expect(screen.getByRole('status').textContent).toBe('Signing in.')
+  expect(screen.queryByRole('button', { name: 'Sign in with WCA' })).toBeNull()
+
+  act(() => startSession({ token: 'a-token', name: 'Ida Norvell', wcaId: '2017XMPL01' }))
+  // The name is there before the year is.
+  expect(screen.getByRole('heading', { name: 'Ida Norvell 2026' })).toBeTruthy()
+  expect(screen.getByRole('status').textContent).toBe('Loading.')
+  expect(await screen.findByText('Results up to 22 December 2026.')).toBeTruthy()
+})
+
+it('explains after signing in that there is no year without a WCA ID', () => {
+  open('/me')
+  expect(screen.getByText(/You don’t have a WCA ID yet/)).toBeTruthy()
+})
+
+it('does not put the reader’s name on the year of somebody else while it loads', () => {
+  startSession({ token: 'a-token', name: 'Ola Venn', wcaId: '2020XMPL09' })
+  fetchMock.mockReturnValue(new Promise(() => {}))
+  open('/2017XMPL01/2026')
+  expect(screen.getByRole('status').textContent).toBe('Loading.')
+  expect(screen.queryByText(/Ola/)).toBeNull()
 })
 
 it.each([
@@ -187,8 +218,10 @@ it.each([
   ['failed', /Signing in did not work/],
 ] as const)('says so when signing in was %s', async (outcome, words) => {
   endSession()
-  open('/', Promise.resolve(outcome))
+  open('/me', Promise.resolve(outcome))
   expect(await screen.findByText(words)).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Sign in with WCA' })).toBeTruthy()
+  expect(document.activeElement?.tagName).toBe('H1')
   // The timer's label, which must not say that it still goes on.
   expect(screen.queryByText('signing in')).toBeNull()
 })

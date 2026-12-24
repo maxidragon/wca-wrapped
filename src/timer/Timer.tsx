@@ -30,19 +30,18 @@ export function Timer() {
   )
 }
 
-/** Counts the seconds since it appeared. */
-export function RunningTimer({ label }: { label: string }) {
+/** Counts the seconds since a moment of `performance.now()`. */
+export function RunningTimer({ label, since }: { label: string; since: number }) {
   const [elapsed, setElapsed] = useState(0)
 
   useEffect(() => {
     if (prefersStillness()) return
-    const start = performance.now()
     let frame = requestAnimationFrame(function tick(now) {
-      setElapsed(Math.max(0, now - start))
+      setElapsed(Math.max(0, now - since))
       frame = requestAnimationFrame(tick)
     })
     return () => cancelAnimationFrame(frame)
-  }, [])
+  }, [since])
 
   return (
     <Body label={label} onBack={null} onForward={null}>
