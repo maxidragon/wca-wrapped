@@ -75,7 +75,7 @@ function tightestScene(round: Tightest, place: string): Scene {
           spread === 0
             ? 'The same time. Five times.'
             : `${value} ${unit} between the best and the worst.`,
-        note: 'Now that’s consistent.',
+        note: 'That’s pretty consistent.',
         value,
         label: 'fastest to slowest',
       },
