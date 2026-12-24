@@ -41,6 +41,12 @@ export function list(items: string[]): string {
 
 const LIST = new Intl.ListFormat('en-GB', { type: 'conjunction' })
 
+/** Who a sentence goes on about: "He", "She", or "They" when the gender is another or not known. */
+export function subject(gender: 'm' | 'f' | null): string {
+  if (gender === null) return 'They'
+  return gender === 'm' ? 'He' : 'She'
+}
+
 /** The name of a country inside a sentence: "Poland", "the Netherlands". */
 export function countryInText(name: string): string {
   // "Hong Kong, China" would be two countries in a list.

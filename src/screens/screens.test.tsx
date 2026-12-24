@@ -81,7 +81,7 @@ it('tells a full year', () => {
   expect(text()).toContain('And three of them just kept showing up. 9 of your 11 comps each.')
   expect(text()).toContain('These three, of course.')
   expect(text()).toContain('Of those three, you faced Tomas Quill the most. 48 rounds. You’re winning.')
-  expect(text()).toContain('They beat you in 24.')
+  expect(text()).toContain('He beat you in 24.')
   expect(text()).toContain('0.06 seconds. That’s all it was.')
   expect(text()).toContain('It goes both ways, though. Toruń. You won OH by 0.38 seconds.')
   expect(text()).toContain('Then you passed 238 people')
@@ -315,7 +315,7 @@ it('says a tie on the average was decided by the best solve', () => {
     misses.closest[0].gap = 0
     if (misses.win) misses.win.gap = 0
   })
-  expect(text()).toContain('Same average. They had the better single.')
+  expect(text()).toContain('Same average. He had the better single.')
   expect(text()).toContain('You won OH with the same average as Tomas Quill and a better single.')
   expect(text()).not.toContain('0.00')
 })
@@ -540,10 +540,28 @@ it('says when somebody won every round against the person', () => {
     if (people?.hardest) people.hardest.behind = people.hardest.rounds
   })
   expect(text()).toContain('You two were in 26 rounds together.')
-  expect(text()).toContain('They beat you in all of them.')
+  expect(text()).toContain('He beat you in all of them.')
   expect(text()).toContain('Maybe next year.')
   expect(document.querySelectorAll('.round-tiles i')).toHaveLength(26)
   expect(document.querySelector('.round-not-lost')).toBeNull()
+})
+
+it.each([
+  ['m', 'He’s winning.', 'He beat you in 24.', 'He had the better single.'],
+  ['f', 'She’s winning.', 'She beat you in 24.', 'She had the better single.'],
+  [null, 'They’re winning.', 'They beat you in 24.', 'They had the better single.'],
+] as const)('speaks of somebody by the gender the WCA has: %s', (gender, duel, rival, miss) => {
+  show(fullYear, ({ people, misses }) => {
+    const [companion] = people!.together
+    Object.assign(companion, { gender, ahead: companion.behind, behind: companion.ahead })
+    people!.hardest!.gender = gender
+    const [closest] = misses.closest
+    closest.gap = 0
+    closest.rows.find(({ place }) => place === closest.cut)!.gender = gender
+  })
+  expect(text()).toContain(duel)
+  expect(text()).toContain(rival)
+  expect(text()).toContain(miss)
 })
 
 it('tells of a companion only once when they were also the hardest to beat', () => {
@@ -674,7 +692,7 @@ it('makes no top of one person', () => {
     people.rivals = people.rivals.slice(0, 1)
   })
   expect(text()).toContain('Tomas Quill, of course.')
-  expect(text()).toContain('They beat you in 24.')
+  expect(text()).toContain('He beat you in 24.')
   expect(text()).not.toContain('you saw the most')
   expect(text()).not.toContain('hardest to beat')
 })

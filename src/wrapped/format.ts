@@ -20,6 +20,12 @@ const type = z.enum(['single', 'average'])
 const personName = z.string().transform(latinName)
 const person = z.object({ id: z.string(), name: personName })
 
+/** Somebody the page has a sentence about. */
+const mentioned = person.extend({
+  /** Null for any other gender, for an unknown one, and in years computed before it was added. */
+  gender: z.enum(['m', 'f']).nullable().default(null),
+})
+
 /**
  * wca_db sends "2026-12-22 00:00:15" in UTC without naming the zone, which a Date would take for
  * the visitor's own time.
@@ -123,7 +129,7 @@ const BestSolve = RoundReference.extend({
   ),
 })
 
-const Companion = person.extend({
+const Companion = mentioned.extend({
   competitions: count,
   rounds: count,
   /** Rounds the person finished ahead or behind; the rest were shared places. */
@@ -132,7 +138,7 @@ const Companion = person.extend({
   podiums: count,
 })
 
-const Rival = person.extend({ rounds: count, behind: count })
+const Rival = mentioned.extend({ rounds: count, behind: count })
 
 const People = z.object({
   met: count,
@@ -161,7 +167,7 @@ const Miss = RoundReference.extend({
   cut_average: result,
   gap: result,
   /** Results around the cut, in order of place. */
-  rows: z.array(person.extend({ place, average: result })),
+  rows: z.array(mentioned.extend({ place, average: result })),
 })
 
 const NarrowWin = RoundReference.extend({ average: result, gap: result, other: personName })

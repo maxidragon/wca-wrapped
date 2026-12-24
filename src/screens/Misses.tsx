@@ -3,7 +3,7 @@ import { Story, type Scene, type StoryBeat } from '../page/Story.tsx'
 import { roundName, shortEventName } from '../text/events.ts'
 import { placeOf } from '../text/place.ts'
 import { formatGap, formatResult } from '../text/result.ts'
-import { noun, ordinal, times } from '../text/words.ts'
+import { noun, ordinal, subject, times } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
 import './misses.css'
 import { Podium, type Finisher } from './Podium.tsx'
@@ -49,7 +49,7 @@ function missScene(miss: Miss, { misses, competitions }: Wrapped, personId: stri
       {
         text:
           gap === 0
-            ? 'Same average. They had the better single.'
+            ? `Same average. ${subject(lastThrough(miss)?.gender ?? null)} had the better single.`
             : `${value} ${unit}. That’s all it was.`,
         ...(fourths && { note: fourths }),
         value,
@@ -58,6 +58,11 @@ function missScene(miss: Miss, { misses, competitions }: Wrapped, personId: stri
     ],
     picture: <Line miss={miss} personId={personId} />,
   }
+}
+
+/** Whose result there was to beat. */
+function lastThrough({ rows, cut }: Miss): Row | undefined {
+  return rows.findLast(({ place }) => place === cut)
 }
 
 function aboutFourths(count: number): string | null {
