@@ -27,6 +27,13 @@ export function times(count: number): string {
   return `${number(count)}\u00a0times`
 }
 
+const SMALL_NUMBERS = ['two', 'three', 'four', 'five']
+
+/** A few people in a sentence: "four". Only from two to five, more are "12". */
+export function few(count: number): string {
+  return SMALL_NUMBERS[count - 2] ?? number(count)
+}
+
 /** "Brno, Ghent and Lyon". */
 export function list(items: string[]): string {
   return LIST.format(items)

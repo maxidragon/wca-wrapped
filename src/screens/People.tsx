@@ -1,9 +1,11 @@
 import { Crowd } from '../page/Crowd.tsx'
 import { Story, type Scene, type StoryBeat } from '../page/Story.tsx'
+import { TOP } from '../page/top.ts'
 import { TopList } from '../page/TopList.tsx'
 import { shortEventName } from '../text/events.ts'
-import { noun, number, plural, times } from '../text/words.ts'
+import { few, noun, number, plural, times } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
+import { Group } from './Group.tsx'
 import { Pair } from './Pair.tsx'
 import { Podium } from './Podium.tsx'
 import { RoundTiles } from './RoundTiles.tsx'
@@ -59,17 +61,27 @@ function crowdBeats(met: number, newPeople: number, competitions: number): Story
 }
 
 /** Says how often before it says who, and then who else there was. */
-function companionScenes(
+function companionScenes(companion: Companion, wrapped: Wrapped, { together, podium }: Met): Scene[] {
+  const level = together.filter(({ competitions }) => competitions === companion.competitions)
+  const top = companionsTop(together)
+  const duel = duelScenes(companion, level, wrapped.person, podium)
+  const onPodium = podium ? [podiumScene(podium, companion, wrapped)] : []
+  if (level.length === 1) {
+    return [...oneCompanion(companion, wrapped, podium), ...top, ...duel, ...onPodium]
+  }
+  // The duel picks one of them, so it comes while they are still on the reader's mind.
+  const others = level.length < together.length ? top : []
+  return [...levelCompanions(level, wrapped), ...duel, ...onPodium, ...others]
+}
+
+function oneCompanion(
   companion: Companion,
   { person, competitions }: Wrapped,
-  { together, podium }: Met,
+  podium: SharedPodium | null,
 ): Scene[] {
-  const { name, rounds, ahead, behind, podiums } = companion
-  const shared = companion.competitions
-  const onPodium = `on the podium together ${times(podiums)}`
-  // Without knowing which podium it was there is nothing to draw, so it stays a remark.
-  const remark = podiums > 0 && podium === null
-  const scenes: Scene[] = [
+  const { name, rounds, competitions: shared } = companion
+  const remark = podiumRemark(companion, podium)
+  return [
     {
       beats: [
         {
@@ -86,7 +98,7 @@ function companionScenes(
       beats: [
         {
           text: `${name}, of course.`,
-          ...(rounds < FEWEST_ROUNDS && remark && { note: `You were ${onPodium}.` }),
+          ...(rounds < FEWEST_ROUNDS && remark !== null && { note: `You were ${remark}.` }),
           value: String(shared),
           label: `comps with ${name}`,
         },
@@ -94,24 +106,73 @@ function companionScenes(
       picture: <Pair people={[person, companion]} />,
       snug: true,
     },
-    ...companionsTop(together),
   ]
-  if (rounds >= FEWEST_ROUNDS) {
-    scenes.push({
+}
+
+/** Several people with as many competitions, none of whom comes before the others. */
+function levelCompanions(level: Companion[], { competitions }: Wrapped): Scene[] {
+  const shared = level[0].competitions
+  // The data ends after five people, so there may be more of them.
+  const mayBeMore = level.length >= TOP
+  const who = mayBeMore ? 'some' : few(level.length)
+  const beat = { value: String(shared), label: 'comps with each of them' }
+  return [
+    {
       beats: [
         {
-          text: `You and ${name}: ${number(rounds)} rounds against each other. ${standing(companion)}`,
-          ...(remark && { note: `And you were ${onPodium}.` }),
+          text:
+            shared === competitions.length
+              ? `And ${who} of them were at every single one.`
+              : `And ${who} of them just kept showing up. ${shared} of your ${competitions.length} comps each.`,
+          ...beat,
+        },
+      ],
+    },
+    {
+      beats: [
+        {
+          text: mayBeMore ? `Like these ${few(level.length)}.` : `These ${who}, of course.`,
+          ...beat,
+        },
+      ],
+      picture: <Group people={level} />,
+      snug: true,
+    },
+  ]
+}
+
+/** Without knowing which podium it was there is nothing to draw, so it stays a remark. */
+function podiumRemark({ podiums }: Companion, podium: SharedPodium | null): string | null {
+  return podiums > 0 && podium === null ? `on the podium together ${times(podiums)}` : null
+}
+
+/** Who finished ahead in the rounds with the first of those who are level. */
+function duelScenes(
+  companion: Companion,
+  level: Companion[],
+  person: Person,
+  podium: SharedPodium | null,
+): Scene[] {
+  const { name, rounds, ahead, behind } = companion
+  if (rounds < FEWEST_ROUNDS) return []
+  const remark = podiumRemark(companion, podium)
+  const facedMost = level.length > 1 && level.slice(1).every((other) => other.rounds < rounds)
+  return [
+    {
+      beats: [
+        {
+          text: facedMost
+            ? `Of those ${few(level.length)}, you faced ${name} the most. ${number(rounds)} rounds. ${standing(companion)}`
+            : `You and ${name}: ${number(rounds)} rounds against each other. ${standing(companion)}`,
+          ...(remark !== null && { note: `And you were ${remark}.` }),
           value: String(ahead),
           label: `rounds ahead of ${name}`,
         },
       ],
       picture: <Pair people={[person, companion]} score={[ahead, behind]} />,
       snug: true,
-    })
-  }
-  if (podium) scenes.push(podiumScene(podium, companion, { person, competitions }))
-  return scenes
+    },
+  ]
 }
 
 function companionsTop(together: Companion[]): Scene[] {
@@ -149,7 +210,7 @@ function podiumScene(
   return {
     beats: [
       {
-        text: `You were on the podium together ${times(podiums)}.`,
+        text: `You and ${name} were on the podium together ${times(podiums)}.`,
         event,
         note: podiums === 1 ? `${where}.` : `The best one: ${where}.`,
         value: String(podiums),
