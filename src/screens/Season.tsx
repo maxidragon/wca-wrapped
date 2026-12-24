@@ -2,14 +2,13 @@ import { TripMap } from '../map/TripMap.tsx'
 import { Story, type StoryBeat } from '../page/Story.tsx'
 import { durationInWords } from '../text/duration.ts'
 import { countryInText, list, noun, number } from '../text/words.ts'
+import { newCountries } from '../wrapped/countries.ts'
 import type { Wrapped } from '../wrapped/format.ts'
 
 type Competition = Wrapped['competitions'][number]
 
 /** Less than this between all competitions of a year is no journey. */
 const SHORTEST_JOURNEY_KM = 50
-/** The WCA's codes for a competition in several countries, such as XE. XK is Kosovo. */
-const SEVERAL_COUNTRIES = /^X[^K]$/
 
 /** The year on a map, for somebody who went anywhere. */
 export function Season({ wrapped }: { wrapped: Wrapped }) {
@@ -18,10 +17,8 @@ export function Season({ wrapped }: { wrapped: Wrapped }) {
   // Every place of a first year is new, which says nothing.
   const newPlaces = wrapped.first_year ? [] : competitions.filter(({ new_place }) => new_place)
   // A competition in several cities can be the first in its country without being a place.
-  const newCountries = wrapped.first_year
-    ? []
-    : competitions.filter(({ new_country, iso2 }) => new_country && !SEVERAL_COUNTRIES.test(iso2))
-  const beats = [...journeyBeats(wrapped), ...newBeats(newPlaces, newCountries)]
+  const firstTimes = newCountries(wrapped)
+  const beats = [...journeyBeats(wrapped), ...newBeats(newPlaces, firstTimes)]
   return (
     <Story
       color="white"
@@ -31,7 +28,7 @@ export function Season({ wrapped }: { wrapped: Wrapped }) {
           picture: (
             <TripMap
               competitions={competitions}
-              newCountries={newCountries.map(({ iso2 }) => iso2)}
+              newCountries={firstTimes.map(({ iso2 }) => iso2)}
             />
           ),
         },
@@ -57,8 +54,8 @@ function journeyBeats({ season, totals, competitions }: Wrapped): StoryBeat[] {
   ]
 }
 
-function newBeats(newPlaces: Competition[], newCountries: Competition[]): StoryBeat[] {
-  const countries = newCountries.map(({ country }) => countryInText(country))
+function newBeats(newPlaces: Competition[], firstTimes: Competition[]): StoryBeat[] {
+  const countries = firstTimes.map(({ country }) => countryInText(country))
   if (newPlaces.length === 0) {
     if (countries.length === 0) return []
     return [

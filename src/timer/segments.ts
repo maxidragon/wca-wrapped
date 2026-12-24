@@ -42,6 +42,7 @@ const DOTS: Record<string, string> = {
   ':': 'M.2 5h2v2h-2zM.2 12h2v2h-2z',
 }
 
+export const DIGIT_HEIGHT = 18
 const DIGIT_STEP = 12
 const DOT_STEP = 3.4
 const GAP = 2

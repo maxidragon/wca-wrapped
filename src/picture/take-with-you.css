@@ -20,21 +20,32 @@
   /* All that the title, the button and the timer leave, but never less than the colours need. */
   width: min(100vw - 100px, max(180px, (100svh - 320px) * 0.5625));
   height: auto;
-  border-radius: 6px;
-  outline: 1px solid var(--edge);
+  border-radius: 14px;
 }
 
 .picture-colors {
   grid-area: colors;
+  align-self: start;
+  justify-self: start;
   display: grid;
-  gap: 8px;
+  gap: 5px;
+  padding: 5px;
+  border-radius: 14px;
+  background: var(--black);
 }
 
 .picture-colors button {
+  width: 44px;
+  height: 44px;
   padding: 0;
-  border: 1px solid var(--edge-strong);
-  border-radius: 8px;
+  border: 0;
+  border-radius: 9px;
   background: var(--face);
+}
+
+.picture-colors button:focus-visible {
+  outline-color: var(--black);
+  outline-offset: 6px;
 }
 
 .picture-colors [aria-pressed='true'] {
@@ -68,8 +79,14 @@
   }
 
   .picture-colors {
-    grid-template-columns: repeat(6, minmax(0, 72px));
-    grid-auto-rows: 72px;
+    grid-auto-flow: column;
+    gap: 7px;
+    padding: 7px;
+  }
+
+  .picture-colors button {
+    width: 60px;
+    height: 60px;
   }
 
   .take-with-you .button {
