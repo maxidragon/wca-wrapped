@@ -5,7 +5,7 @@ import { useTitle } from '../page/title.ts'
 import { departToWca, type LoginOutcome } from '../session/login.ts'
 import { Timer } from '../timer/Timer.tsx'
 import { readWcaId } from '../wca/id.ts'
-import { YEARS } from '../wrapped/api.ts'
+import { YEARS } from '../wrapped/years.ts'
 import { LoadingPage } from './LoadingPage.tsx'
 import { Welcome } from './Welcome.tsx'
 

@@ -4,6 +4,7 @@ import { TOP } from '../page/top.ts'
 import { TopList } from '../page/TopList.tsx'
 import { few, list, noun, number, plural } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
+import { thisYear } from '../wrapped/years.ts'
 import { Group } from './Group.tsx'
 import { Pair } from './Pair.tsx'
 
@@ -15,7 +16,7 @@ const MOST_NAMES = 3
 
 /** The competitions the person was a Delegate of, then those they organized, and with whom. */
 export function Staffed({ wrapped }: { wrapped: Wrapped }) {
-  const { delegated, organized, person, competitions } = wrapped
+  const { delegated, organized, person, competitions, year } = wrapped
   const competed = competitions.length > 0
   return (
     <>
@@ -25,6 +26,7 @@ export function Staffed({ wrapped }: { wrapped: Wrapped }) {
           color="green"
           work={delegated}
           person={person}
+          year={year}
           opening={competed ? 'also' : 'only'}
         />
       )}
@@ -34,6 +36,7 @@ export function Staffed({ wrapped }: { wrapped: Wrapped }) {
           color="blue"
           work={organized}
           person={person}
+          year={year}
           opening={delegated ? 'next' : competed ? 'also' : 'only'}
         />
       )}
@@ -46,6 +49,7 @@ interface PartProps {
   color: FaceColor
   work: Work
   person: Wrapped['person']
+  year: number
   /** Whether it comes after competing, after the other role, or is all there was. */
   opening: keyof typeof OPENINGS
 }
@@ -53,17 +57,17 @@ interface PartProps {
 const OPENINGS = {
   also: (did: string) => `And you didn’t only compete. You ${did}.`,
   next: (did: string) => `And you ${did}.`,
-  only: (did: string) => `You ${did} this year.`,
+  only: (did: string, year: number) => `You ${did} ${thisYear(year)}.`,
 }
 
-function Part({ role, color, work, person, opening }: PartProps) {
+function Part({ role, color, work, person, year, opening }: PartProps) {
   const count = work.competitions.length
   const [closest, ...others] = work.with
   const scenes: Scene[] = [
     {
       beats: [
         {
-          text: OPENINGS[opening](`${role} ${plural(count, 'comp')}`),
+          text: OPENINGS[opening](`${role} ${plural(count, 'comp')}`, year),
           value: String(count),
           label: `${noun(count, 'comp')} ${role}`,
         },

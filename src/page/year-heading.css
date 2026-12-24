@@ -1,0 +1,34 @@
+.year-heading {
+  position: relative;
+}
+
+.year-heading h1 {
+  margin-block: 0;
+}
+
+/* The year is the last line of the heading and short, so there is always room beside it. */
+.year-heading nav {
+  position: absolute;
+  right: 0;
+  /* On the line the year stands on. */
+  bottom: 9px;
+  display: flex;
+  gap: 20px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.year-heading a {
+  /* A finger needs more than the height of the text. */
+  padding: 14px 4px;
+  margin: -14px -4px;
+}
+
+@media (min-width: 900px) {
+  .year-heading nav {
+    position: static;
+    margin-top: 32px;
+    font-size: 28px;
+  }
+}

@@ -1,8 +1,5 @@
 import { NothingResponse, WrappedResponse, type LastSeen, type WrappedYear } from './format.ts'
 
-/** The years wca_db has computed, newest first. */
-export const YEARS = [2026]
-
 export type WrappedAnswer =
   | { kind: 'found'; year: WrappedYear }
   /** `person` is null when nobody has the WCA ID. */
