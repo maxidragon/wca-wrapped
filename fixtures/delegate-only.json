@@ -36,7 +36,8 @@
   "ranks": {
    "results": [],
    "week": null,
-   "world_records": []
+   "world_records": [],
+    "own_records": []
   },
   "oddities": {
    "repeated": null,
@@ -205,6 +206,12 @@
     }
    ]
   },
-  "organized": null
- }
+  "organized": null,
+  "solves": {
+    "busiest": null,
+    "most_at": [],
+    "country": null
+  },
+  "nationals": null
+}
 }

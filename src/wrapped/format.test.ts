@@ -28,10 +28,24 @@ it('leaves out the name in the local script', () => {
   )
 })
 
-it('reads a year from before it told of organizing, rivals and shared podiums', () => {
-  const added = ['organized', 'rivals', 'podium']
+it('reads a year from before it told of organizing, rivals, shared podiums, records and solves', () => {
+  const added = [
+    'organized',
+    'rivals',
+    'podium',
+    'competitors',
+    'own_records',
+    'nationals',
+  ]
   const older = JSON.stringify(year, (key, value) => (added.includes(key) ? undefined : value))
-  const { wrapped } = WrappedResponse.parse(JSON.parse(older))
+  const response = JSON.parse(older)
+  // By itself, because the events and the totals have a field of the same name.
+  delete response.wrapped.solves
+  const { wrapped } = WrappedResponse.parse(response)
   expect(wrapped.organized).toBeNull()
   expect(wrapped.people).toMatchObject({ rivals: [], podium: null })
+  expect(wrapped.competitions[0].competitors).toBeNull()
+  expect(wrapped.ranks.own_records).toEqual([])
+  expect(wrapped.solves).toBeNull()
+  expect(wrapped.nationals).toBeNull()
 })

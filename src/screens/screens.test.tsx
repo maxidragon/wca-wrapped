@@ -14,6 +14,8 @@ beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
 
+type OwnRecord = Wrapped['ranks']['own_records'][number]
+
 /** Shows a fixture after `change` has made it another year. */
 function show(fixture: unknown, change: (wrapped: Wrapped) => void = () => {}): void {
   const year = WrappedResponse.parse(structuredClone(fixture))
@@ -61,11 +63,13 @@ it('tells a full year', () => {
     'And that’s just one of your 17 PRs.',
     'You shared your comps with 127 people.',
     'Wrocław, 3x3 final. Last on the podium: 7.99.',
+    'Harvest Cubes 2026. The 3x3 final.',
     'You started 2026 345th in the world in OH single.',
     'Toruń. Lotte Jarnow gets a 28.96 4x4 average.',
     'Your 2x2 solves. Notice anything?',
     'And you didn’t only compete. You organized 4 comps.',
     'So, where did all this happen?',
+    'Your biggest comp: Sune in June 2026. 112 people.',
     'That was your 2026',
   ])
   expect(text()).toContain('Then came 160 3x3 solves.')
@@ -699,4 +703,127 @@ it('shows a year without competing through the organized competitions alone', ()
   expect(headings(2)).toEqual(['You organized 13 comps this year.'])
   expect(plainText(document.querySelector('.stats')!)).toBe('13 comps organized')
   expect(document.querySelector('[data-beat="13"][data-label="comps organized"]')).not.toBeNull()
+})
+
+function ownRecord(change: Partial<OwnRecord>): OwnRecord {
+  return { competition: 7, event: '333oh', type: 'single', value: 968, mark: 'NR', ...change }
+}
+
+it('tells of the only record of the person', () => {
+  show(fullYear, ({ ranks }) => {
+    ranks.own_records = [ownRecord({})]
+  })
+  expect(text()).toContain('And that 9.68 OH single? That was a national record. Leipzig Layers 2026, 22 August.')
+  expect(text()).not.toContain('And it wasn’t the only one.')
+})
+
+it('tells of the highest of several records first and lists each event once', () => {
+  show(fullYear, ({ ranks }) => {
+    ranks.own_records = [
+      ownRecord({ competition: 1, value: 1010 }),
+      ownRecord({ competition: 3, event: '222', type: 'average', value: 241, mark: 'AsR' }),
+      ownRecord({ competition: 7, value: 968 }),
+    ]
+  })
+  expect(text()).toContain('And that 2.41 2x2 average? That was an Asian record.')
+  const others = 'And it wasn’t the only one. That’s 3 records in one year.'
+  expect([...pictureOf(others).querySelectorAll('li')].map(plainText)).toEqual([
+    '2x2 averageAsian record2.41',
+    'OH singlenational record9.68',
+  ])
+})
+
+it('says "a" before a European record', () => {
+  show(fullYear, ({ ranks }) => {
+    ranks.own_records = [ownRecord({ mark: 'ER' })]
+  })
+  expect(text()).toContain('That was a European record.')
+})
+
+it('counts the only nationals podium of the year among those of the career', () => {
+  show(fullYear)
+  expect(text()).toContain('Second in the country. Your 2nd nationals podium.')
+})
+
+it('says when a nationals podium was the first one', () => {
+  show(fullYear, ({ nationals }) => {
+    nationals!.earlier = 0
+  })
+  expect(text()).toContain('Your first nationals podium ever.')
+})
+
+it('lists several nationals podiums from the best one', () => {
+  show(fullYear, ({ nationals }) => {
+    nationals!.podiums.push(
+      { competition: 8, event: '222', place: 3 },
+      { competition: 8, event: '333oh', place: 1 },
+    )
+  })
+  expect(headings(2)).toContain('Harvest Cubes 2026. The OH final.')
+  expect(text()).toContain('National champion.')
+  const all = 'You got 3 nationals podiums this year. That makes 4 in your career.'
+  expect([...pictureOf(all).querySelectorAll('li')].map(plainText)).toEqual([
+    'OH1st',
+    '3x32nd',
+    '2x23rd',
+  ])
+})
+
+it('puts the biggest comp next to the smallest', () => {
+  show(fullYear)
+  expect(text()).toContain('Your biggest comp: Sune in June 2026. 112 people.')
+  expect(text()).toContain('And the smallest: Baltic Parity 2026. 29 people.')
+})
+
+it('does not compare the sizes of a comp held in several places', () => {
+  show(fullYear, ({ competitions }) => {
+    competitions[5].lat = null
+    competitions[5].lon = null
+  })
+  expect(text()).toContain('Your biggest comp: Harvest Cubes 2026. 96 people.')
+})
+
+it('compares no sizes when it does not know them', () => {
+  show(fullYear, ({ competitions }) => {
+    for (const stop of competitions) stop.competitors = null
+  })
+  expect(text()).not.toContain('Your biggest comp')
+})
+
+it('tells of the most solves at a comp and in the country', () => {
+  show(fullYear)
+  expect(text()).toContain('You did 61 solves at Harvest Cubes 2026. Your busiest comp of the year.')
+  expect(text()).toContain('More than anybody else there. Same story at one other comp.')
+  expect(text()).toContain('420 solves in the whole year. Only 2 people from Poland did more.')
+  expect(topOf('The 5 people from Poland with the most solves.')).toHaveLength(5)
+})
+
+it('tells of a comp where nobody did more solves when another one was busier', () => {
+  show(fullYear, ({ solves }) => {
+    solves!.most_at = [{ competition: 4, solves: 38, sharing: 1 }]
+  })
+  expect(text()).not.toContain('More than anybody else there.')
+  expect(text()).toContain('And at Baltic Parity 2026, nobody did more than your 38.')
+})
+
+it('says how many others did as many solves', () => {
+  show(fullYear, ({ solves }) => {
+    solves!.most_at = [{ competition: 8, solves: 61, sharing: 2 }]
+  })
+  expect(text()).toContain('Nobody there did more. 2 people did as many.')
+})
+
+it('says nothing of the solves at an only comp where others did more', () => {
+  show(firstCompetition)
+  expect(text()).not.toContain('Your busiest comp')
+  expect(text()).not.toContain('You did 10 solves at')
+})
+
+it('names the city with the most comps', () => {
+  show(fullYear, ({ competitions }) => {
+    competitions[3].city = competitions[10].city
+    competitions[6].city = competitions[10].city
+  })
+  expect(headings(2)).toContain('One city saw more of you than any other.')
+  expect(text()).toContain('Kraków, 3 times. That’s 3 of your 11 comps.')
 })

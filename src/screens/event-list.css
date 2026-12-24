@@ -1,4 +1,4 @@
-.faster {
+.event-list {
   height: 100%;
   margin: 0;
   padding: 0;
@@ -7,7 +7,7 @@
   grid-auto-rows: minmax(0, 1fr);
 }
 
-.faster li {
+.event-list li {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -18,21 +18,21 @@
   line-height: 1.2;
 }
 
-.faster .cubing-icon {
-  font-size: min(12cqh, 13cqw, 72px);
+.event-list .cubing-icon {
+  font-size: min(48cqh / max(var(--rows), 4), 13cqw, 72px);
   line-height: 1;
 }
 
-.faster small {
+.event-list small {
   display: block;
   margin-top: 2px;
   font-size: 0.8em;
   font-weight: 500;
 }
 
-.faster b {
+.event-list b {
   /* All as large as the longest one can be next to the name of its event. */
-  font-size: min(23cqh, 120cqw / var(--longest), 150px);
+  font-size: min(92cqh / max(var(--rows), 4), 120cqw / var(--longest), 150px);
   font-stretch: 62%;
   font-weight: 850;
   letter-spacing: -0.02em;
