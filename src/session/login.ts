@@ -1,6 +1,5 @@
 import * as z from 'zod'
 import { WCA_DB_URL } from '../wrapped/api.ts'
-import { OWN_YEAR } from './own-year.ts'
 import { startSession } from './session.ts'
 import { parseStored } from './stored.ts'
 
@@ -63,7 +62,6 @@ function randomState(): string {
 /**
  * Finishes signing in when the WCA has just sent the reader back, and is null at any other time.
  * Puts the page they were on back into the address, so it has to run before the router reads it.
- * From the start they go straight to their own year.
  * A code works once, so it must not run twice for one return.
  */
 export function returnFromWca(): Promise<LoginOutcome> | null {
@@ -73,8 +71,7 @@ export function returnFromWca(): Promise<LoginOutcome> | null {
   if (code === null && error === null) return null
 
   const departure = takeDeparture()
-  const left = departure?.hash ?? window.location.hash
-  const hash = left === '' || left === '#/' ? `#${OWN_YEAR}` : left
+  const hash = departure?.hash ?? window.location.hash
   window.history.replaceState(null, '', `${window.location.pathname}${hash}`)
 
   if (departure === null || query.get('state') !== departure.state) return Promise.resolve('failed')

@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import { Face } from '../page/Face.tsx'
 import { FittedHeading } from '../page/FittedHeading.tsx'
 import { useTitle } from '../page/title.ts'
@@ -22,9 +21,6 @@ export function NothingPage({ personId, year, person }: NothingPageProps) {
         <TopBar personId={personId} />
         <FittedHeading lines={[...(person ? nameLines(person.name) : ['Nobody']), String(year)]} />
         <p className="lead">{explanation(personId, year, person)}</p>
-        <Link to="/" className="button">
-          Back to the start
-        </Link>
       </Face>
       <Timer />
     </main>

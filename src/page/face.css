@@ -121,10 +121,17 @@
   font-size: 16px;
 }
 
-.top-bar a {
+.top-bar :is(a, button) {
   /* A finger needs more than the height of the text. */
   padding: 12px 0;
   margin: -12px 0;
+}
+
+.top-bar button {
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 @media (min-width: 900px) {
