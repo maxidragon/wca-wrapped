@@ -2,10 +2,11 @@
   display: grid;
   grid-template:
     'title title'
+    'cards cards'
     'picture colors'
     'button button'
     'support support' / auto minmax(0, 1fr);
-  gap: 20px 12px;
+  gap: 16px 12px;
 }
 
 .take-with-you h2 {
@@ -15,11 +16,43 @@
   white-space: nowrap;
 }
 
+.picture-cards {
+  grid-area: cards;
+  display: flex;
+  gap: 5px;
+  padding: 5px;
+  border-radius: 14px;
+  background: var(--black);
+}
+
+.picture-cards button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 0 3px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--white);
+  /* Six names in a row, also on the narrowest phone. */
+  font-size: min(16px, 4vw);
+  font-weight: 700;
+}
+
+.picture-cards [aria-pressed='true'] {
+  background: var(--white);
+  color: var(--black);
+}
+
+.picture-cards button:focus-visible {
+  outline-color: var(--black);
+  outline-offset: 6px;
+}
+
 .picture {
   grid-area: picture;
   display: block;
-  /* All that the title, the button, the line under it and the timer leave, but never less than the colours need. */
-  width: min(100vw - 100px, max(180px, (100svh - 344px) * 0.5625));
+  /* All that the title, the choice of pictures, the button, the line under it and the timer leave, but never less than the colours need. */
+  width: min(100vw - 100px, max(168px, (100svh - 421px) * 0.5625));
   height: auto;
   border-radius: 14px;
 }
@@ -75,6 +108,7 @@
   .take-with-you {
     grid-template:
       'picture title' 1fr
+      'picture cards' auto
       'picture colors' auto
       'picture button' auto
       'picture support' 1fr / auto minmax(0, 1fr);
@@ -89,6 +123,17 @@
 
   .picture {
     width: min(40vw, (100svh - 212px) * 0.5625);
+  }
+
+  .picture-cards {
+    justify-self: start;
+    gap: 7px;
+    padding: 7px;
+  }
+
+  .picture-cards button {
+    padding: 0 20px;
+    font-size: 18px;
   }
 
   .picture-colors {
