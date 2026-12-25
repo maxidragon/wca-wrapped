@@ -4,14 +4,10 @@ import { useStageStep } from '../page/stage.ts'
 import type { Wrapped } from '../wrapped/format.ts'
 import { SQUARE, placeLabels } from './labels.ts'
 import type { Land } from './land.ts'
-import { planTrip, type Stop, type Trip } from './trip.ts'
+import { landInView, PATH_UNIT, planTrip, route, type Stop, type Trip } from './trip.ts'
 import './trip-map.css'
 import { useLand } from './use-land.ts'
 
-/** The outlines are written in hundredths of a degree. */
-const PATH_UNIT = 100
-/** How far the way between two stops is from a straight line, as a share of its length. */
-const BEND = 0.16
 /** The way is there for two sentences: one to follow it, one to say how long it was. */
 const PHASES = ['route', 'route', 'places']
 
@@ -78,21 +74,6 @@ export function TripMap({ competitions, newCountries }: TripMapProps) {
   )
 }
 
-/** Bent a little, so that the way there and the way back are two lines. */
-function route(stops: Stop[]): string {
-  const [first, ...others] = stops
-  const point = (x: number, y: number) => `${x.toFixed(1)} ${y.toFixed(1)}`
-  const bends = others.map(({ x, y }, index) => {
-    const from = stops[index]
-    const middle = point(
-      (from.x + x) / 2 + (y - from.y) * BEND,
-      (from.y + y) / 2 - (x - from.x) * BEND,
-    )
-    return `Q${middle} ${point(x, y)}`
-  })
-  return `M${point(first.x, first.y)}${bends.join('')}`
-}
-
 /** What comes later covers what is under it, and a later visit must not cover a new place. */
 function newLast(stops: Stop[]): Stop[] {
   return [...stops].sort((a, b) => Number(a.isNew) - Number(b.isNew))
@@ -105,24 +86,16 @@ interface CountriesProps {
   newCountries: string[]
 }
 
-function Countries({ land, trip: { scale, origin }, size, newCountries }: CountriesProps) {
-  // The map can run past the date line, where the world starts again.
-  return [-360, 0, 360].flatMap((shift) => {
-    const x = origin.x + shift * scale.x
-    return land
-      .filter(({ box: [west, south, east, north] }) => {
-        const inWidth = x + west * scale.x < size.width && x + east * scale.x > 0
-        return inWidth && origin.y - north * scale.y < size.height && origin.y - south * scale.y > 0
-      })
-      .map(({ iso2, path }, index) => (
-        <path
-          key={`${shift} ${index}`}
-          className={
-            iso2 !== null && newCountries.includes(iso2) ? 'trip-land trip-land--new' : 'trip-land'
-          }
-          transform={`matrix(${scale.x / PATH_UNIT} 0 0 ${scale.y / PATH_UNIT} ${x} ${origin.y})`}
-          d={path}
-        />
-      ))
-  })
+function Countries({ land, trip, size, newCountries }: CountriesProps) {
+  const { scale, origin } = trip
+  return landInView(land, trip, size).map(({ iso2, path, x }, index) => (
+    <path
+      key={index}
+      className={
+        iso2 !== null && newCountries.includes(iso2) ? 'trip-land trip-land--new' : 'trip-land'
+      }
+      transform={`matrix(${scale.x / PATH_UNIT} 0 0 ${scale.y / PATH_UNIT} ${x} ${origin.y})`}
+      d={path}
+    />
+  ))
 }

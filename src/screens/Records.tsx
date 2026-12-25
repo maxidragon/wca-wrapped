@@ -1,13 +1,15 @@
 import { BigValue } from '../page/BigValue.tsx'
 import { Story, type Scene, type StoryBeat } from '../page/Story.tsx'
 import { shortEventName } from '../text/events.ts'
-import { formatGap, formatResult, resultName, subLimit, type ResultType } from '../text/result.ts'
+import { formatGap, formatResult, resultName, subLimit } from '../text/result.ts'
 import { noun, plural } from '../text/words.ts'
 import type { Wrapped } from '../wrapped/format.ts'
 import {
+  firstResults,
   improvements,
   isBestSolve,
   openingSingle,
+  type FirstResult,
   type Improvement,
 } from '../wrapped/improvements.ts'
 import { thisYear } from '../wrapped/years.ts'
@@ -93,20 +95,7 @@ function takenOff({ event, before, now }: Improvement): string {
   return `${value} ${unit}`
 }
 
-interface Row {
-  event: string
-  type: ResultType
-  before: number | null
-  now: number
-}
-
-function firstResults({ records }: Wrapped): Row[] {
-  return records.events.flatMap(({ event, single }) =>
-    single?.before === null ? [{ event, type: 'single', before: null, now: single.now }] : [],
-  )
-}
-
-function rowOf({ event, type, before, now }: Row): EventRow {
+function rowOf({ event, type, before, now }: Improvement | FirstResult): EventRow {
   return {
     event,
     name: resultName(event, type),

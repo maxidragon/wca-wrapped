@@ -1,4 +1,5 @@
 import { TripMap } from '../map/TripMap.tsx'
+import { isJourney } from '../map/trip.ts'
 import { Story, type StoryBeat } from '../page/Story.tsx'
 import { durationInWords } from '../text/duration.ts'
 import { countryInText, list, noun, number } from '../text/words.ts'
@@ -7,13 +8,10 @@ import type { Wrapped } from '../wrapped/format.ts'
 
 type Competition = Wrapped['competitions'][number]
 
-/** Less than this between all competitions of a year is no journey. */
-const SHORTEST_JOURNEY_KM = 50
-
 /** The year on a map, for somebody who went anywhere. */
 export function Season({ wrapped }: { wrapped: Wrapped }) {
-  const { competitions, season } = wrapped
-  if (season.km <= SHORTEST_JOURNEY_KM) return null
+  const { competitions } = wrapped
+  if (!isJourney(wrapped)) return null
   // Every place of a first year is new, which says nothing.
   const newPlaces = wrapped.first_year ? [] : competitions.filter(({ new_place }) => new_place)
   // A competition in several cities can be the first in its country without being a place.

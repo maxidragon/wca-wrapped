@@ -32,6 +32,17 @@ export function improvements({ records }: Pick<Wrapped, 'records'>): Improvement
     .sort(byShare)
 }
 
+export interface FirstResult extends Pick<Improvement, 'event' | 'type' | 'now'> {
+  before: null
+}
+
+/** The singles of the events that the person had no result in before. */
+export function firstResults({ records }: Pick<Wrapped, 'records'>): FirstResult[] {
+  return records.events.flatMap(({ event, single }) =>
+    single?.before === null ? [{ event, type: 'single', before: null, now: single.now }] : [],
+  )
+}
+
 function byShare(a: Improvement, b: Improvement): number {
   return a.now / a.before - b.now / b.before
 }

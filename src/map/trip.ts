@@ -1,5 +1,6 @@
 import type { Size } from '../page/size.ts'
 import type { Wrapped } from '../wrapped/format.ts'
+import type { Land } from './land.ts'
 
 type Competition = Wrapped['competitions'][number]
 
@@ -9,6 +10,12 @@ const MARGIN = { side: 34, top: 20, bottom: 46 }
 const LEAST_DEGREES = 4
 /** With less height than this between the margins, as on a phone on its side, nothing can be read. */
 const LEAST_ROOM = 40
+/** How far the way between two stops is from a straight line, as a share of its length. */
+const BEND = 0.16
+/** Less than this between all competitions of a year is no journey. */
+const SHORTEST_JOURNEY_KM = 50
+/** The outlines are written in hundredths of a degree. */
+export const PATH_UNIT = 100
 
 export interface Stop {
   city: string
@@ -25,6 +32,11 @@ export interface Trip {
   scale: { x: number; y: number }
   /** Where longitude 0 and latitude 0 are, in pixels. */
   origin: { x: number; y: number }
+}
+
+/** Whether the year went far enough for a map. */
+export function isJourney({ season }: Wrapped): boolean {
+  return season.km > SHORTEST_JOURNEY_KM
 }
 
 /** Fits the stops of a year into a map of this size. Null when it has no room or no stops. */
@@ -72,6 +84,39 @@ export function planTrip(competitions: Competition[], { width, height }: Size): 
     along: length === 0 ? 0 : sum(distances.slice(0, index + 1)) / length,
   }))
   return { stops, scale, origin }
+}
+
+/** Bent a little, so that the way there and the way back are two lines. */
+export function route(stops: Stop[]): string {
+  const [first, ...others] = stops
+  const point = (x: number, y: number) => `${x.toFixed(1)} ${y.toFixed(1)}`
+  const bends = others.map(({ x, y }, index) => {
+    const from = stops[index]
+    const middle = point(
+      (from.x + x) / 2 + (y - from.y) * BEND,
+      (from.y + y) / 2 - (x - from.x) * BEND,
+    )
+    return `Q${middle} ${point(x, y)}`
+  })
+  return `M${point(first.x, first.y)}${bends.join('')}`
+}
+
+/** The countries on the map, and how far right the longitude 0 of each one is. */
+export function landInView(
+  land: Land[],
+  { scale, origin }: Trip,
+  size: Size,
+): { iso2: string | null; path: string; x: number }[] {
+  // The map can run past the date line, where the world starts again.
+  return [-360, 0, 360].flatMap((shift) => {
+    const x = origin.x + shift * scale.x
+    return land
+      .filter(({ box: [west, south, east, north] }) => {
+        const inWidth = x + west * scale.x < size.width && x + east * scale.x > 0
+        return inWidth && origin.y - north * scale.y < size.height && origin.y - south * scale.y > 0
+      })
+      .map(({ iso2, path }) => ({ iso2, path, x }))
+  })
 }
 
 /** The first longitude east of the widest stretch without a stop, where the world is cut open. */
