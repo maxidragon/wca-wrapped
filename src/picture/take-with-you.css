@@ -3,7 +3,8 @@
   grid-template:
     'title title'
     'picture colors'
-    'button button' / auto minmax(0, 1fr);
+    'button button'
+    'support support' / auto minmax(0, 1fr);
   gap: 20px 12px;
 }
 
@@ -17,8 +18,8 @@
 .picture {
   grid-area: picture;
   display: block;
-  /* All that the title, the button and the timer leave, but never less than the colours need. */
-  width: min(100vw - 100px, max(180px, (100svh - 320px) * 0.5625));
+  /* All that the title, the button, the line under it and the timer leave, but never less than the colours need. */
+  width: min(100vw - 100px, max(180px, (100svh - 344px) * 0.5625));
   height: auto;
   border-radius: 14px;
 }
@@ -58,13 +59,25 @@
   max-width: none;
 }
 
+.support {
+  grid-area: support;
+  max-width: none;
+  margin: 0;
+}
+
+.support a {
+  /* A finger needs more than the height of the text. */
+  padding: 12px 0;
+}
+
 /* The picture beside the rest, where the window is wider than it is high. */
 @media (min-width: 900px) {
   .take-with-you {
     grid-template:
       'picture title' 1fr
       'picture colors' auto
-      'picture button' 1fr / auto minmax(0, 1fr);
+      'picture button' auto
+      'picture support' 1fr / auto minmax(0, 1fr);
     gap: 32px 64px;
   }
 

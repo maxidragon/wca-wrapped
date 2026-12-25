@@ -65,6 +65,10 @@ export function TakeWithYou({ wrapped }: { wrapped: Wrapped }) {
         <button type="button" className="button" onClick={share}>
           {sharesPictures() ? 'Share picture' : 'Save picture'}
         </button>
+        <p className="support">
+          Enjoyed this? You can <a href="https://github.com/maxidragon/wca-wrapped">leave a star on GitHub</a>{' '}
+          or <a href="https://github.com/sponsors/maxidragon">sponsor my work</a>.
+        </p>
       </div>
     </Face>
   )
